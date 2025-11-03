@@ -32,7 +32,7 @@ const data = {
   },
   teams: [
     {
-      name: "Acme Inc",
+      name: "Degusta",
       logo: GalleryVerticalEnd,
       plan: "Enterprise",
     },
