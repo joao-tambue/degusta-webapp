@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import api from "@/services/api";
 import Link from "next/link";
-import { Eye, Trash } from "lucide-react";
+import { Trash } from "lucide-react";
+import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
 
 export default function RecentOrders() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -26,7 +27,7 @@ export default function RecentOrders() {
     fetchOrders();
   }, []);
 
-  if (loading) return <div className="text-gray-500 text-sm">Carregando pedidos...</div>;
+  if (loading) return <SkeletonRecentOrders/>;
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-100">

@@ -12,16 +12,10 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { NavActions } from "@/components/nav-actions";
-import { SectionCards } from "@/components/section-cards";
 import AddMotoboyModal from "@/components/table/add-motoboy/add-motoboy-modal";
 import EditMotoboyModal from "@/components/table/add-produto/edit-motoboy/edit-motoboy-modal";
-
-const cardsData = [
-  { title: "Total Sales", price: "$25,000", imgUrl: "/Vector-4.svg", analitics: "+22%" },
-  { title: "Clientes", price: "920", imgUrl: "/Vector-5.svg", analitics: "-83%" },
-  { title: "Pedidos de hoje", price: "15.5K", imgUrl: "/Vector-6.svg", analitics: "24h" },
-  { title: "Total de Pedidos", price: "28%", imgUrl: "/Vector-8.svg", analitics: "30 dias" },
-];
+import { CardsStats } from "@/components/cards-stats/cards-stats";
+import { SkeletonMotoboysTable } from "@/components/skeletons/SkeletonMotoboysTable";
 
 type Motoboy = {
   id: string;
@@ -73,9 +67,6 @@ export default function Motoboys() {
     fetchMotoboys();
   }, []);
 
-  if (loading) {
-    return <div className="p-6 text-gray-600">Carregando motoboys...</div>;
-  }
 
   if (error) {
     return <div className="p-6 text-red-500">{error}</div>;
@@ -106,18 +97,7 @@ export default function Motoboys() {
 
       <div className="px-6">
         <section className="flex flex-col gap-5">
-          {/* Cards do topo */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {cardsData.map((c, i) => (
-              <SectionCards
-                key={i}
-                title={c.title}
-                price={c.price}
-                imgUrl={c.imgUrl}
-                analitics={c.analitics}
-              />
-            ))}
-          </div>
+          <CardsStats />
 
           {/* Tabela de motoboys */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-100">
@@ -137,64 +117,78 @@ export default function Motoboys() {
               </button>
             </div>
 
-            <div className="p-4 overflow-x-auto">
-              <table className="min-w-[700px] w-full table-fixed text-sm">
-                <thead>
-                  <tr className="text-xs text-gray-500 text-left border-b">
-                    <th className="py-3 pl-4 w-[250px]">Nome</th>
-                    <th className="py-3">Telefone</th>
-                    <th className="py-3">Placa</th>
-                    <th className="py-3 w-[100px] text-center">Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {motoboys.map((m) => (
-                    <tr
-                      key={m.id}
-                      className="border-b last:border-b-0 hover:bg-gray-50 transition"
-                    >
-                      <td className="py-4 pl-4 flex items-center gap-2">
-                        <User size={16} className="text-sky-500" />
-                        <span className="font-medium text-gray-800">{m.name}</span>
-                      </td>
-                      <td className="py-4 flex items-center gap-2">
-                        <Phone size={16} className="text-gray-500" />
-                        <span>{m.phone_number}</span>
-                      </td>
-                      <td className="py-4 flex items-center gap-2">
-                        <Hash size={16} className="text-gray-400" />
-                        <span className="font-mono">{m.license_plate}</span>
-                      </td>
-                      <td className="py-4 text-center">
-                        <div className="flex items-center justify-center gap-3">
-                          <button
-                            onClick={() => handleEdit(m)}
-                            className="text-sky-600 hover:text-sky-800 transition"
-                          >
-
-                            <Edit3 size={18} />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(m.id)}
-                            className="text-red-500 hover:text-red-700 transition"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      </td>
+            {loading ? (
+              <SkeletonMotoboysTable />
+            ) : (
+              <div className="p-4 overflow-x-auto">
+                <table className="min-w-[700px] w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="text-xs text-gray-500 text-left border-b bg-gray-50">
+                      <th className="py-3 pl-4 w-[250px] font-semibold text-left">Nome</th>
+                      <th className="py-3 font-semibold text-left">Telefone</th>
+                      <th className="py-3 font-semibold text-left">Placa</th>
+                      <th className="py-3 w-[100px] font-semibold text-center">Ações</th>
                     </tr>
-                  ))}
+                  </thead>
 
-                  {motoboys.length === 0 && (
-                    <tr>
-                      <td colSpan={4} className="py-8 text-center text-gray-500">
-                        Nenhum motoboy encontrado.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  <tbody>
+                    {motoboys.map((m) => (
+                      <tr
+                        key={m.id}
+                        className="border-b last:border-b-0 hover:bg-gray-50 transition"
+                      >
+                        <td className="py-4 pl-4 align-middle">
+                          <div className="flex items-center gap-2">
+                            <User size={16} className="text-sky-500" />
+                            <span className="font-medium text-gray-800">{m.name}</span>
+                          </div>
+                        </td>
+
+                        <td className="py-4 align-middle">
+                          <div className="flex items-center gap-2">
+                            <Phone size={16} className="text-gray-500" />
+                            <span>{m.phone_number}</span>
+                          </div>
+                        </td>
+
+                        <td className="py-4 align-middle">
+                          <div className="flex items-center gap-2">
+                            <Hash size={16} className="text-gray-400" />
+                            <span className="font-mono">{m.license_plate}</span>
+                          </div>
+                        </td>
+
+                        <td className="py-4 text-center align-middle">
+                          <div className="flex items-center justify-center gap-3">
+                            <button
+                              onClick={() => handleEdit(m)}
+                              className="text-sky-600 hover:text-sky-800 transition"
+                            >
+                              <Edit3 size={18} />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(m.id)}
+                              className="text-red-500 hover:text-red-700 transition"
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {motoboys.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-gray-500">
+                          Nenhum motoboy encontrado.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
           </div>
         </section>
       </div>

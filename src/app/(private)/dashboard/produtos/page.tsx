@@ -7,6 +7,7 @@ import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import InventoryTable from '@/components/table/Inventory-table';
+import { CardsStats } from '@/components/cards-stats/cards-stats';
 
 export default function Produtos () {
     const cardsData = [
@@ -44,17 +45,7 @@ export default function Produtos () {
             </header>
             <div className='px-6'>
               <section className='flex flex-col gap-5'>
-                <div className=' mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
-                  {cardsData.map((c, i) => (
-                    <SectionCards  
-                      key={i}
-                      title={c.title}
-                      price={c.price}
-                      imgUrl={c.imgUrl}
-                      analitics={c.analitics}
-                    />  
-                  ))}
-                </div>
+                <CardsStats />
                 <div className="mb-4">
                   <InventoryTable />
                 </div>
