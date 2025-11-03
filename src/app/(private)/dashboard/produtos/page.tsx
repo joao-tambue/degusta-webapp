@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { NavActions } from '@/components/nav-actions';
-import { SectionCards } from '@/components/section-cards';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
@@ -10,12 +9,6 @@ import InventoryTable from '@/components/table/Inventory-table';
 import { CardsStats } from '@/components/cards-stats/cards-stats';
 
 export default function Produtos () {
-    const cardsData = [
-      { title: 'Total Sales', price: '$25,000', imgUrl: '/Vector-4.svg', analitics: '+22%' },
-      { title: 'Clientes', price: '920', imgUrl: '/Vector-5.svg', analitics: '-83%' },
-      { title: 'Pedidos de hoje', price: '15.5K', imgUrl: '/Vector-6.svg', analitics: '24h' },
-      { title: 'Total de Pedidos', price: '28%', imgUrl: '/Vector-8.svg', analitics: '30 dias' },
-    ]
 
     const [title] = useState<string>("Orders");
 

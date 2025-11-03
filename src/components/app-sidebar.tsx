@@ -22,6 +22,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { useAuthStore } from "@/store/useAuthStore";
+import { SkeletonUser } from "./skeletons/SkeletonUser"
 
 // This is sample data.
 const data = {
@@ -104,7 +105,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             }}
           />
         ) : (
-          <p className="text-sm text-muted-foreground p-4">Carregando usuário...</p>
+          <SkeletonUser />
         )}
       </SidebarFooter>
       <SidebarRail />

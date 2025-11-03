@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import React from "react";
 
 const data = [
   { day: "20", sales: 4000 },
@@ -28,9 +29,20 @@ const data = [
 ];
 
 
-const CustomBar = (props: any) => {
-  const { x, y, width, height, payload } = props;
-  const isHighlighted = payload.highlighted;
+interface CustomBarProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  payload?: {
+    highlighted?: boolean;
+    [key: string]: unknown;
+  };
+}
+
+const CustomBar = (props: unknown) => {
+  const { x, y, width, height, payload = {} } = props as CustomBarProps;
+  const isHighlighted = !!payload.highlighted;
 
   return (
     <rect
@@ -67,7 +79,7 @@ export default function SalesOverview() {
             <Tooltip />
             <Bar
               dataKey="sales"
-              shape={<CustomBar />}
+              shape={CustomBar}
               barSize={20}
             />
           </BarChart>
