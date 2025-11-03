@@ -2,11 +2,12 @@
 
 import { useStats } from "@/hooks/use-stats";
 import { SectionCards } from "../section-cards";
+import { SkeletonCardsStats } from "../skeletons/SkeletonCardsStats";
 
 export function CardsStats() {
   const { data, loading } = useStats();
 
-  if (loading) return <p>Carregando estatísticas...</p>;
+  if (loading) return <SkeletonCardsStats />
   if (!data) return <p>Não foi possível carregar os dados.</p>;
 
   const { total_sales, customers, todays_orders, completion_rate } = data.cards;

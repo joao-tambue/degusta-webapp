@@ -63,13 +63,12 @@ export default function Page() {
               <ChartPieDonutText />
               <ChartLineDots />
             </div>
-            <div className="">
+            <div className="mb-4">
               <RecentOrders />
             </div>
           </div>
         </section>
       </div>
     </SidebarInset>
-    
   )
 }

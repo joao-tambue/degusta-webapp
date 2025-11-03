@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Plus, Upload, Download, Edit2, Trash2, Eye } from "lucide-react"
 import AddProductModal from "./add-produto/add-product-modal"
 import api from "@/services/api"
+import { SkeletonInventoryTable } from "../skeletons/SkeletonInventoryTable"
 
 type Product = {
   id: number
@@ -44,7 +45,7 @@ export default function InventoryTable() {
   }, [])
 
   if (loading) {
-    return <div className="p-6 text-gray-600">Carregando produtos...</div>
+    return <SkeletonInventoryTable/>
   }
 
   if (error) {
