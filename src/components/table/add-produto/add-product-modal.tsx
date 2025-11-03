@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import axios from "axios";
 import { X, Upload } from "lucide-react";
 import api from "@/services/api";
+import Image from "next/image";
 
 interface ModalProps {
   onClose: () => void;
@@ -103,7 +104,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
             />
             {formData.image && (
               <div className="mt-3">
-                <img
+                <Image
                   src={formData.image}
                   alt="preview"
                   className="w-32 h-32 object-cover rounded-md border"
