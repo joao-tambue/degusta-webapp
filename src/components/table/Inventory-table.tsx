@@ -31,12 +31,13 @@ export default function InventoryTable() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await api.get("/get-products/")
-        setItems(response.data)
-      } catch (err: any) {
-        console.error("Erro ao buscar produtos:", err)
-        setError("Falha ao carregar produtos 😢")
-      } finally {
+          const response = await api.get("/get-products/")
+          setItems(response.data)
+        } catch (err: unknown) {
+          console.error("Erro ao buscar produtos:", err)
+          const message = err instanceof Error ? err.message : String(err)
+          setError(message || "Falha ao carregar produtos.")
+        } finally {
         setLoading(false)
       }
     }
@@ -178,7 +179,7 @@ export default function InventoryTable() {
 }
 
 // Componente de botão
-function IconButton({ title, Icon, danger }: { title: string; Icon: any; danger?: boolean }) {
+function IconButton({ title, Icon, danger }: { title: string; Icon: React.ComponentType<{ size?: number }>; danger?: boolean }) {
   return (
     <button
       title={title}
