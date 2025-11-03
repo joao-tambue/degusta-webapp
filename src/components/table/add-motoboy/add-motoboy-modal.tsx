@@ -6,7 +6,7 @@ import api from "@/services/api";
 
 interface ModalProps {
   onClose: () => void;
-  onSuccess?: () => void; // callback pra recarregar lista após adicionar
+  onSuccess?: () => void;
 }
 
 export default function AddMotoboyModal({ onClose, onSuccess }: ModalProps) {
@@ -34,12 +34,14 @@ export default function AddMotoboyModal({ onClose, onSuccess }: ModalProps) {
     setLoading(true);
     try {
       const { data } = await api.post("/admin/motoboys/", formData);
-      console.log("✅ Motoboy criado com sucesso:", data);
+      console.log("Motoboy criado com sucesso:", data);
       alert("Motoboy adicionado com sucesso!");
       onClose();
       onSuccess?.();
-    } catch (error: any) {
-      console.error("❌ Erro ao adicionar motoboy:", error.response?.data || error.message);
+    } catch (error: unknown) {
+      {
+        console.error("Erro ao adicionar motoboy:", error);
+      }
       alert("Erro ao salvar motoboy. Verifique os dados e tente novamente.");
     } finally {
       setLoading(false);

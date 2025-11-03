@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { X, Upload, RefreshCcw } from "lucide-react";
+import axios from "axios";
+import { X, Upload } from "lucide-react";
 import api from "@/services/api";
 
 interface ModalProps {
@@ -53,11 +54,17 @@ export default function AddProductModal({ onClose }: ModalProps) {
         image: formData.image,
       });
 
-      console.log("✅ Produto criado com sucesso:", data);
+      console.log("Produto criado com sucesso:", data);
       alert("Produto adicionado com sucesso!");
       onClose();
-    } catch (error: any) {
-      console.error("❌ Erro ao adicionar produto:", error.response?.data || error.message);
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        console.error("Erro ao adicionar produto:", error.response?.data || error.message);
+      } else if (error instanceof Error) {
+        console.error("Erro ao adicionar produto:", error.message);
+      } else {
+        console.error("Erro ao adicionar produto:", error);
+      }
       alert("Erro ao salvar produto. Verifique os dados e tente novamente.");
     } finally {
       setLoading(false);
