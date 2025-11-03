@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import api from "@/services/api";
-import { Eye, Trash } from "lucide-react";
+import { Order } from "@/hooks/use-orders";
+import { Trash } from "lucide-react";
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "@/components/ui/breadcrumb";
@@ -10,7 +11,7 @@ import { NavActions } from "@/components/nav-actions";
 import { SkeletonOrdersTable } from "@/components/skeletons/SkeletonOrdersTable";
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [title] = useState<string>("Dashboard / Orders");
 
@@ -18,8 +19,9 @@ export default function OrdersPage() {
     const fetchOrders = async () => {
       try {
         const res = await api.get("/admin/orders/");
-        const sorted = res.data.sort(
-          (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        const data: Order[] = res.data;
+        const sorted = data.sort(
+          (a: Order, b: Order) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         );
         setOrders(sorted);
       } catch (error) {

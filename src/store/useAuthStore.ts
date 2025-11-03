@@ -2,6 +2,29 @@
 
 import { create } from "zustand";
 import api from "@/services/api";
+import type { AxiosError } from "axios";
+
+function getErrorMessage(error: unknown): string | null {
+  if (!error) return null;
+  if (typeof error === "string") return error;
+  if (error instanceof Error) return error.message;
+
+  // axios error shape
+  try {
+    const axiosErr = error as AxiosError;
+    if (axiosErr?.isAxiosError) {
+      return (
+        (axiosErr.response && (axiosErr.response.data as { message: string })?.message) ||
+        axiosErr.message ||
+        null
+      );
+    }
+  } catch {
+    // fallthrough
+  }
+
+  return null;
+}
 
 interface User {
   name?: string;
@@ -40,15 +63,15 @@ export const useAuthStore = create<AuthState>((set) => ({
       const response = await api.post("/auth/admin/register/", data);
       set({ user: response.data, loading: false });
       console.log("Usuário registrado:", response.data);
-    } catch (error: any) {
-      const msg = error.response?.data?.message || "Erro ao registrar usuário.";
+    } catch (error: unknown) {
+      const msg = getErrorMessage(error) || "Erro ao registrar usuário.";
       set({ error: msg, loading: false });
       console.error("Erro no register:", msg);
     }
   },
 
   // LOGIN
-login: async (data) => {
+  login: async (data) => {
   set({ loading: true, error: null });
   try {
     const response = await api.post("/auth/admin/login/", data);
@@ -70,9 +93,8 @@ login: async (data) => {
     });
 
     console.log("Login bem-sucedido:", response.data);
-  } catch (error: any) {
-    const msg =
-      error.response?.data?.message || "Telefone ou senha inválidos.";
+  } catch (error: unknown) {
+    const msg = getErrorMessage(error) || "Telefone ou senha inválidos.";
     set({ error: msg, loading: false });
     console.error("Erro no login:", msg);
   }
@@ -101,9 +123,10 @@ login: async (data) => {
 
       set({ user: response.data, loading: false });
       console.log("Usuário logado:", response.data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Erro ao buscar usuário:", error);
-      set({ error: "Erro ao buscar informações do usuário", loading: false });
+      const msg = getErrorMessage(error) || "Erro ao buscar informações do usuário";
+      set({ error: msg, loading: false });
     }
   },
 
