@@ -7,16 +7,38 @@ import { Trash } from "lucide-react";
 import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
 
 export default function RecentOrders() {
-  const [orders, setOrders] = useState<any[]>([]);
+  // Tipos mais específicos para evitar `any`
+  type Customer = {
+    name?: string;
+    email?: string;
+  };
+
+  type Order = {
+    id: string | number;
+    customer?: Customer;
+    status?: string;
+    total?: number;
+    created_at?: string;
+    // qualquer outro campo que venha do backend pode ser adicionado aqui
+    [k: string]: unknown;
+  };
+
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {
         const res = await api.get("/admin/orders/");
-        const sorted = res.data.sort(
-          (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
+        const data = Array.isArray(res.data) ? (res.data as Order[]) : [];
+
+        // Criar cópia antes de ordenar para não mutar a referência original
+        const sorted = [...data].sort((a: Order, b: Order) => {
+          const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+          const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+          return dateB - dateA;
+        });
+
         setOrders(sorted.slice(0, 5)); // pega os 5 mais recentes
       } catch (error) {
         console.error("Erro ao carregar pedidos:", error);
@@ -78,7 +100,7 @@ export default function RecentOrders() {
                 </td>
                 <td className="py-4">Kz {order.total}</td>
                 <td className="py-4">
-                  {new Date(order.created_at).toLocaleDateString()}
+                  {order.created_at ? new Date(order.created_at).toLocaleDateString() : "-"}
                 </td>
                 <td className="py-4 pr-4 text-right">
                   <button
