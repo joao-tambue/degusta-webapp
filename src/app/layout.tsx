@@ -1,3 +1,5 @@
+import { Toaster } from "react-hot-toast";
+import NextTopLoader from 'nextjs-toploader';
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -16,6 +18,19 @@ export default function RootLayout({
       <body
         className={`antialiased`}
       >
+        <Toaster position="top-right" reverseOrder={false}
+          toastOptions={{
+            success: {
+              style: { background: "#22c55e", color: "#fff" },
+              iconTheme: { primary: "#fff", secondary: "#22c55e" },
+            },
+            error: {
+              style: { background: "#ef4444", color: "#fff" },
+              iconTheme: { primary: "#fff", secondary: "#ef4444" },
+            },
+          }}
+         />
+        <NextTopLoader color="#3b82f6" showSpinner={false} />
         {children}
       </body>
     </html>

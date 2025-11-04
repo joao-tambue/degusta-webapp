@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import api from "@/services/api";
 import type { AxiosError } from "axios";
+import toast from "react-hot-toast";
 
 function getErrorMessage(error: unknown): string | null {
   if (!error) return null;
@@ -62,10 +63,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const response = await api.post("/auth/admin/register/", data);
       set({ user: response.data, loading: false });
+      toast.success("Conta criada com sucesso! 🚀");
       console.log("Usuário registrado:", response.data);
     } catch (error: unknown) {
       const msg = getErrorMessage(error) || "Erro ao registrar usuário.";
       set({ error: msg, loading: false });
+      toast.error(msg);
       console.error("Erro no register:", msg);
     }
   },
@@ -91,11 +94,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       refreshToken: refresh,
       loading: false,
     });
+    toast.success("Login feito com sucesso! 🎉");
 
     console.log("Login bem-sucedido:", response.data);
   } catch (error: unknown) {
     const msg = getErrorMessage(error) || "Telefone ou senha inválidos.";
     set({ error: msg, loading: false });
+    toast.error(msg);
     console.error("Erro no login:", msg);
   }
 },
@@ -122,6 +127,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       });
 
       set({ user: response.data, loading: false });
+      
       console.log("Usuário logado:", response.data);
     } catch (error: unknown) {
       console.error("Erro ao buscar usuário:", error);

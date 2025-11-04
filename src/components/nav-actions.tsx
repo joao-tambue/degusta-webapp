@@ -36,69 +36,50 @@ import {
 
 const data = [
   [
-    {
-      label: "Customize Page",
-      icon: Settings2,
-    },
-    {
-      label: "Turn into wiki",
-      icon: FileText,
-    },
+    { label: "Customize Page", icon: Settings2 },
+    { label: "Turn into wiki", icon: FileText },
   ],
   [
-    {
-      label: "Copy Link",
-      icon: Link,
-    },
-    {
-      label: "Duplicate",
-      icon: Copy,
-    },
-    {
-      label: "Move to",
-      icon: CornerUpRight,
-    },
-    {
-      label: "Move to Trash",
-      icon: Trash2,
-    },
+    { label: "Copy Link", icon: Link },
+    { label: "Duplicate", icon: Copy },
+    { label: "Move to", icon: CornerUpRight },
+    { label: "Move to Trash", icon: Trash2 },
   ],
   [
-    {
-      label: "Undo",
-      icon: CornerUpLeft,
-    },
-    {
-      label: "View analytics",
-      icon: LineChart,
-    },
-    {
-      label: "Version History",
-      icon: GalleryVerticalEnd,
-    },
-    {
-      label: "Show delete pages",
-      icon: Trash,
-    },
-    {
-      label: "Notifications",
-      icon: Bell,
-    },
+    { label: "Undo", icon: CornerUpLeft },
+    { label: "View analytics", icon: LineChart },
+    { label: "Version History", icon: GalleryVerticalEnd },
+    { label: "Show delete pages", icon: Trash },
+    { label: "Notifications", icon: Bell },
   ],
   [
-    {
-      label: "Import",
-      icon: ArrowUp,
-    },
-    {
-      label: "Export",
-      icon: ArrowDown,
-    },
+    { label: "Import", icon: ArrowUp },
+    { label: "Export", icon: ArrowDown },
   ],
 ]
 
 export function NavActions() {
   const [isOpen, setIsOpen] = React.useState(false)
+  const [currentTime, setCurrentTime] = React.useState("")
+
+  // Atualiza a hora automaticamente a cada minuto
+  React.useEffect(() => {
+    const updateTime = () => {
+      const now = new Date()
+      const hours = now.getHours().toString().padStart(2, "0")
+      const minutes = now.getMinutes().toString().padStart(2, "0")
+      const day = now.getDate().toString().padStart(2, "0")
+
+      const month = now.toLocaleString("pt-BR", { month: "short" })
+      const year = now.getFullYear()
+
+      setCurrentTime(`${hours}:${minutes} - ${day}, ${month} ${year}`)
+    }
+
+    updateTime() // define logo na montagem
+    const interval = setInterval(updateTime, 60000)
+    return () => clearInterval(interval)
+  }, [])
 
   React.useEffect(() => {
     setIsOpen(false)
@@ -107,7 +88,7 @@ export function NavActions() {
   return (
     <div className="flex items-center gap-2 text-sm">
       <div className="text-muted-foreground hidden font-medium md:inline-block">
-        Jun 01 - Jan 02, 2024
+        {currentTime}
       </div>
       <Button variant="ghost" size="icon" className="h-7 w-7">
         <Bell />

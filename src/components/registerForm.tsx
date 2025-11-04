@@ -60,7 +60,7 @@ export function RegisterForm({className,...props }: React.ComponentProps<"div">)
                 />
               </div>
               <div className="grid gap-3">
-                <Label htmlFor="cargo">Cargo</Label>
+                <Label htmlFor="cargo">Nº telefone</Label>
                 <Input
                   id="phone"
                   type="text"
@@ -153,7 +153,7 @@ export function RegisterForm({className,...props }: React.ComponentProps<"div">)
           </form>
           <div className="bg-muted relative hidden md:block">
             <Image
-              src="/Degusta.png"
+              src={logo}
               alt="Image"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />
@@ -161,8 +161,8 @@ export function RegisterForm({className,...props }: React.ComponentProps<"div">)
         </CardContent>
       </Card>
       <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
+        Ao clicar em continuar, você concorda com nossos <a href="#">Termos de Serviço</a>{" "}
+        e <a href="#">Política de Privacidade</a>.
       </div>
     </div>
   )
