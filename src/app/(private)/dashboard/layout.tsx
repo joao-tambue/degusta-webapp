@@ -1,3 +1,4 @@
+import NextTopLoader from 'nextjs-toploader';
 import type { Metadata } from "next";
 import "../../globals.css";
 import { AppSidebar } from "@/components/app-sidebar"
@@ -17,6 +18,7 @@ export default function RootLayout({
     <div className=" bg-gray-50">
       <SidebarProvider className="flex gap-1">
         <AppSidebar />
+        <NextTopLoader color="#FF8901" showSpinner={false} />
         <div className="flex-1">{children}</div>
       </SidebarProvider>
     </div>

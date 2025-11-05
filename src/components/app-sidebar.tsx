@@ -8,7 +8,8 @@ import {
   Home,
   Layout,
   Settings2,
-  ShoppingBag
+  ShoppingBag,
+  Users
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -35,7 +36,7 @@ const data = {
     {
       name: "Degusta",
       logo: GalleryVerticalEnd,
-      plan: "Enterprise",
+      plan: "Ao serviços",
     },
     {
       name: "Acme Corp.",
@@ -68,7 +69,7 @@ const data = {
     {
       title: "Motoboy",
       url: "/dashboard/motoboys",
-      icon: ShoppingBag,
+      icon: Users,
     },
     {
       title: "Definições",

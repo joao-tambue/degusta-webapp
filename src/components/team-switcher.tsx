@@ -23,7 +23,7 @@ export function TeamSwitcher({
     plan: string
   }[]
 }) {
-  const [activeTeam, ] = React.useState(teams[0])
+  const [activeTeam] = React.useState(teams[0])
 
   if (!activeTeam) {
     return null
@@ -38,12 +38,20 @@ export function TeamSwitcher({
               size="lg"
               className="data-[state=open]:text-sidebar-accent-foreground"
             >
-              <div className="text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <Image src={logo} alt="..." className="size-12 border roudend-full" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeTeam.name}</span>
-                <span className="truncate text-xs">{activeTeam.plan}</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-300">
+                  <Image
+                    src={logo}
+                    alt="Logo"
+                    width={40}
+                    height={40}
+                    className="object-cover w-full h-full"
+                  />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-medium">{activeTeam.name}</span>
+                  <span className="truncate text-xs">{activeTeam.plan}</span>
+                </div>
               </div>
             </SidebarMenuButton>
           </DropdownMenuTrigger>
