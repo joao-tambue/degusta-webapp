@@ -47,7 +47,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
 
     setLoading(true);
     try {
-      const { data } = await api.post("/products/", {
+      const { data } = await api.post("/admin/product/", {
         name: formData.name,
         description: formData.description,
         price: Number(formData.price),
@@ -107,7 +107,9 @@ export default function AddProductModal({ onClose }: ModalProps) {
                 <Image
                   src={formData.image}
                   alt="preview"
-                  className="w-32 h-32 object-cover rounded-md border"
+                  width={128}
+                  height={128}
+                  className="object-cover rounded-md border"
                 />
               </div>
             )}
