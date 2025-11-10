@@ -6,7 +6,6 @@ import { ChartItem } from './components/chart';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
-import OrdersTable from '@/components/table/orders-table';
 import { CardsStats } from '@/components/cards-stats/cards-stats';
 
 export default function SalesAnalyticsPage() {
@@ -45,7 +44,6 @@ export default function SalesAnalyticsPage() {
             <ChartItem />
           </div>
           <div>
-            <OrdersTable />
           </div>
        </section>
     </div>
