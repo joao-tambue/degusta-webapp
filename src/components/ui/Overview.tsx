@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import {
   BarChart,
   Bar,
@@ -9,25 +10,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import React from "react";
-
-const data = [
-  { day: "20", sales: 4000 },
-  { day: "22", sales: 8500 },
-  { day: "24", sales: 6000 },
-  { day: "26", sales: 7000 },
-  { day: "28", sales: 4500 },
-  { day: "30", sales: 5000 },
-  { day: "02", sales: 8700 },
-  { day: "04", sales: 4000, highlighted: true }, 
-  { day: "06", sales: 3500 },
-  { day: "08", sales: 7500 },
-  { day: "10", sales: 5000 },
-  { day: "12", sales: 4000 },
-  { day: "14", sales: 4600 },
-  { day: "16", sales: 4300 },
-];
-
+import { useDailySales } from "@/hooks/use-daily-sales";
 
 interface CustomBarProps {
   x: number;
@@ -52,12 +35,40 @@ const CustomBar = (props: unknown) => {
       height={height}
       rx={4}
       ry={4}
-      fill={isHighlighted ? "#f43f5e" : "#f97316"} 
+      fill={isHighlighted ? "#f43f5e" : "#f97316"}
     />
   );
 };
 
 export default function SalesOverview() {
+  const { data, loading } = useDailySales();
+
+  // Transformar os dados da API no formato esperado pelo gráfico
+  const chartData = React.useMemo(() => {
+    if (!data.length) return [];
+    return data.map((item, index) => ({
+      day: new Date(item.day).getDate().toString().padStart(2, "0"), // pega apenas o dia do mês
+      sales: item.total,
+      highlighted: index === data.length - 1, // destaca o último dia
+    }));
+  }, [data]);
+
+  if (loading) {
+    return (
+      <div className="bg-white p-6 rounded-xl shadow-sm w-full text-center text-gray-400">
+        Carregando gráfico...
+      </div>
+    );
+  }
+
+  if (!chartData.length) {
+    return (
+      <div className="bg-white p-6 rounded-xl shadow-sm w-full text-center text-gray-400">
+        Nenhum dado disponível.
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm w-full">
       <div className="flex justify-between items-center mb-4">
@@ -69,19 +80,12 @@ export default function SalesOverview() {
 
       <div className="h-82">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={data}
-            barCategoryGap="30%"
-          >
+          <BarChart data={chartData} barCategoryGap="30%">
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="day" />
             <YAxis />
             <Tooltip />
-            <Bar
-              dataKey="sales"
-              shape={CustomBar}
-              barSize={20}
-            />
+            <Bar dataKey="sales" shape={CustomBar} barSize={20} />
           </BarChart>
         </ResponsiveContainer>
       </div>

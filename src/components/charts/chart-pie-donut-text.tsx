@@ -3,6 +3,7 @@
 import * as React from "react"
 import { TrendingUp } from "lucide-react"
 import { Label, Pie, PieChart } from "recharts"
+import api from "@/services/api"
 
 import {
   Card,
@@ -19,56 +20,73 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 
-export const description = "A donut chart with text"
-
-const chartData = [
-  { browser: "chrome", visitors: 275, fill: "var(--color-chrome)" },
-  { browser: "safari", visitors: 200, fill: "var(--color-safari)" },
-  { browser: "firefox", visitors: 287, fill: "var(--color-firefox)" },
-  { browser: "edge", visitors: 173, fill: "var(--color-edge)" },
-  { browser: "other", visitors: 190, fill: "var(--color-other)" },
+// Configuração de cores para o chart
+const colors = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
 ]
 
-const chartConfig = {
-  visitors: {
-    label: "Visitors",
-  },
-  chrome: {
-    label: "Chrome",
-    color: "var(--chart-1)",
-  },
-  safari: {
-    label: "Safari",
-    color: "var(--chart-2)",
-  },
-  firefox: {
-    label: "Firefox",
-    color: "var(--chart-3)",
-  },
-  edge: {
-    label: "Edge",
-    color: "var(--chart-4)",
-  },
-  other: {
-    label: "Other",
-    color: "var(--chart-5)",
-  },
-} satisfies ChartConfig
-
 export default function ChartPieDonutText() {
-  const totalVisitors = React.useMemo(() => {
-    return chartData.reduce((acc, curr) => acc + curr.visitors, 0)
+  const [chartData, setChartData] = React.useState<
+    { source: string; total: number; fill: string }[]
+  >([])
+  const [loading, setLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    const fetchSources = async () => {
+      try {
+        const response = await api.get("/admin/sources/")
+        const formattedData = response.data.map(
+          (item: { source: string; total: number }, index: number) => ({
+            source: item.source,
+            total: item.total,
+            fill: colors[index % colors.length],
+          })
+        )
+        setChartData(formattedData)
+      } catch (error) {
+        console.error("Erro ao carregar fontes:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchSources()
   }, [])
 
+  const totalSources = React.useMemo(() => {
+    return chartData.reduce((acc, curr) => acc + curr.total, 0)
+  }, [chartData])
+
+  if (loading) {
+    return (
+      <Card className="flex flex-col max-w-[300px] mx-auto w-full items-center justify-center py-10">
+        <p className="text-muted-foreground">Carregando gráfico...</p>
+      </Card>
+    )
+  }
+
   return (
-    <Card className="flex flex-col w-full">
+    <Card className="flex flex-col max-w-[300px] mx-auto w-full">
       <CardHeader className="items-center pb-0">
-        <CardTitle>Pie Chart - Donut with Text</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Fontes de Origem</CardTitle>
+        <CardDescription>Distribuição por plataforma</CardDescription>
       </CardHeader>
+
       <CardContent className="flex-1 pb-0">
         <ChartContainer
-          config={chartConfig}
+          config={
+            Object.fromEntries(
+              chartData.map((item) => [
+                item.source,
+                { label: item.source, color: item.fill },
+              ])
+            ) as ChartConfig
+          }
           className="mx-auto aspect-square max-h-[250px]"
         >
           <PieChart>
@@ -78,8 +96,8 @@ export default function ChartPieDonutText() {
             />
             <Pie
               data={chartData}
-              dataKey="visitors"
-              nameKey="browser"
+              dataKey="total"
+              nameKey="source"
               innerRadius={60}
               strokeWidth={5}
             >
@@ -98,14 +116,14 @@ export default function ChartPieDonutText() {
                           y={viewBox.cy}
                           className="fill-foreground text-3xl font-bold"
                         >
-                          {totalVisitors.toLocaleString()}
+                          {totalSources.toLocaleString()}
                         </tspan>
                         <tspan
                           x={viewBox.cx}
                           y={(viewBox.cy || 0) + 24}
                           className="fill-muted-foreground"
                         >
-                          Visitors
+                          Total
                         </tspan>
                       </text>
                     )
@@ -116,12 +134,13 @@ export default function ChartPieDonutText() {
           </PieChart>
         </ChartContainer>
       </CardContent>
+
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center gap-2 leading-none font-medium">
           Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
         </div>
         <div className="text-muted-foreground leading-none">
-          Showing total visitors for the last 6 months
+          Mostrando total de fontes ativas
         </div>
       </CardFooter>
     </Card>
