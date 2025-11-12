@@ -115,11 +115,10 @@ export default function AddProductModal({ onClose }: ModalProps) {
             )}
           </div>
 
-          {/* Linha 2 */}
           <div className="grid grid-cols-3 gap-4">
             <Input
               label="Preço de Venda *"
-              prefix="R$"
+              prefix="Kz"
               name="price"
               type="number"
               value={formData.price}
@@ -142,13 +141,6 @@ export default function AddProductModal({ onClose }: ModalProps) {
               value={formData.name}
               onChange={handleChange}
             />
-            <div>
-              <label className="block text-sm font-medium mb-1">Status</label>
-              <select className="w-full border rounded-md px-3 py-2 text-sm">
-                <option>Ativo</option>
-                <option>Inativo</option>
-              </select>
-            </div>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Descrição *</label>
