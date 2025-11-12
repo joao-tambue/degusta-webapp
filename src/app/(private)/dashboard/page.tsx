@@ -57,11 +57,7 @@ export default function Page() {
           <div className="flex flex-col gap-[32px]">
             <div className="flex gap-[32px]">
               <SalesOverview />
-              <ChartRadialText />
-            </div>
-            <div className="flex gap-[32px]">
               <ChartPieDonutText />
-              <ChartLineDots />
             </div>
             <div className="mb-4">
               <RecentOrders />
