@@ -144,13 +144,10 @@ export default function AddProductModal({ onClose }: ModalProps) {
               value={formData.stock}
               onChange={handleChange}
             />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
             <Input
               label="Nome do Produto *"
               name="name"
-              placeholder="Ex: Notebook Dell Inspiron 15"
+              placeholder="Ex: Massa, arroz"
               value={formData.name}
               onChange={handleChange}
             />
