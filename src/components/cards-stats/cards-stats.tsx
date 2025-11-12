@@ -16,7 +16,7 @@ export function CardsStats() {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <SectionCards
         title="Total Sales"
-        price={`$${total_sales.value.toLocaleString()}`}
+        price={`${total_sales.value.toLocaleString()} Kz`}
         analitics={`${total_sales.trend_type || ""}`}
       />
 

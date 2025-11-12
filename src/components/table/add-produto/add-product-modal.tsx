@@ -19,6 +19,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
     image: "",
   });
 
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -36,23 +37,35 @@ export default function AddProductModal({ onClose }: ModalProps) {
     if (file) {
       const imageUrl = URL.createObjectURL(file);
       setFormData((prev) => ({ ...prev, image: imageUrl }));
+      setSelectedFile(file);
     }
   };
 
   const handleSubmit = async () => {
-    if (!formData.name || !formData.description || !formData.price || !formData.stock || !formData.image) {
+    if (
+      !formData.name ||
+      !formData.description ||
+      !formData.price ||
+      !formData.stock ||
+      !selectedFile
+    ) {
       alert("Preencha todos os campos obrigatórios!");
       return;
     }
 
     setLoading(true);
     try {
-      const { data } = await api.post("/admin/product/", {
-        name: formData.name,
-        description: formData.description,
-        price: Number(formData.price),
-        stock: Number(formData.stock),
-        image: formData.image,
+      const formDataToSend = new FormData();
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("description", formData.description);
+      formDataToSend.append("price", formData.price);
+      formDataToSend.append("stock", formData.stock);
+      formDataToSend.append("image", selectedFile);
+
+      const { data } = await api.post("/admin/product/", formDataToSend, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       });
 
       console.log("Produto criado com sucesso:", data);
@@ -131,8 +144,8 @@ export default function AddProductModal({ onClose }: ModalProps) {
               value={formData.stock}
               onChange={handleChange}
             />
-            
           </div>
+
           <div className="grid grid-cols-2 gap-4">
             <Input
               label="Nome do Produto *"
@@ -142,6 +155,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
               onChange={handleChange}
             />
           </div>
+
           <div>
             <label className="block text-sm font-medium mb-1">Descrição *</label>
             <textarea
@@ -154,6 +168,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
             ></textarea>
           </div>
         </div>
+
         <div className="flex justify-end gap-3 p-4 border-t">
           <button
             onClick={onClose}
