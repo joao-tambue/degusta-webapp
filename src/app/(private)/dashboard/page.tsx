@@ -13,9 +13,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import ChartRadialText from "@/components/charts/chart-radial-text";
 import ChartPieDonutText from "@/components/charts/chart-pie-donut-text";
-import ChartLineDots from "@/components/charts/chart-line-dots";
 
 
 import SalesOverview from "@/components/ui/Overview";

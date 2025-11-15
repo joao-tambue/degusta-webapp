@@ -9,6 +9,7 @@ import {
   Layout,
   Settings2,
   ShoppingBag,
+  TrendingUp,
   Users
 } from "lucide-react"
 
@@ -72,8 +73,13 @@ const data = {
       icon: Users,
     },
     {
+      title: "Marketing",
+      url: "/dashboard/marketing",
+      icon: TrendingUp,
+    },
+    {
       title: "Definições",
-      url: "#",
+      url: "/dashboard/settings",
       icon: Settings2,
     },
   ],
