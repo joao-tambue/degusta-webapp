@@ -43,14 +43,15 @@ const CustomBar = (props: unknown) => {
 export default function SalesOverview() {
   const { data, loading } = useDailySales();
 
-  // Transformar os dados da API no formato esperado pelo gráfico
   const chartData = React.useMemo(() => {
     if (!data.length) return [];
+
     return data.map((item, index) => ({
-      day: new Date(item.day).getDate().toString().padStart(2, "0"), // pega apenas o dia do mês
-      sales: item.total,
-      highlighted: index === data.length - 1, // destaca o último dia
-    }));
+      day: item.day,             
+      total: item.total,         
+      count: item.count,         
+      highlighted: index === data.length - 1,
+      }));
   }, [data]);
 
   if (loading) {
@@ -72,20 +73,29 @@ export default function SalesOverview() {
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm w-full">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-gray-700 font-semibold text-lg">Overview de vendas</h2>
-        <a href="#" className="text-sm text-gray-400 hover:text-blue-500">
-          Advanced Report →
-        </a>
+        <h2 className="text-gray-700 font-semibold text-lg">Visão Geral de vendas de vendas</h2>
+        <span className="text-sm text-gray-500">Últimos 7 dias</span>
       </div>
 
       <div className="h-82">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} barCategoryGap="30%">
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="day" />
+
+            <XAxis
+              dataKey="day"
+              tickFormatter={(value) => {
+                const date = new Date(value);
+                const day = String(date.getDate()).padStart(2, "0");
+                const month = String(date.getMonth() + 1).padStart(2, "0");
+                return `${day}/${month}`;
+              }}
+            />
+
             <YAxis />
             <Tooltip />
-            <Bar dataKey="sales" shape={CustomBar} barSize={20} />
+
+            <Bar dataKey="total" shape={CustomBar} barSize={20} />
           </BarChart>
         </ResponsiveContainer>
       </div>

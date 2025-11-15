@@ -14,7 +14,6 @@ import {
 import { NavActions } from "@/components/nav-actions";
 import AddMotoboyModal from "@/components/table/add-motoboy/add-motoboy-modal";
 import EditMotoboyModal from "@/components/table/add-produto/edit-motoboy/edit-motoboy-modal";
-import { CardsStats } from "@/components/cards-stats/cards-stats";
 import { SkeletonMotoboysTable } from "@/components/skeletons/SkeletonMotoboysTable";
 
 type Motoboy = {
@@ -25,7 +24,7 @@ type Motoboy = {
 };
 
 export default function Motoboys() {
-  const [title] = useState<string>("Dashboard");
+  const [title] = useState<string>("Motoboys");
   const [motoboys, setMotoboys] = useState<Motoboy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,8 +96,6 @@ export default function Motoboys() {
 
       <div className="px-6">
         <section className="flex flex-col gap-5">
-          <CardsStats />
-
           {/* Tabela de motoboys */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-100">
             <div className="flex items-center justify-between px-6 py-4 border-b">

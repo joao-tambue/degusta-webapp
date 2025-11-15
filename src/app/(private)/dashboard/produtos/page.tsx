@@ -6,11 +6,10 @@ import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import InventoryTable from '@/components/table/Inventory-table';
-import { CardsStats } from '@/components/cards-stats/cards-stats';
 
 export default function Produtos () {
 
-    const [title] = useState<string>("Orders");
+    const [title] = useState<string>("Produtos");
 
     return (
         <SidebarInset className="bg-[#F8F8F8]">
@@ -38,7 +37,6 @@ export default function Produtos () {
             </header>
             <div className='px-6'>
               <section className='flex flex-col gap-5'>
-                <CardsStats />
                 <div className="mb-4">
                   <InventoryTable />
                 </div>

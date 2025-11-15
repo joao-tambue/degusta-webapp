@@ -13,7 +13,7 @@ import { SkeletonOrdersTable } from "@/components/skeletons/SkeletonOrdersTable"
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [title] = useState<string>("Dashboard / Orders");
+  const [title] = useState<string>("Dashboard / Pedidos");
 
   useEffect(() => {
     const fetchOrders = async () => {

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import Image from "next/image"
-import { Plus, Upload, Download, Edit2, Trash2, Eye } from "lucide-react"
+import { Plus, Edit2, Trash2 } from "lucide-react"
 import AddProductModal from "./add-produto/add-product-modal"
 import api from "@/services/api"
 import { SkeletonInventoryTable } from "../skeletons/SkeletonInventoryTable"
@@ -65,12 +65,6 @@ export default function InventoryTable() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 border rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
-              <Upload size={16} /> Importar
-            </button>
-            <button className="flex items-center gap-2 border rounded px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
-              <Download size={16} /> Exportar
-            </button>
             <button
               onClick={() => setShowModal(true)}
               className="flex items-center gap-2 bg-sky-600 text-white rounded px-3 py-1.5 text-sm shadow hover:brightness-95"
@@ -86,8 +80,8 @@ export default function InventoryTable() {
               <tr className="text-xs text-gray-500 text-left border-b">
                 <th className="py-3 pl-4 w-[260px]">Produto</th>
                 <th className="py-3">Estoque</th>
-                <th className="py-3">Descrição</th>
-                <th className="py-3">Valor</th>
+                <th className="py-3 w-[260px]">Descrição</th>
+                <th className="py-3 text-right">Valor</th>
                 <th className="py-3 pr-4 text-right">Ação</th>
               </tr>
             </thead>
@@ -120,10 +114,9 @@ export default function InventoryTable() {
                   <td className="py-4 text-gray-600 text-xs">
                     {p.description}
                   </td>
-                  <td className="py-4">{p.price}</td>
+                  <td className="py-4 text-right">{p.price} kz</td>
                   <td className="py-4 pr-4 text-right">
                     <div className="inline-flex items-center gap-2">
-                      <IconButton title="Ver" Icon={Eye} />
                       <IconButton title="Editar" Icon={Edit2} />
                       <IconButton title="Remover" Icon={Trash2} danger />
                     </div>
