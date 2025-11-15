@@ -31,6 +31,7 @@ interface User {
   name?: string;
   email?: string;
   phone?: string;
+  role: Role;
 }
 
 interface AuthState {
@@ -85,7 +86,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem("accessToken", access);
       localStorage.setItem("refreshToken", refresh);
 
-      // Armazena também nos cookies — pro middleware conseguir ler
+      // Armazena também nos cookies para o middleware conseguir ler
       document.cookie = `token=${access}; path=/; max-age=86400; SameSite=Lax`;
     }
 
