@@ -136,11 +136,11 @@ export default function ChartPieDonutText() {
       </CardContent>
 
       <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 leading-none font-medium">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
-        </div>
+        {/* <div className="flex items-center gap-2 leading-none font-medium">
+          Com uma tendência de alta de 5,2% neste mês. <TrendingUp className="h-4 w-4" />
+        </div> */}
         <div className="text-muted-foreground leading-none">
-          Mostrando total de fontes ativas
+          Mostrando total de fontes ativas <TrendingUp className="h-4 w-4" />
         </div>
       </CardFooter>
     </Card>
