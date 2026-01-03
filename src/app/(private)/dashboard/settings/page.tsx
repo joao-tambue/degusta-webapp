@@ -22,43 +22,8 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { PrivateRoute } from "@/components/routes/private-route";
 import { canAccessConfig } from "@/utils/permissions";
 import type { AppConfig, Employee } from "@/types/interfaces";
-
-const initialEmployees: Employee[] = [
-  {
-    id: '1',
-    name: 'João Silva',
-    email: 'joao.silva@empresa.com',
-    role: 'Gerente de Marketing',
-    department: 'Marketing',
-    joinedDate: '2024-01-15'
-  },
-  {
-    id: '2',
-    name: 'Maria Santos',
-    email: 'maria.santos@empresa.com',
-    role: 'Designer',
-    department: 'Criativo',
-    joinedDate: '2024-03-20'
-  },
-  {
-    id: '3',
-    name: 'Pedro Costa',
-    email: 'pedro.costa@empresa.com',
-    role: 'Analista de Vendas',
-    department: 'Vendas',
-    joinedDate: '2024-06-10'
-  }
-];
-
-const initialConfig: AppConfig = {
-  appName: 'Painel Admin',
-  timezone: 'Europe/Lisbon',
-  language: 'pt-PT',
-  currency: 'EUR',
-  emailNotifications: true,
-  twoFactorAuth: false,
-  maintenanceMode: false
-};
+import { initialEmployees } from "@/data/initialsEmployees";
+import { initialConfig } from "@/config/initialConfig";
 
 export default function Setting () {
     const { user } = useAuthStore();
