@@ -17,3 +17,12 @@ export interface AppConfig {
   twoFactorAuth: boolean;
   maintenanceMode: boolean;
 }
+
+export interface Customer {
+  name: string;
+  qty: string;
+  date: string;
+  receita: string;
+  lucro: string;
+  status: "Pending" | "Shipping" | "Refund" | "Completed";
+}
