@@ -1,14 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
-
-interface StatsCardProps {
-  title: string;
-  value: string | number;
-  change: string;
-  changeColor: string;
-  chart: ReactNode;
-}
+import { StatsCardProps } from "@/types/interfaces";
 
 export default function StatsCard({ title, value, change, changeColor, chart }: StatsCardProps) {
   return (

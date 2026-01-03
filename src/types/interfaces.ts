@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+
 export interface Employee {
   id: string;
   name: string;
@@ -25,4 +27,12 @@ export interface Customer {
   receita: string;
   lucro: string;
   status: "Pending" | "Shipping" | "Refund" | "Completed";
+}
+
+export interface StatsCardProps {
+  title: string;
+  value: string | number;
+  change: string;
+  changeColor: string;
+  chart: ReactNode;
 }
