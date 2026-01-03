@@ -16,12 +16,12 @@ export const PrivateRoute = ({ children, requireSuperAdmin = false }: Props) => 
   useEffect(() => {
     if (!user) {
       router.push("/login");
-    } else if (requireSuperAdmin && user.role !== "SUPER_ADMIN") {
+    } else if (requireSuperAdmin && user.role !== "SUPERADMIN") {
       router.push("/unauthorized");
     }
   }, [user, requireSuperAdmin, router]);
 
-  if (!user || (requireSuperAdmin && user.role !== "SUPER_ADMIN")) return null;
+  if (!user || (requireSuperAdmin && user.role !== "SUPERADMIN")) return null;
 
   return <>{children}</>;
 };

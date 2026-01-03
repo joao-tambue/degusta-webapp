@@ -38,7 +38,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">Bem-Vindo de Volta</h1>
                 <p className="text-muted-foreground text-balance">
-                  Login to your Acme Inc account
+                  Faça login para a sua conta
                 </p>
               </div>
               <div className="grid gap-3">
@@ -54,7 +54,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               </div>
               <div className="grid gap-3">
                 <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">Senha</Label>
                   <a
                     href="#"
                     className="ml-auto text-sm underline-offset-2 hover:underline"
@@ -71,16 +71,16 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                   required
                  />
               </div>
-              {error && <p className="text-red-500 text-center">{error}</p>}
+              {/* {error && <p className="text-red-500 text-center">{error}</p>} */}
               <Button disabled={loading} type="submit" className="w-full bg-[#FF8901] hover:bg-[#e87701]">
                 {loading ? "..." : "Login"}
               </Button>
-              <div className="text-center text-sm">
+              {/* <div className="text-center text-sm">
                 Não tem uma conta?{" "}
                 <Link href="/register" className="underline underline-offset-4">
                   Registrar
                 </Link>
-              </div>
+              </div> */}
             </div>
           </form>
           <div className="bg-muted relative hidden md:block">
@@ -92,10 +92,10 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
           </div>
         </CardContent>
       </Card>
-      <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
+      {/* <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
         By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
         and <a href="#">Privacy Policy</a>.
-      </div>
+      </div> */}
     </div>
   )
 }

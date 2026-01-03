@@ -21,26 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuthStore } from "@/store/useAuthStore";
 import { PrivateRoute } from "@/components/routes/private-route";
 import { canAccessConfig } from "@/utils/permissions";
-
-export interface Employee {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  department: string;
-  joinedDate: string;
-  avatar?: string;
-}
-
-export interface AppConfig {
-  appName: string;
-  timezone: string;
-  language: string;
-  currency: string;
-  emailNotifications: boolean;
-  twoFactorAuth: boolean;
-  maintenanceMode: boolean;
-}
+import type { AppConfig, Employee } from "@/types/interfaces";
 
 const initialEmployees: Employee[] = [
   {
