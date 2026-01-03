@@ -5,23 +5,9 @@ import api from "@/services/api";
 import Link from "next/link";
 import { Trash } from "lucide-react";
 import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
+import { Order } from "@/types/recent-order";
 
 export default function RecentOrders() {
-  // Tipos mais específicos para evitar `any`
-  type Customer = {
-    name?: string;
-    email?: string;
-  };
-
-  type Order = {
-    id: string | number;
-    customer?: Customer;
-    status?: string;
-    total?: number;
-    created_at?: string;
-    // qualquer outro campo que venha do backend pode ser adicionado aqui
-    [k: string]: unknown;
-  };
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);

@@ -19,69 +19,8 @@ import { CreatePost } from '@/components/marketing/CreatePost';
 import { CampaignList } from '@/components/marketing/CampaignList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
-
-export interface MarketingPost {
-  id: string;
-  title: string;
-  description: string;
-  type: 'discount' | 'promotion' | 'announcement' | 'event';
-  discount?: number;
-  startDate: string;
-  endDate: string;
-  status: 'active' | 'scheduled' | 'ended';
-  imageUrl?: string;
-  products?: string[];
-}
-
-export interface Campaign {
-  id: string;
-  name: string;
-  description: string;
-  budget: number;
-  spent: number;
-  startDate: string;
-  endDate: string;
-  status: 'active' | 'paused' | 'completed';
-  channels: string[];
-}
-
-const initialPosts: MarketingPost[] = [
-  {
-    id: '1',
-    title: 'Desconto de Verão - 30% OFF',
-    description: 'Aproveite nossos descontos incríveis em toda a linha de produtos de verão!',
-    type: 'discount',
-    discount: 30,
-    startDate: '2025-11-15',
-    endDate: '2025-12-15',
-    status: 'active',
-    products: ['Produto A', 'Produto B', 'Produto C']
-  },
-  {
-    id: '2',
-    title: 'Black Friday - Até 50% OFF',
-    description: 'Prepare-se para a maior promoção do ano!',
-    type: 'promotion',
-    discount: 50,
-    startDate: '2025-11-29',
-    endDate: '2025-11-30',
-    status: 'scheduled'
-  }
-];
-
-const initialCampaigns: Campaign[] = [
-  {
-    id: '1',
-    name: 'Campanha de Natal 2025',
-    description: 'Campanha promocional para o período natalino',
-    budget: 50000,
-    spent: 23500,
-    startDate: '2025-12-01',
-    endDate: '2025-12-25',
-    status: 'active',
-    channels: ['Facebook', 'Instagram', 'Google Ads']
-  }
-];
+import { Campaign, MarketingPost } from "@/types/interfaces";
+import { initialCampaigns, initialPosts } from "@/data/marketing-data";
 
 export default function Marketing() {
     const [title] = useState<string>("Marketing");

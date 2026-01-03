@@ -4,6 +4,7 @@ import { create } from "zustand";
 import api from "@/services/api";
 import type { AxiosError } from "axios";
 import toast from "react-hot-toast";
+import { Role } from "@/utils/permissions";
 
 function getErrorMessage(error: unknown): string | null {
   if (!error) return null;

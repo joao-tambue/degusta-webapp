@@ -6,16 +6,7 @@ import { Plus, Edit2, Trash2 } from "lucide-react"
 import AddProductModal from "./add-produto/add-product-modal"
 import api from "@/services/api"
 import { SkeletonInventoryTable } from "../skeletons/SkeletonInventoryTable"
-
-type Product = {
-  id: number
-  name: string
-  slug: string
-  description: string
-  price: string
-  stock: string
-  image: string
-}
+import type { Product } from "@/types/product"
 
 export default function InventoryTable() {
   const [items, setItems] = useState<Product[]>([])

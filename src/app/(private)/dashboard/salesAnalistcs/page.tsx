@@ -10,7 +10,7 @@ import { CardsStats } from '@/components/cards-stats/cards-stats';
 
 export default function SalesAnalyticsPage() {
 
-    const [title] = useState<string>("Analise de Vendas");
+  const [title] = useState<string>("Analise de Vendas");
 
   return (
     <SidebarInset className="bg-[#F8F8F8]">
