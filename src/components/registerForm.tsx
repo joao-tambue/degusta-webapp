@@ -83,13 +83,13 @@ export function RegisterForm({className,...props }: React.ComponentProps<"div">)
               </div>
               <div className="grid gap-3">
                 <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  <a
+                  <Label htmlFor="password">Senha</Label>
+                  {/* <a
                     href="#"
                     className="ml-auto text-sm underline-offset-2 hover:underline"
                   >
                     Esqueceu o seu password?
-                  </a>
+                  </a> */}
                 </div>
                 <Input 
                   id="password"
@@ -108,13 +108,13 @@ export function RegisterForm({className,...props }: React.ComponentProps<"div">)
                 {loading ? "..." : "Registrar"}
               </Button>
 
-              {error && <p className="text-red-500 text-center">{error}</p>}
+              {/* {error && <p className="text-red-500 text-center">{error}</p>}
               <div className="text-center text-sm">
                 Já tem uma conta ?{" "}
                 <Link href="/" className="underline underline-offset-4">
                   Login
                 </Link>
-              </div>
+              </div> */}
             </div>
           </form>
           <div className="bg-muted relative hidden md:block">
@@ -126,10 +126,10 @@ export function RegisterForm({className,...props }: React.ComponentProps<"div">)
           </div>
         </CardContent>
       </Card>
-      <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
+      {/* <div className="text-muted-foreground *:[a]:hover:text-primary text-center text-xs text-balance *:[a]:underline *:[a]:underline-offset-4">
         Ao clicar em continuar, você concorda com nossos <a href="#">Termos de Serviço</a>{" "}
         e <a href="#">Política de Privacidade</a>.
-      </div>
+      </div> */}
     </div>
   )
 }

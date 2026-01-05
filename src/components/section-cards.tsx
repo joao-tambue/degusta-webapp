@@ -1,23 +1,8 @@
+import { getAnaliticsColor } from "@/config/analisticsColors";
+import { SectionCardsProps } from "@/types/cardsProps";
 import { User } from "lucide-react";
 
-    type SectionCardsProps = {
-        title: string;
-        price: string;
-        analitics: string;
-        clients?: string;
-    }
-
-    function getAnaliticsColor (title: string) {
-        if (title === 'Clientes') {
-            return '#E53935';
-        } else if (title === 'Total Sales') {
-            return '#FF8901';
-        } else if (title === 'Total de Pedidos') {
-            return '#FF8901';
-        } else {
-            return '#43A047';
-        }
-    }
+    
 export function SectionCards({title, price, analitics, }: SectionCardsProps) {
     const analiticsColor = getAnaliticsColor(title);
     return (

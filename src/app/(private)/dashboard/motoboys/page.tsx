@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { NavActions } from "@/components/nav-actions";
 import AddMotoboyModal from "@/components/table/add-motoboy/add-motoboy-modal";
-import EditMotoboyModal from "@/components/table/add-produto/edit-motoboy/edit-motoboy-modal";
+import EditMotoboyModal from "@/components/table/add-motoboy/edit-motoboy/edit-motoboy-modal";
 import { SkeletonMotoboysTable } from "@/components/skeletons/SkeletonMotoboysTable";
 
 type Motoboy = {

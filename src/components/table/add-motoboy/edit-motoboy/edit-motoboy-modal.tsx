@@ -2,17 +2,7 @@
 
 import { useState } from "react"
 import api from "@/services/api"
-
-type EditMotoboyModalProps = {
-  motoboy: {
-    id: number | string;
-    name: string;
-    phone_number: string;
-    license_plate: string;
-  };
-  onClose: () => void;
-  onSuccess: () => void;
-};
+import type { EditMotoboyModalProps } from "@/types/EditMotoboyModalProps"
 
 export default function EditMotoboyModal({ motoboy, onClose, onSuccess }: EditMotoboyModalProps) {
   const [name, setName] = useState(motoboy.name)
