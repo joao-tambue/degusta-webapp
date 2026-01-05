@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { MarketingPost } from '../../app/(private)/dashboard/marketing/page';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { MarketingPost } from '@/types/interfaces';
 
 interface CreatePostProps {
   onSubmit: (post: Omit<MarketingPost, 'id'>) => void;
