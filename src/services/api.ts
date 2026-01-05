@@ -1,7 +1,8 @@
+import { BASE_URL } from "@/constants/api";
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://degusta.onrender.com/api",
+  baseURL: BASE_URL,
 });
 
 api.interceptors.request.use((config) => {
