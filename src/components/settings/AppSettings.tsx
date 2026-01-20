@@ -1,4 +1,4 @@
-import { AppConfig } from '../../app/(private)/dashboard/settings/page';
+import type { AppConfig } from '@/types/interfaces';
 import { Card } from '../ui/card';
 import { Label } from '../ui/label';
 import { Input } from '../ui/input';

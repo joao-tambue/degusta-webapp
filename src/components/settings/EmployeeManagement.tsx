@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Employee } from '../../app/(private)/dashboard/settings/page';
+import type { Employee } from '@/types/interfaces';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
