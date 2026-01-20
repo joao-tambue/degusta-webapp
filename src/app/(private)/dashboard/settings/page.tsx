@@ -18,15 +18,12 @@ import { EmployeeManagement } from '@/components/settings/EmployeeManagement';
 import { AppSettings } from '@/components/settings/AppSettings';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { useAuthStore } from "@/store/useAuthStore";
-import { PrivateRoute } from "@/components/routes/private-route";
-import { canAccessConfig } from "@/utils/permissions";
+import { PrivateRoute } from "@/components/routes/private-route"
 import type { AppConfig, Employee } from "@/types/interfaces";
 import { initialEmployees } from "@/data/initialsEmployees";
 import { initialConfig } from "@/config/initialConfig";
 
 export default function Setting () {
-    const { user } = useAuthStore();
     const [title] = useState<string>("Marketing");
 
     const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
@@ -79,17 +76,6 @@ export default function Setting () {
                         <NavActions />
                     </div>
                 </header>
-
-                <div>
-                    {canAccessConfig(user!.role) && (
-                        <div>
-                        <h2>Configurações (apenas SUPER_ADMIN)</h2>
-                        {/* Formulário de cadastro de novos usuários */}
-                        </div>
-                    )}
-
-                    {!canAccessConfig(user!.role) && <p>Você não tem acesso à configuração.</p>}
-                </div>
 
                 <div className="space-y-6 px-5 mb-5">
                     <Tabs defaultValue="employees" className="w-full">
