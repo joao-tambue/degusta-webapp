@@ -29,6 +29,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   }, [accessToken, user, getUser]);
 
+  const initials = user?.name
+    ?.split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase() || "";
+
   const role = user?.role;
 
   const filteredNav = navConfig.filter(item =>
@@ -55,7 +61,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             user={{
               name: user.name ?? "Usuário",
               email: user.email ?? "Sem email",
-              avatar: "https://github.com/joao-tambue.png",
+              initials: initials,
             }}
           />
         ) : (
