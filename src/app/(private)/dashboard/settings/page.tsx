@@ -18,7 +18,6 @@ import { EmployeeManagement } from '@/components/settings/EmployeeManagement';
 import { AppSettings } from '@/components/settings/AppSettings';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import { PrivateRoute } from "@/components/routes/private-route"
 import type { AppConfig, Employee } from "@/types/interfaces";
 import { initialEmployees } from "@/data/initialsEmployees";
 import { initialConfig } from "@/config/initialConfig";
@@ -52,7 +51,6 @@ export default function Setting () {
     };
 
     return (
-        <PrivateRoute requireSuperAdmin>
             <SidebarInset className="bg-[#F8F8F8]">
                 <header className="flex h-14 shrink-0 items-center gap-2">
                     <div className="flex flex-1 items-center gap-2 px-3">
@@ -103,6 +101,5 @@ export default function Setting () {
                 </div>
 
             </SidebarInset>
-        </PrivateRoute>
     )
 }
