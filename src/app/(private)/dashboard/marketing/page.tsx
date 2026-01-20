@@ -21,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { Campaign, MarketingPost } from "@/types/interfaces";
 import { initialCampaigns, initialPosts } from "@/data/marketing-data";
+import { RequirePermission } from "@/components/RequirePermission";
 
 export default function Marketing() {
     const [title] = useState<string>("Marketing");
@@ -49,6 +50,7 @@ export default function Marketing() {
     };
 
     return (
+        <RequirePermission perm="MARKETING">
         <SidebarInset className="bg-[#F8F8F8]">
             <header className="flex h-14 shrink-0 items-center gap-2">
                 <div className="flex flex-1 items-center gap-2 px-3">
@@ -112,5 +114,6 @@ export default function Marketing() {
             </div>
 
         </SidebarInset>
+        </RequirePermission>
     );
 }
