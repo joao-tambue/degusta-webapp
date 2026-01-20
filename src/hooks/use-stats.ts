@@ -24,7 +24,7 @@ export function useStats() {
   useEffect(() => {
     async function fetchStats() {
       try {
-        const response = await api.get<StatsResponse>("/admin/stats");
+        const response = await api.get<StatsResponse>("/admin/stats/weekly/");
         setData(response.data);
       } catch (error) {
         console.error("Erro ao carregar estatísticas:", error);
