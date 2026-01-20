@@ -15,6 +15,10 @@ import {
 import { useAuthStore } from "@/store/useAuthStore";
 import { SkeletonUser } from "./skeletons/SkeletonUser"
 import { data } from "@/data/side-bar-data"
+import { permissions } from "@/utils/permissions/rbac";
+import { can } from "@/utils/permissions/can";
+import { navConfig } from "@/data/side-bar-data";
+import When from "./When"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user, getUser, accessToken } = useAuthStore();
@@ -25,14 +29,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   }, [accessToken, user, getUser]);
 
+  const role = user?.role;
+
+  const filteredNav = navConfig.filter(item =>
+    can(role, permissions[item.permission as keyof typeof permissions])
+  );
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-      </SidebarContent>
+      <When expr={!!user}>
+        <NavMain items={filteredNav} />
+        <When.Else>
+          <SkeletonUser />
+        </When.Else>
+      </When>
+    </SidebarContent>
+
       <SidebarFooter>
         {user ? (
           <NavUser

@@ -1,4 +1,3 @@
-import { MarketingPost } from '../../app/(private)/dashboard/marketing/page';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -14,6 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '../ui/alert-dialog';
+import { MarketingPost } from '@/types/interfaces';
 
 interface PostListProps {
   posts: MarketingPost[];

@@ -1,9 +1,9 @@
-import { Campaign } from '../../app/(private)/dashboard/marketing/page';
 import { Card } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Calendar, DollarSign, Pause, Play, TrendingUp } from 'lucide-react';
+import { Campaign } from '@/types/interfaces';
 
 interface CampaignListProps {
   campaigns: Campaign[];
