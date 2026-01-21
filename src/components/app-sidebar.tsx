@@ -21,7 +21,7 @@ import { navConfig } from "@/data/side-bar-data";
 import When from "./When"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { user, getUser, accessToken } = useAuthStore();
+  const { user, getUser, accessToken, isAuthInitialized } = useAuthStore();
 
   React.useEffect(() => {
     if (accessToken && !user) {
@@ -37,9 +37,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const role = user?.role;
 
-  const filteredNav = navConfig.filter(item =>
-    can(role, permissions[item.permission as keyof typeof permissions])
-  );
+  const filteredNav = React.useMemo(() => {
+    if (!user?.role) return [];
+    return navConfig.filter(item =>
+      can(user.role, permissions[item.permission as keyof typeof permissions])
+    );
+  }, [user?.role]);
+
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -47,13 +51,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-      <When expr={!!user}>
-        <NavMain items={filteredNav} />
-        <When.Else>
+        {!isAuthInitialized ? (
           <SkeletonUser />
-        </When.Else>
-      </When>
-    </SidebarContent>
+        ) : (
+          <NavMain items={filteredNav} />
+        )}
+      </SidebarContent>
 
       <SidebarFooter>
         {user ? (

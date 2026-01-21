@@ -1,37 +1,40 @@
-import { useState } from 'react';
-import { Button } from '../../ui/button';
-import { Plus } from 'lucide-react';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { Button } from "../../ui/button";
+import { Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../../ui/dialog';
-import { Input } from '../../ui/input';
-import { Label } from '../../ui/label';
+} from "../../ui/dialog";
+import { Input } from "../../ui/input";
+import { Label } from "../../ui/label";
+
+import {
+  addEmployeeSchema,
+  AddEmployeeFormData,
+} from "@/schemas/employee.schema";
 
 export function AddEmployeeDialog() {
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AddEmployeeFormData>({
+    resolver: zodResolver(addEmployeeSchema),
   });
 
-  const resetForm = () => {
-    setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        password: '',
-    });
-  };
+  const onSubmit = (data: AddEmployeeFormData) => {
+    console.log("Funcionário:", data);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    resetForm();
+    reset();
     setOpen(false);
   };
 
@@ -49,57 +52,57 @@ export function AddEmployeeDialog() {
           <DialogTitle>Adicionar Novo Funcionário</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label>Nome Completo *</Label>
-            <Input
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              required
-            />
+            <Input {...register("name")} />
+            {errors.name && (
+              <p className="text-sm text-red-500">{errors.name.message}</p>
+            )}
           </div>
 
-            <div className="space-y-2">
-                <Label>Email *</Label>
-                <Input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-                />
-            </div>
+          <div className="space-y-2">
+            <Label>Email *</Label>
+            <Input type="email" {...register("email")} />
+            {errors.email && (
+              <p className="text-sm text-red-500">{errors.email.message}</p>
+            )}
+          </div>
 
-            <div className="space-y-2">
-                <Label>Nº Telefone *</Label>
-                <Input
-                value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    required
-                />
-            </div>
+          <div className="space-y-2">
+            <Label>Nº Telefone *</Label>
+            <Input {...register("phone")} />
+            {errors.phone && (
+              <p className="text-sm text-red-500">{errors.phone.message}</p>
+            )}
+          </div>
 
-            <div className="space-y-2">
-                <Label>Senha *</Label>
-                <Input
-                type="password"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                required
-                />
-            </div>
+          <div className="space-y-2">
+            <Label>Senha *</Label>
+            <Input type="password" {...register("password")} />
+            {errors.password && (
+              <p className="text-sm text-red-500">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
 
-          <div className="flex gap-3">
-            <Button type="submit" className="flex-1 bg-[#FF8901] hover:bg-[#e67700]">
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="submit"
+              className="flex-1 bg-[#FF8901] hover:bg-[#e67700]"
+            >
               Adicionar
             </Button>
+
             <Button
               type="button"
               variant="outline"
+              className="flex-1"
               onClick={() => {
-                resetForm();
+                reset();
                 setOpen(false);
               }}
-              className="flex-1"
             >
               Cancelar
             </Button>

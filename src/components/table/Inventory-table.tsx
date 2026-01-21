@@ -7,6 +7,7 @@ import AddProductModal from "./add-produto/add-product-modal"
 import api from "@/services/api"
 import { SkeletonInventoryTable } from "../skeletons/SkeletonInventoryTable"
 import type { Product } from "@/types/product"
+import EditProductModal from "./_components/edit-product-modal"
 
 export default function InventoryTable() {
   const [items, setItems] = useState<Product[]>([])
@@ -18,6 +19,7 @@ export default function InventoryTable() {
   const perPage = 8
   const totalPages = Math.ceil(items.length / perPage)
   const paginated = items.slice((page - 1) * perPage, page * perPage)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -44,6 +46,29 @@ export default function InventoryTable() {
     return <div className="p-6 text-red-500">{error}</div>
   }
 
+  // Editar um produto
+  const updateProduct = async (id: number, data: Partial<Product>) => {
+    try {
+      const response = await api.put(`/product/${id}/`, data)
+
+      // Atualiza o item no estado sem refetch
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? response.data : item
+        )
+      )
+    } catch (err) {
+      console.error("Erro ao atualizar produto:", err)
+      alert("Erro ao atualizar produto")
+    }
+  }
+
+  const handleEdit = (product: Product) => {
+    setEditingProduct(product)
+  }
+
+
+
   return (
     <div className="">
       <div className="bg-white rounded-lg shadow-sm border border-gray-100">
@@ -58,7 +83,7 @@ export default function InventoryTable() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-sky-600 text-white rounded px-3 py-1.5 text-sm shadow hover:brightness-95"
+              className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-1.5 text-sm shadow hover:brightness-95"
             >
               <Plus size={16} /> Adicionar Produto
             </button>
@@ -108,7 +133,11 @@ export default function InventoryTable() {
                   <td className="py-4 text-right">{p.price} kz</td>
                   <td className="py-4 pr-4 text-right">
                     <div className="inline-flex items-center gap-2">
-                      <IconButton title="Editar" Icon={Edit2} />
+                      <IconButton
+                        title="Editar"
+                        Icon={Edit2}
+                        onClick={() => handleEdit(p)}
+                      />
                       <IconButton title="Remover" Icon={Trash2} danger />
                     </div>
                   </td>
@@ -158,14 +187,23 @@ export default function InventoryTable() {
       </div>
 
       {showModal && <AddProductModal onClose={() => setShowModal(false)} />}
+        {editingProduct && (
+          <EditProductModal
+            product={editingProduct}
+            onClose={() => setEditingProduct(null)}
+            onSubmit={(data) => updateProduct(editingProduct.id, data)}
+          />
+        )}
+
     </div>
   )
 }
 
 // Componente de botão
-function IconButton({ title, Icon, danger }: { title: string; Icon: React.ComponentType<{ size?: number }>; danger?: boolean }) {
+function IconButton({ title, Icon, danger, onClick }: { title: string; Icon: React.ComponentType<{ size?: number }>; danger?: boolean; onClick?: () => void }) {
   return (
     <button
+      onClick={onClick}
       title={title}
       className={`w-8 h-8 rounded flex items-center justify-center border ${
         danger

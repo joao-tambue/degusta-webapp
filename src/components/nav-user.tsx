@@ -18,6 +18,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { useRouter } from "next/navigation"
 import { useAuthStore } from "@/store/useAuthStore"
 
 export function NavUser({
@@ -30,6 +31,15 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const router = useRouter()
+
+  function handleLogout() {
+    const { logout } = useAuthStore.getState()
+
+    logout()
+
+    router.replace("/")
+  }
 
   return (
     <SidebarMenu>
@@ -76,7 +86,7 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup> 
             <DropdownMenuSeparator /> */}
-            <DropdownMenuItem onClick={() => useAuthStore.getState().logout()}>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
               Log out
             </DropdownMenuItem>
