@@ -1,30 +1,35 @@
 'use client'
-import { ArrowRight } from "lucide-react"
-import { LineChart , CartesianGrid, Line, XAxis, YAxis } from "recharts"
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-const chartConfig: ChartConfig = {
-    
-  dinheiro:{
-    label:'K'
-  }
-  
-} satisfies ChartConfig
 
-  const data = [
-    { month: 'Jan', value: 130_000 },       
-    { month: 'Feb', value: 2_300_000 },      
-    { month: 'Mar', value: 527_000_90 },          
-    { month: 'Apr', value: 925_000 },        
-    { month: 'May', value: 35_000 },          
-    { month: 'Jun', value: 245_30_000 },          
-    { month: 'Jul', value: 410_000 },         
-    { month: 'Aug', value: 10_895_000 },       
-    { month: 'Sep', value: 50_000 },          
-    { month: 'Oct', value: 4_545_000 },         
-    { month: 'Nov', value: 160_000_000 },      
-    { month: 'Dec', value: 1_000_000 },   
-  ]
-export function ChartItem(){
+import { ArrowRight } from "lucide-react"
+import {
+  LineChart,
+  CartesianGrid,
+  Line,
+  XAxis,
+  YAxis,
+} from "recharts"
+
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart"
+
+import { useState } from "react"
+import { useAdminStats } from "@/hooks/useAdminStats"
+import { ChartFilter } from "./chart-filter"
+import { ChartSkeleton } from "@/components/skeletons/chart-skeleton"
+
+const chartConfig: ChartConfig = {
+  dinheiro: {
+    label: "K",
+  },
+}
+
+export function ChartItem() {
+  const [filter, setFilter] = useState<"monthly" | "annual">("monthly")
+  const { data, isLoading } = useAdminStats(filter)
 
   function formatNumber(value: number): string {
     if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1) + "B"
@@ -33,51 +38,57 @@ export function ChartItem(){
     return value.toString()
   }
 
+  if (isLoading) {
+    return <ChartSkeleton />
+  }
+
   return (
-    <div className="bg-white w-full p-4 max-h-[510px] h-full rounded-lg flex flex-col gap-5 justify-between mt-3.5">
-      <div className=" flex justify-between items-center">
-        <div className="flex items-center gap-2 font-normal">
-          <span className="w-2 h-2 bg-[#FF8901] rounded-full"></span>
+    <div className="bg-white w-full max-w-[790px] p-4 max-h-[510px] h-full rounded-lg flex flex-col gap-5">
+      
+      <div className="flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 bg-[#FF8901] rounded-full" />
           <h1>Atualizações de pedidos</h1>
         </div>
-        <div className="flex items-center gap-1 text-sm text-slate-800 font-semibold">
-          <p>View details</p>
-          <ArrowRight size={16}/>
+
+        <div className="flex items-center gap-3">
+          <ChartFilter value={filter} onChange={setFilter} />
+
+          <div className="flex items-center gap-1 text-sm font-semibold cursor-pointer">
+            <p>View details</p>
+            <ArrowRight size={16} />
+          </div>
         </div>
       </div>
+
       <section className="h-[310px] w-full">
         <ChartContainer config={chartConfig} className="h-full w-full">
-          <LineChart data={data}
-            accessibilityLayer
-            margin={{ left: 10, right: 0, top:0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false}  />
-            <XAxis dataKey="month" 
-              tickLine= {false} 
-              axisLine= {false} 
-              tickMargin={15}
-              tickFormatter={(value) => value.slice(0, 3)}
-            />
-            <YAxis 
+          <LineChart data={data}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+
+            <XAxis dataKey="label" tickLine={false} axisLine={false} />
+            <YAxis
               tickLine={false}
               axisLine={false}
-              tickMargin={20}
-              tickFormatter={(value) => formatNumber(value)}
+              tickFormatter={formatNumber}
             />
-            <ChartTooltip 
+
+            <ChartTooltip
               cursor={false}
-              content={<ChartTooltipContent hideLabel />} 
-              formatter={(v : number) => formatNumber(v) }
+              content={<ChartTooltipContent hideLabel />}
+              formatter={(v: number) => formatNumber(v)}
             />
-            <Line 
+
+            <Line
               type="basis"
-              dataKey="value" 
+              dataKey="value"
               stroke="#FF8901"
               strokeWidth={2}
-              dot= {false} 
+              dot={false}
             />
           </LineChart>
         </ChartContainer>
       </section>
-     </div>
-    )
+    </div>
+  )
 }

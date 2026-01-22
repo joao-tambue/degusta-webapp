@@ -18,7 +18,6 @@ import { data } from "@/data/side-bar-data"
 import { permissions } from "@/utils/permissions/rbac";
 import { can } from "@/utils/permissions/can";
 import { navConfig } from "@/data/side-bar-data";
-import When from "./When"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user, getUser, accessToken, isAuthInitialized } = useAuthStore();
@@ -34,8 +33,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     .map((n) => n[0])
     .join("")
     .toUpperCase() || "";
-
-  const role = user?.role;
 
   const filteredNav = React.useMemo(() => {
     if (!user?.role) return [];

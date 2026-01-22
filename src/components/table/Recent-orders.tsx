@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import api from "@/services/api";
 import Link from "next/link";
-import { Trash } from "lucide-react";
+import { Check, Trash, X } from "lucide-react";
 import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
 import { Order } from "@/types/recent-order";
 
@@ -18,7 +18,6 @@ export default function RecentOrders() {
         const res = await api.get("/admin/orders/");
         const data = Array.isArray(res.data) ? (res.data as Order[]) : [];
 
-        // Criar cópia antes de ordenar para não mutar a referência original
         const sorted = [...data].sort((a: Order, b: Order) => {
           const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
           const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
@@ -89,13 +88,29 @@ export default function RecentOrders() {
                   {order.created_at ? new Date(order.created_at).toLocaleDateString() : "-"}
                 </td>
                 <td className="py-4 pr-4 text-right">
+                <div className="flex justify-end gap-2">
                   <button
-                    title="Ver"
-                    className="p-2 rounded hover:bg-gray-100 text-gray-600"
+                    title="Aceitar pedido"
+                    className="p-2 rounded hover:bg-green-100 text-green-600"
+                    onClick={() => {
+                      console.log("Aceitar pedido", order.id);
+                    }}
                   >
-                    <Trash size={16} />
+                    <Check size={16} />
                   </button>
-                </td>
+
+                  <button
+                    title="Negar pedido"
+                    className="p-2 rounded hover:bg-red-100 text-red-600"
+                    onClick={() => {
+                      console.log("Negar pedido", order.id);
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </td>
+
               </tr>
             ))}
             {orders.length === 0 && (

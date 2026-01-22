@@ -94,7 +94,7 @@ export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotobo
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="px-4 py-2 bg-sky-600 text-white rounded hover:brightness-95 disabled:opacity-60 flex items-center gap-2"
+            className="px-4 py-2 bg-[#FF8901] text-white rounded hover:brightness-95 disabled:opacity-60 flex items-center gap-2"
           >
             {loading ? (
               <>
