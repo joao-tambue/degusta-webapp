@@ -7,6 +7,7 @@ import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import { CardsStats } from '@/components/cards-stats/cards-stats';
+import { ChartPieSources } from './components/chart-pie-label';
 
 export default function SalesAnalyticsPage() {
 
@@ -40,8 +41,9 @@ export default function SalesAnalyticsPage() {
         {/* the section of  cards with analitics and charts */}
        <section className='flex flex-col gap-5'>
           <CardsStats />
-          <div>
+          <div className="flex gap-[16px]">
             <ChartItem />
+            <ChartPieSources />
           </div>
           <div>
           </div>

@@ -40,6 +40,7 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   loading: boolean;
+  isAuthInitialized: boolean;
   error: string | null;
   register: (data: {
     name: string;
@@ -57,6 +58,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
   refreshToken: null,
   loading: false,
+  isAuthInitialized: false,
   error: null,
 
   // REGISTRO
@@ -120,7 +122,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
 
       if (!token) {
-        set({ loading: false });
+        set({ loading: false, isAuthInitialized: true });
         return;
       }
 
@@ -128,13 +130,18 @@ export const useAuthStore = create<AuthState>((set) => ({
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      set({ user: response.data, loading: false });
-      
-      console.log("Usuário logado:", response.data);
+      set({
+      user: response.data,
+      loading: false,
+      isAuthInitialized: true,
+    });
     } catch (error: unknown) {
-      console.error("Erro ao buscar usuário:", error);
       const msg = getErrorMessage(error) || "Erro ao buscar informações do usuário";
-      set({ error: msg, loading: false });
+      set({
+        error: msg,
+        loading: false,
+        isAuthInitialized: true,
+      });
     }
   },
 

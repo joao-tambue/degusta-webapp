@@ -14,10 +14,14 @@ export function useDailySales() {
   useEffect(() => {
     async function fetchDailySales() {
       try {
-        const response = await api.get<{ daily_sales: DailySale[] }>("/admin/stats");
-        setData(response.data.daily_sales);
+        const response = await api.get<{ daily_sales?: DailySale[] }>(
+          "/admin/stats/daily/"
+        );
+
+        setData(response.data.daily_sales ?? []);
       } catch (error) {
-        console.error("Erro ao carregar vendas diárias:", error);
+        console.log("Erro ao carregar vendas diárias:", error);
+        setData([]);
       } finally {
         setLoading(false);
       }
