@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "../../globals.css";
 import { AppSidebar } from "@/components/app-sidebar"
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { AuthProvider } from '@/providers/AuthProvider';
 
 export const metadata: Metadata = {
   title: "Degusta - Dashboard",
@@ -14,12 +15,17 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
   return (
     <div className=" bg-gray-50">
       <SidebarProvider className="flex gap-1">
         <AppSidebar />
         <NextTopLoader color="#FF8901" showSpinner={false} />
-        <div className="flex-1">{children}</div>
+        <div className="flex-1">
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </div>
       </SidebarProvider>
     </div>
   );

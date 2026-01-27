@@ -20,13 +20,7 @@ import { can } from "@/utils/permissions/can";
 import { navConfig } from "@/data/side-bar-data";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { user, getUser, accessToken, isAuthInitialized } = useAuthStore();
-
-  React.useEffect(() => {
-    if (accessToken && !user) {
-      getUser();
-    }
-  }, [accessToken, user, getUser]);
+  const { user } = useAuthStore();
 
   const initials = user?.name
     ?.split(" ")
@@ -34,12 +28,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     .join("")
     .toUpperCase() || "";
 
-  const filteredNav = React.useMemo(() => {
-    if (!user?.role) return [];
+  const navItems = React.useMemo(() => {
+    if (!user?.role) return []
     return navConfig.filter(item =>
       can(user.role, permissions[item.permission as keyof typeof permissions])
-    );
-  }, [user?.role]);
+    )
+  }, [user?.role])
 
 
   return (
@@ -48,11 +42,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        {!isAuthInitialized ? (
-          <SkeletonUser />
-        ) : (
-          <NavMain items={filteredNav} />
-        )}
+        <NavMain items={navItems} />
       </SidebarContent>
 
       <SidebarFooter>

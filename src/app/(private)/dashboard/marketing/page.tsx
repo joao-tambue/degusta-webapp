@@ -81,7 +81,7 @@ export default function Marketing() {
             <div className="space-y-6 px-5 mb-5">
                 <Tabs defaultValue="posts" className="w-full">
                     <TabsList>
-                        <TabsTrigger value="posts">Posts & Promoções</TabsTrigger>
+                        <TabsTrigger value="posts">Marketing & Promoções</TabsTrigger>
                         <TabsTrigger value="campaigns">Campanhas</TabsTrigger>
                     </TabsList>
 
