@@ -8,7 +8,13 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "loremflickr.com", // adiciona também se usares esse no mock
+        hostname: "loremflickr.com",
+      },
+      {
+        protocol: 'https',
+        hostname: 'https://degusta.onrender.com',
+        port: '',
+        pathname: '/**', // Permite todas as imagens da minha api
       },
     ],
   },
