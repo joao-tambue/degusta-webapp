@@ -19,38 +19,41 @@ import { CreatePost } from '@/components/marketing/CreatePost';
 import { CampaignList } from '@/components/marketing/CampaignList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
-import { Campaign, MarketingPost } from "@/types/interfaces";
-import { initialCampaigns, initialPosts } from "@/data/marketing-data";
-import { RequirePermission } from "@/components/RequirePermission";
+import { Campaign } from "@/types/interfaces";
+import { initialCampaigns } from "@/data/marketing-data";
+// import { RequirePermission } from "@/components/RequirePermission";
+import { useMarketingPosts } from '@/hooks/useMarketingPosts'
 
 export default function Marketing() {
     const [title] = useState<string>("Marketing");
 
-    const [posts, setPosts] = useState<MarketingPost[]>(initialPosts);
     const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
-    const [showCreatePost, setShowCreatePost] = useState(false);
+    const [showCreatePost] = useState(false);
+    const { createPost } = useMarketingPosts()
 
-    const handleCreatePost = (post: Omit<MarketingPost, 'id'>) => {
-        const newPost: MarketingPost = {
-        ...post,
-        id: Date.now().toString()
-        };
-        setPosts([newPost, ...posts]);
-        setShowCreatePost(false);
-    };
+    function handleCreateNew() {
+        console.log('Criar novo post')
+    }
 
-    const handleDeletePost = (id: string) => {
-        setPosts(posts.filter(post => post.id !== id));
-    };
+    const {
+    posts,
+    // loading,
+    updateStatus,
+    deletePost
+  } = useMarketingPosts()
 
-    const handleUpdatePostStatus = (id: string, status: MarketingPost['status']) => {
-        setPosts(posts.map(post => 
-        post.id === id ? { ...post, status } : post
-        ));
-    };
+    // const handleDeletePost = (id: string) => {
+    //     setPosts(posts.filter(post => post.id !== id));
+    // };
+
+    // const handleUpdatePostStatus = (id: string, status: MarketingPost['status']) => {
+    //     setPosts(posts.map(post => 
+    //     post.id === id ? { ...post, status } : post
+    //     ));
+    // };
 
     return (
-        <RequirePermission perm="MARKETING">
+        // <RequirePermission perm="MARKETING">
         <SidebarInset className="bg-[#F8F8F8]">
             <header className="flex h-14 shrink-0 items-center gap-2">
                 <div className="flex flex-1 items-center gap-2 px-3">
@@ -86,16 +89,16 @@ export default function Marketing() {
                     {showCreatePost ? (
                         <Card className="p-6">
                             <CreatePost
-                                onSubmit={handleCreatePost}
-                                onCancel={() => setShowCreatePost(false)}
+                                onSubmit={createPost}
+                                onCancel={() => console.log('Cancelar')}
                             />
                         </Card>
                     ) : (
                         <PostList
-                        posts={posts}
-                        onCreateNew={() => setShowCreatePost(true)}
-                        onDelete={handleDeletePost}
-                        onUpdateStatus={handleUpdatePostStatus}
+                            posts={posts}
+                            onCreateNew={handleCreateNew}
+                            onDelete={deletePost}
+                            onUpdateStatus={updateStatus}
                         />
                     )}
                     </TabsContent>
@@ -114,6 +117,6 @@ export default function Marketing() {
             </div>
 
         </SidebarInset>
-        </RequirePermission>
+        // </RequirePermission>
     );
 }
