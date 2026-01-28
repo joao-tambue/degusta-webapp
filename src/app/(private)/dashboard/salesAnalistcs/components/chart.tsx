@@ -43,35 +43,44 @@ export function ChartItem() {
   }
 
   return (
-    <div className="bg-white w-full max-w-[790px] p-4 max-h-[510px] h-full rounded-lg flex flex-col gap-5">
-      
-      <div className="flex justify-between items-center">
+    <div className="bg-white w-full max-w-full lg:max-w-[790px] py-4 sm:py-5 rounded-lg flex flex-col gap-4 sm:gap-5">      
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 bg-[#FF8901] rounded-full" />
-          <h1>Atualizações de pedidos</h1>
+          <span className="w-2 h-2 bg-[#FF8901] rounded-full shrink-0" />
+          <h1 className="text-sm sm:text-base font-semibold">
+            Atualizações de pedidos
+          </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <ChartFilter value={filter} onChange={setFilter} />
 
-          <div className="flex items-center gap-1 text-sm font-semibold cursor-pointer">
+          <div className="flex items-center gap-1 text-xs sm:text-sm font-semibold cursor-pointer">
             <p>View details</p>
             <ArrowRight size={16} />
           </div>
         </div>
       </div>
 
-      <section className="h-[310px] w-full">
+      <section className="w-full h-[220px] sm:h-[260px] md:h-[300px]">
         <ChartContainer config={chartConfig} className="h-full w-full">
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
 
-            <XAxis dataKey="label" tickLine={false} axisLine={false} />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 12 }}
+            />
+
             <YAxis
               tickLine={false}
               axisLine={false}
               tickFormatter={formatNumber}
+              tick={{ fontSize: 12 }}
             />
+
 
             <ChartTooltip
               cursor={false}

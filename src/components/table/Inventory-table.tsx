@@ -70,45 +70,47 @@ export default function InventoryTable() {
 
 
   return (
-    <div className="">
-      <div className="bg-white rounded-lg shadow-sm border border-gray-100">
-        <div className="flex items-center justify-between px-6 py-4 border-b">
+    <div className="w-full">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-100 w-full overflow-hidden">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-4 gap-3 sm:gap-0 border-b">
           <div>
-            <h2 className="text-lg font-semibold">Inventário de produtos</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-base sm:text-lg font-semibold">Inventário de produtos</h2>
+            <p className="text-xs sm:text-sm text-gray-500">
               Gerencie seus itens de estoque e níveis de inventário
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-1.5 text-sm shadow hover:brightness-95"
+              className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-2 text-xs sm:text-sm shadow hover:brightness-95"
             >
               <Plus size={16} /> Adicionar Produto
             </button>
           </div>
         </div>
 
-        <div className="p-4 overflow-x-auto">
-          <table className="min-w-[980px] w-full table-fixed text-sm">
+        <div className="py-2 sm:py-4 overflow-x-auto">
+          <table className="w-full table-fixed text-sm min-w-full sm:min-w-[700px]">
             <thead>
               <tr className="text-xs text-gray-500 text-left border-b">
-                <th className="py-3 pl-4 w-[260px]">Produto</th>
+                <th className="py-3 pl-3 sm:pl-4 w-[180px]">Produto</th>
                 <th className="py-3">Estoque</th>
-                <th className="py-3 w-[260px]">Descrição</th>
-                <th className="py-3 text-right">Valor</th>
-                <th className="py-3 pr-4 text-right">Ação</th>
+                <th className="py-3 hidden md:table-cell w-[200px]">Descrição</th>
+                <th className="py-3 pr-3 sm:pr-4 text-right">Valor</th>
+                <th className="py-3 pr-3 sm:pr-4 text-right">Ação</th>
               </tr>
             </thead>
+
             <tbody>
               {paginated.map((p) => (
                 <tr
                   key={p.id}
                   className="border-b last:border-b-0 hover:bg-gray-50"
                 >
-                  <td className="py-4 pl-4 flex items-center gap-3 align-middle">
-                    <div className="w-10 h-10 rounded-md bg-slate-100 flex items-center justify-center overflow-hidden">
+                  <td className="py-3 pl-3 sm:pl-4 flex items-center gap-2">
+                    <div className="w-10 h-10 rounded-md bg-slate-100 flex items-center justify-center overflow-hidden shrink-0">
                       {p.image ? (
                         <Image
                           src={p.image}
@@ -121,23 +123,18 @@ export default function InventoryTable() {
                         <div className="text-orange-500 font-bold">📦</div>
                       )}
                     </div>
-                    <div>
-                      <div className="font-medium text-gray-800">{p.name}</div>
-                      <div className="text-xs text-gray-500">{p.slug}</div>
+                    <div className="overflow-hidden">
+                      <div className="font-medium text-gray-800 truncate">{p.name}</div>
+                      <div className="text-xs text-gray-500 truncate">{p.slug}</div>
                     </div>
                   </td>
-                  <td className="py-4">{p.stock}</td>
-                  <td className="py-4 text-gray-600 text-xs">
-                    {p.description}
-                  </td>
-                  <td className="py-4 text-right">{p.price} kz</td>
-                  <td className="py-4 pr-4 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <IconButton
-                        title="Editar"
-                        Icon={Edit2}
-                        onClick={() => handleEdit(p)}
-                      />
+
+                  <td className="py-3">{p.stock}</td>
+                  <td className="py-3 text-gray-600 text-xs hidden md:table-cell truncate">{p.description}</td>
+                  <td className="py-3 text-right">{p.price} kz</td>
+                  <td className="py-3 pr-3 sm:pr-4 text-right">
+                    <div className="inline-flex items-center gap-1 sm:gap-2">
+                      <IconButton title="Editar" Icon={Edit2} onClick={() => handleEdit(p)} />
                       <IconButton title="Remover" Icon={Trash2} danger />
                     </div>
                   </td>
@@ -146,10 +143,7 @@ export default function InventoryTable() {
 
               {paginated.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="py-8 text-center text-gray-500"
-                  >
+                  <td colSpan={5} className="py-6 text-center text-gray-500 text-sm">
                     Nenhum produto encontrado.
                   </td>
                 </tr>
@@ -158,32 +152,30 @@ export default function InventoryTable() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between px-4 py-3 border-t">
-          <div className="text-sm text-gray-600">
-            Mostrando{" "}
-            <span className="font-medium">{(page - 1) * perPage + 1}</span> -{" "}
-            <span className="font-medium">
-              {Math.min(page * perPage, items.length)}
-            </span>{" "}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center px-4 py-3 border-t gap-2 sm:gap-0">
+          <div className="text-xs sm:text-sm text-gray-600">
+            Mostrando <span className="font-medium">{(page - 1) * perPage + 1}</span> -{" "}
+            <span className="font-medium">{Math.min(page * perPage, items.length)}</span>{" "}
             de <span className="font-medium">{items.length}</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1 rounded border"
+              className="px-2 sm:px-3 py-1 rounded border text-xs sm:text-sm"
             >
               ‹
             </button>
-            <div className="px-3 py-1">{page}</div>
+            <div className="px-2 sm:px-3 py-1 text-xs sm:text-sm">{page}</div>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1 rounded border"
+              className="px-2 sm:px-3 py-1 rounded border text-xs sm:text-sm"
             >
               ›
             </button>
           </div>
         </div>
+
       </div>
 
       {showModal && <AddProductModal onClose={() => setShowModal(false)} />}

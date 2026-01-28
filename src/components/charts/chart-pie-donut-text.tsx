@@ -71,11 +71,16 @@ export default function ChartPieDonutText() {
   }
 
   return (
-    <Card className="flex flex-col max-w-[300px] mx-auto w-full">
-      <CardHeader className="items-center pb-0">
-        <CardTitle>Fontes de Origem</CardTitle>
-        <CardDescription>Distribuição por plataforma</CardDescription>
+    <Card className="flex flex-col w-full sm:max-w-[320px] md:max-w-[360px] mx-auto">
+      <CardHeader className="items-center pb-2 sm:pb-0 text-center">
+        <CardTitle className="text-base sm:text-lg">
+          Fontes de Origem
+        </CardTitle>
+        <CardDescription className="text-xs sm:text-sm">
+          Distribuição por plataforma
+        </CardDescription>
       </CardHeader>
+
 
       <CardContent className="flex-1 pb-0">
         <ChartContainer
@@ -87,8 +92,7 @@ export default function ChartPieDonutText() {
               ])
             ) as ChartConfig
           }
-          className="mx-auto aspect-square max-h-[250px]"
-        >
+          className="mx-auto w-full max-w-[240px] sm:max-w-[260px] md:max-w-[280px] aspect-square">
           <PieChart>
             <ChartTooltip
               cursor={false}
@@ -98,51 +102,53 @@ export default function ChartPieDonutText() {
               data={chartData}
               dataKey="total"
               nameKey="source"
-              innerRadius={60}
-              strokeWidth={5}
+              innerRadius={50}
+              outerRadius="80%"
+              strokeWidth={4}
             >
+
               <Label
                 content={({ viewBox }) => {
-                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                    return (
-                      <text
+                  if (!viewBox || !("cx" in viewBox)) return null
+
+                  return (
+                    <text
+                      x={viewBox.cx}
+                      y={viewBox.cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                    >
+                      <tspan
                         x={viewBox.cx}
                         y={viewBox.cy}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
+                        className="fill-foreground text-xl sm:text-2xl md:text-3xl font-bold"
                       >
-                        <tspan
-                          x={viewBox.cx}
-                          y={viewBox.cy}
-                          className="fill-foreground text-3xl font-bold"
-                        >
-                          {totalSources.toLocaleString()}
-                        </tspan>
-                        <tspan
-                          x={viewBox.cx}
-                          y={(viewBox.cy || 0) + 24}
-                          className="fill-muted-foreground"
-                        >
-                          Total
-                        </tspan>
-                      </text>
-                    )
-                  }
+                        {totalSources.toLocaleString()}
+                      </tspan>
+                      <tspan
+                        x={viewBox.cx}
+                        y={(viewBox.cy || 0) + 20}
+                        className="fill-muted-foreground text-xs sm:text-sm"
+                      >
+                        Total
+                      </tspan>
+                    </text>
+                  )
                 }}
               />
+
             </Pie>
           </PieChart>
         </ChartContainer>
       </CardContent>
 
-      <CardFooter className="flex-col gap-2 text-sm">
-        {/* <div className="flex items-center gap-2 leading-none font-medium">
-          Com uma tendência de alta de 5,2% neste mês. <TrendingUp className="h-4 w-4" />
-        </div> */}
-        <div className="text-muted-foreground leading-none">
-          Mostrando total de fontes ativas <TrendingUp className="h-4 w-4" />
+      <CardFooter className="flex-col gap-1 sm:gap-2 text-xs sm:text-sm text-center">
+        <div className="text-muted-foreground leading-snug flex items-center gap-1">
+          Mostrando total de fontes ativas
+          <TrendingUp className="h-4 w-4" />
         </div>
       </CardFooter>
+
     </Card>
   )
 }

@@ -41,7 +41,7 @@ export default function SalesAnalyticsPage() {
         {/* the section of  cards with analitics and charts */}
        <section className='flex flex-col gap-5'>
           <CardsStats />
-          <div className="flex gap-[16px]">
+          <div className="flex flex-col md:flex-row lg:flex-row gap-[16px]">
             <ChartItem />
             <ChartPieSources />
           </div>

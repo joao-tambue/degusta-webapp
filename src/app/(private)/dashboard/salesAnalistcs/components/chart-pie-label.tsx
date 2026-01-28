@@ -43,16 +43,28 @@ export function ChartPieSources() {
   )
 
   return (
-    <Card className="flex flex-col max-h-[510px] h-full w-full max-w-[250px]">
-      <CardHeader className="items-center pb-0">
-        <CardTitle>Origem dos pedidos</CardTitle>
-        <CardDescription>Distribuição por canal</CardDescription>
+    <Card className="flex flex-col w-full max-w-full sm:max-w-[280px] md:max-w-[320px] lg:max-w-[360px] mx-auto">
+
+      <CardHeader className="items-center pb-2 text-center">
+        <CardTitle className="text-base sm:text-lg">
+          Origem dos pedidos
+        </CardTitle>
+        <CardDescription className="text-xs sm:text-sm">
+          Distribuição por canal
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square max-h-[250px]"
+          className="
+            mx-auto
+            w-full
+            max-w-[200px]
+            sm:max-w-[230px]
+            md:max-w-[260px]
+            aspect-square
+          "
         >
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel />} />
@@ -61,16 +73,20 @@ export function ChartPieSources() {
               dataKey="value"
               nameKey="name"
               label
+              outerRadius="80%"
+              strokeWidth={2}
             />
+
           </PieChart>
         </ChartContainer>
       </CardContent>
 
-      <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 font-medium">
-          Canais mais ativos <TrendingUp className="h-4 w-4" />
+      <CardFooter className="flex-col gap-1 sm:gap-2 text-xs sm:text-sm text-center">
+        <div className="flex items-center justify-center gap-1 font-medium">
+          Canais mais ativos
+          <TrendingUp className="h-4 w-4" />
         </div>
-        <div className="text-muted-foreground">
+        <div className="text-muted-foreground leading-snug">
           Baseado no total acumulado
         </div>
       </CardFooter>
