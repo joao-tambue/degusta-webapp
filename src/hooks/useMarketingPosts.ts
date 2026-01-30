@@ -4,7 +4,7 @@ import { marketingService } from '@/services/marketing.service'
 
 export function useMarketingPosts() {
   const [posts, setPosts] = useState<MarketingPost[]>([])
-  const [loading, setLoading] = useState(true)
+  const [isLoading, setLoading] = useState(true)
 
   async function loadPosts() {
     try {
@@ -19,8 +19,10 @@ export function useMarketingPosts() {
   async function updateStatus(id: string, status: MarketingStatus) {
     if (status === 'active') {
       await marketingService.activate(id)
+      console.log("status ativado")
     } else if (status === 'ended') {
       await marketingService.deactivate(id)
+      console.log("status ativado")
     }
 
     setPosts(prev =>
@@ -46,7 +48,7 @@ export function useMarketingPosts() {
 
   return {
     posts,
-    loading,
+    isLoading,
     updateStatus,
     deletePost,
     createPost

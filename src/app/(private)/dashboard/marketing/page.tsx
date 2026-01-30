@@ -13,6 +13,12 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
 
 import { PostList } from '@/components/marketing/PostList';
 import { CreatePost } from '@/components/marketing/CreatePost';
@@ -28,29 +34,24 @@ export default function Marketing() {
     const [title] = useState<string>("Marketing");
 
     const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
-    const [showCreatePost] = useState(false);
-    const { createPost } = useMarketingPosts()
+    const [isCreatePostOpen, setIsCreatePostOpen] = useState(false)
+    // const [isLoading, setIsLoading] = useState(true)
 
-    function handleCreateNew() {
-        console.log('Criar novo post')
+    function handleOpenCreatePost() {
+        setIsCreatePostOpen(true)
     }
 
+    function handleCloseCreatePost() {
+        setIsCreatePostOpen(false)
+    }
+
+
     const {
-    posts,
-    // loading,
-    updateStatus,
-    deletePost
-  } = useMarketingPosts()
-
-    // const handleDeletePost = (id: string) => {
-    //     setPosts(posts.filter(post => post.id !== id));
-    // };
-
-    // const handleUpdatePostStatus = (id: string, status: MarketingPost['status']) => {
-    //     setPosts(posts.map(post => 
-    //     post.id === id ? { ...post, status } : post
-    //     ));
-    // };
+        createPost,
+        posts,
+        updateStatus,
+        deletePost
+    } = useMarketingPosts()
 
     return (
         // <RequirePermission perm="MARKETING">
@@ -86,21 +87,14 @@ export default function Marketing() {
                     </TabsList>
 
                     <TabsContent value="posts" className="space-y-4">
-                    {showCreatePost ? (
-                        <Card className="p-6">
-                            <CreatePost
-                                onSubmit={createPost}
-                                onCancel={() => console.log('Cancelar')}
-                            />
-                        </Card>
-                    ) : (
+
                         <PostList
                             posts={posts}
-                            onCreateNew={handleCreateNew}
+                            // isLoading={isLoading}
+                            onCreateNew={handleOpenCreatePost}
                             onDelete={deletePost}
                             onUpdateStatus={updateStatus}
                         />
-                    )}
                     </TabsContent>
 
                     <TabsContent value="campaigns" className="space-y-4">
@@ -115,6 +109,26 @@ export default function Marketing() {
                     </TabsContent>
                 </Tabs>
             </div>
+
+            <Dialog
+                open={isCreatePostOpen}
+                onOpenChange={setIsCreatePostOpen}
+                >
+                <DialogContent className="max-w-lg">
+                    <DialogHeader>
+                    <DialogTitle>Criar Novo Post</DialogTitle>
+                    </DialogHeader>
+
+                    <CreatePost
+                    onSubmit={async (data) => {
+                        await createPost(data)
+                        setIsCreatePostOpen(false)
+                    }}
+                    onCancel={handleCloseCreatePost}
+                    />
+                </DialogContent>
+            </Dialog>
+
 
         </SidebarInset>
         // </RequirePermission>

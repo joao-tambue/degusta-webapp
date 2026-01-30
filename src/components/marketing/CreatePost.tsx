@@ -38,7 +38,6 @@ export function CreatePost({ onSubmit, onCancel }: CreatePostProps) {
 
       toast.success('Post criado com sucesso 🎉')
 
-      // 🧼 reset do form
       setTitle('')
       setCover(null)
       setDiscount('')

@@ -20,11 +20,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger
 } from '../ui/alert-dialog'
+import { MarketingPostSkeleton } from '@/components/skeletons/MarketingPostSkeleton'
+
 import Image from 'next/image'
 import { MarketingPost, MarketingStatus } from '@/types/marketing'
+import { Skeleton } from '../ui/skeleton'
 
 interface PostListProps {
   posts: MarketingPost[]
+  // isLoading: boolean
   onCreateNew: () => void
   onDelete: (id: string) => void
   onUpdateStatus: (id: string, status: MarketingStatus) => void
@@ -38,15 +42,34 @@ const statusLabels: Record<MarketingStatus, string> = {
 
 export function PostList({
   posts,
+  // isLoading,
   onCreateNew,
   onDelete,
   onUpdateStatus
 }: PostListProps) {
+
+  // if (isLoading) {
+  //   return (
+  //     <div className="space-y-4">
+  //       {/* <div className="flex items-center justify-between">
+  //         <Skeleton className="h-4 w-32" />
+  //         <Skeleton className="h-10 w-40" />
+  //       </div> */}
+
+  //       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  //         {Array.from({ length: 6 }).map((_, index) => (
+  //           <MarketingPostSkeleton key={index} />
+  //         ))}
+  //       </div>
+  //     </div>
+  //   )
+  // }
+
   if (!posts.length) {
     return (
       <Card className="p-12 text-center">
         <p className="text-gray-500">
-          Nenhum Marketing foi adicionado ainda. Clique no botão para começar.
+          Nenhum Marketing foi adicionado ainda. Clique no botão para criar um marketing.
         </p>
         <Button
           onClick={onCreateNew}
