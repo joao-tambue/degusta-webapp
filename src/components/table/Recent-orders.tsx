@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import api from "@/services/api";
 import Link from "next/link";
-import { Check, Trash, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
 import { Order } from "@/types/recent-order";
 

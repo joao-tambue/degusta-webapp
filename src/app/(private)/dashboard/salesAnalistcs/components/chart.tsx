@@ -16,10 +16,10 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 
-import { useState } from "react"
 import { useAdminStats } from "@/hooks/useAdminStats"
 import { ChartFilter } from "./chart-filter"
 import { ChartSkeleton } from "@/components/skeletons/chart-skeleton"
+import { useChartFilterStore } from "@/store/chart-filter.store"
 
 const chartConfig: ChartConfig = {
   dinheiro: {
@@ -28,7 +28,7 @@ const chartConfig: ChartConfig = {
 }
 
 export function ChartItem() {
-  const [filter, setFilter] = useState<"monthly" | "annual">("monthly")
+  const { filter, setFilter } = useChartFilterStore()
   const { data, isLoading } = useAdminStats(filter)
 
   function formatNumber(value: number): string {
@@ -43,7 +43,7 @@ export function ChartItem() {
   }
 
   return (
-    <div className="bg-white w-full max-w-full lg:max-w-full py-4 sm:py-5 rounded-lg flex flex-col gap-4 sm:gap-5">      
+    <div className="bg-white w-full max-w-full py-4 px-4 sm:py-5 rounded-lg flex flex-col gap-4 sm:gap-5">      
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 bg-[#FF8901] rounded-full shrink-0" />
@@ -64,7 +64,7 @@ export function ChartItem() {
 
       <section className="w-full h-[220px] sm:h-[260px] md:h-[300px]">
         <ChartContainer config={chartConfig} className="h-full w-full">
-          <LineChart data={data}>
+          <LineChart data={data} className="w-full">
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
 
             <XAxis

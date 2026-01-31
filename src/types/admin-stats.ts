@@ -40,3 +40,10 @@ export type SourceStats = {
   source: string
   total: number
 }
+
+export interface WeeklyStatsResponse {
+  daily_sales: {
+    day: string // ex: "Mon", "Tue" ou "2026-01-29"
+    total: number
+  }[]
+}
