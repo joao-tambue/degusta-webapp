@@ -10,19 +10,19 @@ type Props = {
 export function MotoboysTable({ data, onEdit, onDelete }: Props) {
   return (
     <div className="p-4 overflow-x-auto">
-      <table className="min-w-[700px] w-full text-sm">
+      <table className="min-w-[700px] w-full text-sm flex flex-col justify-center">
         <thead>
-          <tr className="text-xs text-gray-500 border-b bg-gray-50">
-            <th className="py-3 pl-4 text-left">Nome</th>
-            <th className="py-3 text-left">Telefone</th>
-            <th className="py-3 text-left">Placa</th>
-            <th className="py-3 text-center">Ações</th>
+          <tr className="text-gray-500 border-b bg-gray-50 flex justify-between items-center px-4">
+            <th className="py-3">Nome</th>
+            <th className="py-3">Telefone</th>
+            <th className="py-3">Placa</th>
+            <th className="py-3">Ações</th>
           </tr>
         </thead>
 
-        <tbody>
+        <tbody className="flex items-center justify-center">
           {data.map(m => (
-            <tr key={m.id} className="border-b hover:bg-gray-50">
+            <tr key={m.id} className="border-b hover:bg-gray-50 flex items-center justify-between min-w-[700px] w-full">
               <td className="py-4 pl-4 flex items-center gap-2">
                 <User size={16} /> {m.name}
               </td>

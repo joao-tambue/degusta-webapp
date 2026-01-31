@@ -43,7 +43,7 @@ export function ChartItem() {
   }
 
   return (
-    <div className="bg-white w-full max-w-full lg:max-w-[790px] py-4 sm:py-5 rounded-lg flex flex-col gap-4 sm:gap-5">      
+    <div className="bg-white w-full max-w-full lg:max-w-full py-4 sm:py-5 rounded-lg flex flex-col gap-4 sm:gap-5">      
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 bg-[#FF8901] rounded-full shrink-0" />
