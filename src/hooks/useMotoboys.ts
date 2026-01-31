@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
-import { MotoboysService } from "@/services/motoboys.service"
+import { MotoboysService, OrdersService } from "@/services/motoboys.service"
 import { Motoboy } from "@/types/motoboy"
+import toast from "react-hot-toast"
 
-export function useMotoboys() {
+export function useMotoboys(orderId: number) {
   const [motoboys, setMotoboys] = useState<Motoboy[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -26,6 +27,15 @@ export function useMotoboys() {
     setMotoboys(prev => prev.filter(m => m.id !== id))
   }
 
+  async function sendOrderToMotoboy(motoboyId: string) {
+    try {
+      await OrdersService.sendToCourier(orderId, motoboyId)
+      toast.success("Pedido enviado ao motoboy com sucesso 🚀")
+    } catch {
+      toast.error("Erro ao enviar pedido para o motoboy")
+    }
+  }
+
   useEffect(() => {
     fetchMotoboys()
   }, [])
@@ -36,5 +46,6 @@ export function useMotoboys() {
     error,
     refetch: fetchMotoboys,
     deleteMotoboy,
+    sendOrderToMotoboy,
   }
 }
