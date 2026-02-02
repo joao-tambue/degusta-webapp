@@ -38,7 +38,7 @@ export function NavUser({
 
     logout()
 
-    router.replace("/")
+    router.replace("/login")
   }
 
   return (

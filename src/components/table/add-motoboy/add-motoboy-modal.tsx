@@ -5,6 +5,7 @@ import { X, RefreshCcw, User, Phone, Hash } from "lucide-react";
 import api from "@/services/api";
 import { Input } from "./_components/input-motoboy";
 import type { ModalPropsMotoboy } from "@/types/interfaces";
+import toast from "react-hot-toast";
 
 export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotoboy) {
   const [formData, setFormData] = useState({
@@ -32,14 +33,14 @@ export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotobo
     try {
       const { data } = await api.post("/admin/motoboys/", formData);
       console.log("Motoboy criado com sucesso:", data);
-      alert("Motoboy adicionado com sucesso!");
+      toast.success('Motoboy adicionado com sucesso! 🎉')
       onClose();
       onSuccess?.();
     } catch (error: unknown) {
       {
         console.error("Erro ao adicionar motoboy:", error);
       }
-      alert("Erro ao salvar motoboy. Verifique os dados e tente novamente.");
+      toast.error('Erro ao adicionar motoboy. Verifique os dados e tente novamente')
     } finally {
       setLoading(false);
     }

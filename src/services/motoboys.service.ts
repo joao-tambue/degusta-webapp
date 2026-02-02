@@ -11,3 +11,11 @@ export const MotoboysService = {
     return api.delete(`/admin/delete-motoboy/${id}/`)
   },
 }
+
+export const OrdersService = {
+  async sendToCourier(orderId: number, motoboyId: string) {
+    return api.post(`/orders/${orderId}/send-to-courier/`, {
+      motoboy_id: motoboyId,
+    })
+  },
+}

@@ -13,11 +13,11 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import ChartPieDonutText from "@/components/charts/chart-pie-donut-text";
+// import ChartPieDonutText from "@/components/charts/chart-pie-donut-text";
 
 
-import SalesOverview from "@/components/ui/Overview";
-import RecentOrders from "@/components/table/Recent-orders";
+// import SalesOverview from "@/components/ui/Overview";
+import {RecentOrders} from "@/components/table/Recent-orders";
 import { CardsStats } from "@/components/cards-stats/cards-stats";
 
 export default function Page() {

@@ -26,7 +26,7 @@ type Motoboy = {
 
 export default function Motoboys() {
   const [title] = useState<string>("Motoboys");
-  const { motoboys, loading, error, deleteMotoboy, refetch } = useMotoboys()
+  const { motoboys, loading, error, deleteMotoboy, refetch, sendOrderToMotoboy } = useMotoboys(2)
 
   const [showAdd, setShowAdd] = useState(false)
   const [editing, setEditing] = useState<Motoboy | null>(null)
@@ -75,6 +75,7 @@ export default function Motoboys() {
               data={motoboys}
               onEdit={setEditing}
               onDelete={deleteMotoboy}
+              onSendOrder={sendOrderToMotoboy}
             />
           )}
         </div>
