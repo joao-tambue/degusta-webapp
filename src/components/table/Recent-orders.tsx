@@ -6,7 +6,7 @@ import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
 import { useRecentOrders } from "@/hooks/useRecentOrders";
 
 export function RecentOrders() {
-  const { orders, loading } = useRecentOrders(5);
+  const { orders, loading, onAdvance, onReject } = useRecentOrders(5);
 
   if (loading) return <SkeletonRecentOrders />;
 
@@ -83,6 +83,7 @@ export function RecentOrders() {
                   <div className="flex justify-end gap-1 sm:gap-2">
                     <button
                       title="Aceitar pedido"
+                      onClick={() => onAdvance(order.id)}
                       className="p-2 rounded hover:bg-green-100 text-green-600"
                     >
                       <Check size={16} />
@@ -90,6 +91,7 @@ export function RecentOrders() {
 
                     <button
                       title="Negar pedido"
+                      onClick={() => onReject(order.id)}
                       className="p-2 rounded hover:bg-red-100 text-red-600"
                     >
                       <X size={16} />

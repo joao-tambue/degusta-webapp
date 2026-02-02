@@ -17,7 +17,7 @@ import {
 
 
 // import SalesOverview from "@/components/ui/Overview";
-import RecentOrders from "@/components/table/Recent-orders";
+import {RecentOrders} from "@/components/table/Recent-orders";
 import { CardsStats } from "@/components/cards-stats/cards-stats";
 
 export default function Page() {
