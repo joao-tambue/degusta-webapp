@@ -1,12 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Check, X } from "lucide-react";
+import { Check, Send, X } from "lucide-react";
 import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
-import { useRecentOrders } from "@/hooks/useRecentOrders";
+import { useRecentOrders } from "@/hooks/useRecentOrders";  // or the correct path to your OrderStatus enum
+import { OrderStatus } from "@/types/recent-order";
+import { useMotoboys } from "@/hooks/useMotoboys";
+import { useState } from "react";
+import { OrderMotoboyDropdown } from "./_components/order-motoboy-dropdown";
 
 export function RecentOrders() {
   const { orders, loading, onAdvance, onReject } = useRecentOrders(5);
+  const [openOrderId, setOpenOrderId] = useState<string | number | null>(null);
+
+  const orderId = openOrderId ? Number(openOrderId) : 0;
+  const {
+    motoboys,
+    sendOrderToMotoboy,
+  } = useMotoboys(orderId);
+
+
 
   if (loading) return <SkeletonRecentOrders />;
 
@@ -60,7 +73,7 @@ export function RecentOrders() {
                 <td className="py-3">
                   <span
                     className={`px-2 py-1 text-xs rounded ${
-                      order.status === "paid"
+                      order.status === OrderStatus.Paid
                         ? "bg-green-100 text-green-700"
                         : "bg-yellow-100 text-yellow-700"
                     }`}
@@ -80,24 +93,58 @@ export function RecentOrders() {
                 </td>
 
                 <td className="py-3 pr-3 sm:pr-4 text-right">
-                  <div className="flex justify-end gap-1 sm:gap-2">
-                    <button
-                      title="Aceitar pedido"
-                      onClick={() => onAdvance(order.id)}
-                      className="p-2 rounded hover:bg-green-100 text-green-600"
-                    >
-                      <Check size={16} />
-                    </button>
+                  <div className="flex justify-end gap-2">
 
-                    <button
-                      title="Negar pedido"
-                      onClick={() => onReject(order.id)}
-                      className="p-2 rounded hover:bg-red-100 text-red-600"
-                    >
-                      <X size={16} />
-                    </button>
+                    {order.status === OrderStatus.Pending && (
+                      <>
+                        <button
+                          title="Aceitar pedido"
+                          onClick={() => onAdvance(order.id)}
+                          className="p-2 rounded hover:bg-green-100 text-green-600"
+                        >
+                          <Check size={16} />
+                        </button>
+
+                        <button
+                          title="Negar pedido"
+                          onClick={() => onReject(order.id)}
+                          className="p-2 rounded hover:bg-red-100 text-red-600"
+                        >
+                          <X size={16} />
+                        </button>
+                      </>
+                    )}
+
+                    {/* Estado: ACEITE */}
+                    {order.status === OrderStatus.Accepted && (
+                      <div className="relative">
+                        <button
+                          title="Enviar para"
+                          onClick={() =>
+                            setOpenOrderId(
+                              openOrderId === order.id ? null : order.id
+                            )
+                          }
+                          className="p-2 rounded hover:bg-blue-100 text-blue-600"
+                        >
+                          <Send size={16} />
+                        </button>
+
+                        {openOrderId === order.id && (
+                          <OrderMotoboyDropdown
+                            motoboys={motoboys}
+                            onSelect={(motoboyId) =>
+                              sendOrderToMotoboy(motoboyId)
+                            }
+                            onClose={() => setOpenOrderId(null)}
+                          />
+                        )}
+                      </div>
+                    )}
+
                   </div>
                 </td>
+
               </tr>
             ))}
 
