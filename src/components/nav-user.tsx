@@ -34,11 +34,10 @@ export function NavUser({
   const router = useRouter()
 
   function handleLogout() {
-    const { logout } = useAuthStore.getState()
+    const { logout } = useAuthStore.getState();
 
-    logout()
-
-    router.replace("/login")
+    logout();
+    router.replace("/");
   }
 
   return (
