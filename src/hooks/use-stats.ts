@@ -21,13 +21,38 @@ export function useStats() {
   const [data, setData] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const emptyCard: CardData = {
+    value: 0,
+    period: "",
+  };
+
+  function normalizeCard(card?: Partial<CardData>): CardData {
+    return {
+      value: card?.value ?? 0,
+      trend: card?.trend,
+      trend_type: card?.trend_type,
+      period: card?.period ?? "",
+    };
+  }
+
   useEffect(() => {
     async function fetchStats() {
       try {
-        const response = await api.get<StatsResponse>("/admin/stats/weekly/");
-        setData(response.data);
+        const response = await api.get<StatsResponse>("/admin/stats/daily/");
+
+        const cards = response.data?.cards;
+
+        setData({
+          cards: {
+            total_sales: normalizeCard(cards?.total_sales),
+            customers: normalizeCard(cards?.customers),
+            todays_orders: normalizeCard(cards?.todays_orders),
+            completion_rate: normalizeCard(cards?.completion_rate),
+          },
+        });
       } catch (error) {
         console.error("Erro ao carregar estatísticas:", error);
+        setData(null);
       } finally {
         setLoading(false);
       }
