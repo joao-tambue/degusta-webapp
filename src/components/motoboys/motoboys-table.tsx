@@ -113,7 +113,7 @@ export function MotoboysTable({
                       Deletar
                     </button>
 
-                    <button
+                    {/* <button
                       onClick={() => {
                         onSendOrder(m.id)
                         setOpenMotoboyId(null)
@@ -122,7 +122,7 @@ export function MotoboysTable({
                     >
                       <Send size={16} />
                       Enviar SMS
-                    </button>
+                    </button> */}
                   </div>
                 )}
               </td>
