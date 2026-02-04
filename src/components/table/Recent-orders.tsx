@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check, Send, X } from "lucide-react";
 import { SkeletonRecentOrders } from "../skeletons/SkeletonRecentOrders";
-import { useRecentOrders } from "@/hooks/useRecentOrders";  // or the correct path to your OrderStatus enum
+import { useRecentOrders } from "@/hooks/useRecentOrders";
 import { OrderStatus } from "@/types/recent-order";
 import { useMotoboys } from "@/hooks/useMotoboys";
 import { useState } from "react";

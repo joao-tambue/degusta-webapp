@@ -18,16 +18,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthProvider>
-      <AuthGuard>
-        <SidebarProvider className="flex gap-1">
-          <NextTopLoader color="#FF8901" showSpinner={false} />
-          <AppSidebar />
+    <SidebarProvider className="flex gap-1">
+      <NextTopLoader color="#FF8901" showSpinner={false} />
+      <AppSidebar />
+      <AuthProvider>
+        <AuthGuard>
           <div className="flex-1 bg-gray-50">
             {children}
           </div>
-        </SidebarProvider>
-      </AuthGuard>
-    </AuthProvider>
+        </AuthGuard>
+      </AuthProvider>
+    </SidebarProvider>
   );
 }
