@@ -7,3 +7,7 @@ export type Product = {
   stock: string
   image: string
 }
+
+export type WsProductEvent = {
+  event: "product_created" | "product_updated" | "product_deleted"
+} & Product
