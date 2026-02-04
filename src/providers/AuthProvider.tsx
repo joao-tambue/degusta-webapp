@@ -1,20 +1,14 @@
-"use client"
+"use client";
 
-import { useEffect, useRef } from "react"
-import { useAuthStore } from "@/store/useAuthStore"
+import { useEffect } from "react";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const getUser = useAuthStore(state => state.getUser)
-  const isAuthInitialized = useAuthStore(state => state.isAuthInitialized)
-
-  const initializedRef = useRef(false)
+  const initializeAuth = useAuthStore((state) => state.initializeAuth);
 
   useEffect(() => {
-    if (!initializedRef.current && !isAuthInitialized) {
-      initializedRef.current = true
-      getUser()
-    }
-  }, [getUser, isAuthInitialized])
+    initializeAuth();
+  }, [initializeAuth]);
 
-  return <>{children}</>
+  return <>{children}</>;
 }

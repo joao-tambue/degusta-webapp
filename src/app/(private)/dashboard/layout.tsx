@@ -1,9 +1,11 @@
-import NextTopLoader from 'nextjs-toploader';
+import NextTopLoader from "nextjs-toploader";
 import type { Metadata } from "next";
 import "../../globals.css";
-import { AppSidebar } from "@/components/app-sidebar"
+
+import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AuthProvider } from '@/providers/AuthProvider';
+import { AuthProvider } from "@/providers/AuthProvider";
+import { AuthGuard } from "@/components/auth/AuthGuard";
 
 export const metadata: Metadata = {
   title: "Degusta - Dashboard",
@@ -12,21 +14,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-
+}) {
   return (
-    <div className=" bg-gray-50">
-      <SidebarProvider className="flex gap-1">
-        <AppSidebar />
-        <NextTopLoader color="#FF8901" showSpinner={false} />
-        <div className="flex-1">
-          <AuthProvider>
+    <AuthProvider>
+      <AuthGuard>
+        <SidebarProvider className="flex gap-1">
+          <NextTopLoader color="#FF8901" showSpinner={false} />
+          <AppSidebar />
+          <div className="flex-1 bg-gray-50">
             {children}
-          </AuthProvider>
-        </div>
-      </SidebarProvider>
-    </div>
+          </div>
+        </SidebarProvider>
+      </AuthGuard>
+    </AuthProvider>
   );
 }

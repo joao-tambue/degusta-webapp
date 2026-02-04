@@ -49,30 +49,37 @@ export function MotoboysTable({
           </tr>
         </thead>
 
-        <tbody className="w-full">
+        <tbody>
           {data.map(m => (
             <tr
               key={m.id}
-              className="w-full border-b hover:bg-gray-50 relative flex justify-between items-center"
+              className="hover:bg-gray-50 border-b last:border-b-0"
             >
-              <td className="py-4 px-4 flex gap-2">
-                <User size={16} /> {m.name}
-              </td>
-
-              <td className="py-4 flex gap-2">
-                <Phone size={16} /> {m.phone_number}
-              </td>
-
-              <td className="py-4 flex gap-2">
-                <Hash size={16} /> {m.license_plate}
-              </td>
-
               <td className="py-4 px-4">
+                <div className="flex items-center gap-2">
+                  <User size={16} />
+                  {m.name}
+                </div>
+              </td>
+
+              <td className="py-4">
+                <div className="flex items-center gap-2">
+                  <Phone size={16} />
+                  {m.phone_number}
+                </div>
+              </td>
+
+              <td className="py-4">
+                <div className="flex items-center gap-2">
+                  <Hash size={16} />
+                  {m.license_plate}
+                </div>
+              </td>
+
+              <td className="py-4 px-4 text-right relative">
                 <button
                   onClick={() =>
-                    setOpenMotoboyId(
-                      openMotoboyId === m.id ? null : m.id
-                    )
+                    setOpenMotoboyId(openMotoboyId === m.id ? null : m.id)
                   }
                   className="p-2 rounded hover:bg-gray-100"
                 >
@@ -106,33 +113,21 @@ export function MotoboysTable({
                       Deletar
                     </button>
 
-                    <button
+                    {/* <button
                       onClick={() => {
                         onSendOrder(m.id)
                         setOpenMotoboyId(null)
-                        console.log("mensagem enviada para:", m.id)
                       }}
                       className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50"
                     >
                       <Send size={16} />
                       Enviar SMS
-                    </button>
+                    </button> */}
                   </div>
                 )}
               </td>
             </tr>
           ))}
-
-          {data.length === 0 && (
-            <tr>
-              <td
-                colSpan={4}
-                className="py-8 text-center text-gray-500"
-              >
-                Nenhum motoboy encontrado.
-              </td>
-            </tr>
-          )}
         </tbody>
       </table>
     </div>
