@@ -6,6 +6,24 @@ import type { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { Role } from "@/utils/permissions";
 
+function getErrorMessage(error: unknown): string | null {
+  if (!error) return null;
+  if (typeof error === "string") return error; 
+  if (error instanceof Error) return error.message; 
+  try { 
+    const axiosErr = error as AxiosError; 
+    if (axiosErr?.isAxiosError) { 
+      return ( 
+        (axiosErr.response && (
+          axiosErr.response.data as { 
+            message: string 
+          })?.message) || axiosErr.message || null ); 
+        } 
+      } catch {
+           // fallthrough 
+      } return null; 
+    }
+
 interface User {
   name?: string;
   email?: string;
@@ -22,6 +40,12 @@ interface AuthState {
   isAuthenticated: boolean;
   error: string | null;
 
+  register: (data: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string; 
+  }) => Promise<void>;
   login: (data: { phone: string; password: string }) => Promise<void>;
   getUser: () => Promise<void>;
   logout: () => void;
@@ -36,6 +60,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthInitialized: false,
   isAuthenticated: false,
   error: null,
+
+  register: async (data) => {
+    set({ loading: true, error: null }); 
+    try { 
+      const response = await api.post("/auth/admin/register/", data); 
+      set({ user: response.data, loading: false }); 
+      toast.success("Conta criada com sucesso! 🚀"); 
+      // console.log("Usuário registrado:", response.data); 
+      } catch (error: unknown) { 
+        const msg = getErrorMessage(error) || "Erro ao registrar usuário."; 
+        set({ error: msg, loading: false }); 
+        toast.error(msg); 
+        console.error("Erro no register:", msg);
+      } 
+    },
 
   initializeAuth: () => {
     if (typeof window === "undefined") return;
