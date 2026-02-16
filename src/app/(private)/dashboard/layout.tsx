@@ -2,7 +2,7 @@ import NextTopLoader from "nextjs-toploader";
 import type { Metadata } from "next";
 import "../../globals.css";
 
-import { AppSidebar } from "@/components/app-sidebar";
+import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { AuthGuard } from "@/components/auth/AuthGuard";
@@ -18,16 +18,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthProvider>
-      <AuthGuard>
-        <SidebarProvider className="flex gap-1">
-          <NextTopLoader color="#FF8901" showSpinner={false} />
-          <AppSidebar />
+    <SidebarProvider className="flex gap-1">
+      <NextTopLoader color="#FF8901" showSpinner={false} />
+      <AppSidebar />
+      <AuthProvider>
+        <AuthGuard>
           <div className="flex-1 bg-gray-50">
             {children}
           </div>
-        </SidebarProvider>
-      </AuthGuard>
-    </AuthProvider>
+        </AuthGuard>
+      </AuthProvider>
+    </SidebarProvider>
   );
 }

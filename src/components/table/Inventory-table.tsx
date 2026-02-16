@@ -39,6 +39,84 @@ export default function InventoryTable() {
     fetchProducts()
   }, [])
 
+  useEffect(() => {
+  const ws = new WebSocket("wss://degusta.onrender.com/ws/notifications/")
+
+  ws.onopen = () => {
+    console.log("🟢 WebSocket conectado")
+  }
+
+  ws.onclose = () => {
+    console.log("🔴 WebSocket fechado")
+  }
+
+  ws.onerror = (err) => {
+    console.error("WebSocket erro:", err)
+  }
+
+  ws.onmessage = (e) => {
+    const data = JSON.parse(e.data)
+
+    console.log("📩 WS:", data)
+
+    // Produto criado
+    if (data.event === "product_created") {
+      setItems((prev) => {
+        const exists = prev.find((p) => p.id === data.id)
+
+        if (exists) return prev
+
+        return [data, ...prev]
+      })
+    }
+
+    // Produto atualizado
+    if (data.event === "product_updated") {
+      setItems((prev) =>
+        prev.map((p) =>
+          p.id === data.id ? { ...p, ...data } : p
+        )
+      )
+    }
+
+    // Produto removido
+    if (data.event === "product_deleted") {
+      setItems((prev) =>
+        prev.filter((p) => p.id !== data.id)
+      )
+    }
+  }
+
+  return () => {
+    ws.close()
+  }
+}, [])
+
+useEffect(() => {
+  let ws: WebSocket
+  let timeout: NodeJS.Timeout
+
+  const connect = () => {
+    ws = new WebSocket("wss://degusta.onrender.com/ws/notifications/")
+
+    ws.onopen = () => console.log("🟢 WS conectado")
+    ws.onclose = () => {
+      console.log("🔴 WS fechado, tentando reconectar em 3s")
+      timeout = setTimeout(connect, 3000)
+    }
+    ws.onerror = (err) => console.error("WS erro:", err)
+    ws.onmessage = (e) => console.log("📩 WS:", JSON.parse(e.data))
+  }
+
+  connect()
+
+  return () => {
+    ws.close()
+    clearTimeout(timeout)
+  }
+}, [])
+
+
   if (loading) {
     return <SkeletonInventoryTable/>
   }
