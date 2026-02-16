@@ -13,7 +13,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { useAuthStore } from "@/store/useAuthStore";
-import { SkeletonUser } from "./skeletons/SkeletonUser"
+import { SkeletonUser } from "../skeletons/SkeletonUser"
 import { data } from "@/data/side-bar-data"
 import { permissions } from "@/utils/permissions/rbac";
 import { can } from "@/utils/permissions/can";

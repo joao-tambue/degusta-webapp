@@ -8,6 +8,7 @@ import {
 } from "@/services/orders.service";
 import { Order } from "@/types/recent-order";
 import toast from "react-hot-toast";
+import { useOrderSocket } from "./socket-hooks/userOrderSocket";
 
 type UseRecentOrdersResult = {
   orders: Order[];
@@ -15,6 +16,12 @@ type UseRecentOrdersResult = {
   onAdvance: (orderId: string | number) => Promise<void>;
   onReject: (orderId: string | number) => Promise<void>;
 };
+
+function toTimestamp(date?: string | number): number {
+  if (!date) return 0;
+  return new Date(date).getTime();
+}
+
 
 export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -87,6 +94,28 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   useEffect(() => {
     loadOrders();
   }, [limit]);
+
+  useOrderSocket({
+    onCreate: (newOrder) => {
+      setOrders((prev) => {
+        const updated = [newOrder, ...prev];
+
+        return updated
+          .sort((a, b) => {
+              return toTimestamp(b.created_at) - toTimestamp(a.created_at);
+            })
+          .slice(0, limit);
+      });
+    },
+
+    onUpdate: (updatedOrder) => {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === updatedOrder.id ? updatedOrder : o
+        )
+      );
+    },
+  });
 
   return {
     orders,

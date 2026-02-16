@@ -19,7 +19,7 @@ export type Order = {
     customer?: Customer;
     status?: OrderStatus;
     total?: number;
-    created_at?: string;
+    created_at?: string | number | undefined;
     [k: string]: unknown;
     delivery_address: string;
 };
