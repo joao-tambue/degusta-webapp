@@ -16,13 +16,14 @@ import Image from "next/image";
 import logo from "../../public/Degusta.png";
 
 import { loginSchema, LoginFormData } from "@/schemas/login.schema";
+import { useEffect } from "react";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter();
-  const { login, loading, error } = useAuthStore();
+  const { login, loading, error, isAuthenticated } = useAuthStore();
 
   const {
     register,
@@ -33,11 +34,15 @@ export function LoginForm({
   });
 
   const onSubmit = async (data: LoginFormData) => {
+    console.log("Submitting login data:", data);
     await login(data);
-
-    const token = localStorage.getItem("accessToken");
-    if (token) router.push("/dashboard");
   };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace("/dashboard");
+    }
+  }, [isAuthenticated, router]);
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

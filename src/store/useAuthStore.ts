@@ -94,30 +94,39 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  login: async (data) => {
+  login: async (credentials) => {
     set({ loading: true, error: null });
 
     try {
-      const { data: response } = await api.post("/auth/admin/login/", data);
-      const { access, refresh } = response;
+      const { data } = await api.post("/auth/admin/login/", credentials);
 
-      localStorage.setItem("accessToken", access);
-      localStorage.setItem("refreshToken", refresh);
+      const accessToken = data.access;
+      const refreshToken = data.refresh;
+
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
 
       set({
-        accessToken: access,
-        refreshToken: refresh,
+        accessToken,
+        refreshToken,
         isAuthenticated: true,
         loading: false,
       });
 
       toast.success("Login feito com sucesso 🚀");
     } catch (error) {
-      const msg = "Telefone ou senha inválidos.";
-      set({ error: msg, loading: false });
-      toast.error(msg);
+      const message = "Telefone ou senha inválidos.";
+
+      set({
+        error: message,
+        loading: false,
+        isAuthenticated: false,
+      });
+
+      toast.error(message);
     }
   },
+
 
   getUser: async () => {
     try {

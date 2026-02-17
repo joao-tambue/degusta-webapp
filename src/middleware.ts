@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(req: NextRequest) {
-  const token = req.cookies.get("token")?.value;
+  const token = req.cookies.get("accessToken")?.value;
   const pathname = req.nextUrl.pathname;
 
   // Define quais rotas são públicas
@@ -24,5 +24,5 @@ export function middleware(req: NextRequest) {
 
 // Aplica o middleware só pra determinadas rotas
 export const config = {
-  matcher: ["/dashboard/:path*", "/profile/:path*", "/login", "/register"],
+  matcher: [],
 };
