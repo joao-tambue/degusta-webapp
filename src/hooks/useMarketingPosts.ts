@@ -39,7 +39,7 @@ export function useMarketingPosts() {
 
   async function createPost(data: CreateMarketingPostDTO) {
     await marketingService.create(data)
-    await loadPosts() // refresh automático
+    await loadPosts()
   }
 
   useEffect(() => {

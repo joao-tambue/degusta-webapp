@@ -1,5 +1,4 @@
-import {RegisterForm} from "@/components/registerForm";
-
+import { RegisterForm } from "@/modules/auth/components/RegisterFrom";
 
 export default function RegisterPage() {
   return (
@@ -8,5 +7,5 @@ export default function RegisterPage() {
         <RegisterForm />
       </div>
     </div>
-  )
+  );
 }

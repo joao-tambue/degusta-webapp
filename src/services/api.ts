@@ -4,8 +4,9 @@ import axios from "axios";
 const api = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Content-Type': 'multipart/form-data'
-  }
+    "Content-Type": "multipart/form-data",
+  },
+  timeout: 10000,
 });
 
 api.interceptors.request.use((config) => {
