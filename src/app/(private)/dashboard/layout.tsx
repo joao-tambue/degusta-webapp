@@ -4,8 +4,8 @@ import "../../globals.css";
 
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AuthProvider } from "@/providers/AuthProvider";
-import { AuthGuard } from "@/components/auth/AuthGuard";
+// import { AuthProvider } from "@/providers/AuthProvider";
+// import { AuthGuard } from "@/components/auth/AuthGuard";
 
 export const metadata: Metadata = {
   title: "Degusta - Dashboard",
@@ -21,13 +21,8 @@ export default function RootLayout({
     <SidebarProvider className="flex gap-1">
       <NextTopLoader color="#FF8901" showSpinner={false} />
       <AppSidebar />
-      <AuthProvider>
-        <AuthGuard>
-          <div className="flex-1 bg-gray-50">
-            {children}
-          </div>
-        </AuthGuard>
-      </AuthProvider>
+
+      <div className="flex-1 bg-gray-50">{children}</div>
     </SidebarProvider>
   );
 }

@@ -1,9 +1,6 @@
-"use client"
+"use client";
 
-import {
-  ChevronsUpDown,
-  LogOut,
-} from "lucide-react"
+import { ChevronsUpDown, LogOut } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -11,27 +8,27 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { useRouter } from "next/navigation"
-import { useAuthStore } from "@/store/useAuthStore"
+} from "@/components/ui/sidebar";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 
 export function NavUser({
   user,
 }: {
   user: {
-    name: string
-    email: string
-    initials: string
-  }
+    name: string;
+    email: string;
+    initials: string;
+  };
 }) {
-  const { isMobile } = useSidebar()
-  const router = useRouter()
+  const { isMobile } = useSidebar();
+  const router = useRouter();
 
   function handleLogout() {
     const { logout } = useAuthStore.getState();
@@ -49,7 +46,9 @@ export function NavUser({
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <h1 className="bg-gray-300 rounded-full p-2 font-semibold">{user.initials}</h1>
+              <h1 className="bg-gray-300 rounded-full p-2 font-semibold">
+                {user.initials}
+              </h1>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs">{user.email}</span>
@@ -65,7 +64,9 @@ export function NavUser({
           >
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <h1 className="bg-gray-300 rounded-full p-2 font-semibold">{user.initials}</h1>
+                <h1 className="bg-gray-300 rounded-full p-2 font-semibold">
+                  {user.initials}
+                </h1>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
                   <span className="truncate text-xs">{user.email}</span>
@@ -93,5 +94,5 @@ export function NavUser({
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

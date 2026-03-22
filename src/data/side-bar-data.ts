@@ -7,8 +7,8 @@ import {
   Settings2,
   ShoppingBag,
   TrendingUp,
-  Users
-} from "lucide-react"
+  Users,
+} from "lucide-react";
 
 export const data = {
   user: {
@@ -33,40 +33,7 @@ export const data = {
       plan: "Free",
     },
   ],
-  // navMain: [
-  //   {
-  //     title: "Dashboard",
-  //     url: "/dashboard",
-  //     icon: Home,
-  //     isActive: true,
-  //   },
-  //   {
-  //     title: "Analise de vendas",
-  //     url: "/dashboard/salesAnalistcs",
-  //     icon: Layout,
-  //   },
-  //   {
-  //     title: "Produtos",
-  //     url: "/dashboard/produtos",
-  //     icon: ShoppingBag,
-  //   },
-  //   {
-  //     title: "Motoboy",
-  //     url: "/dashboard/motoboys",
-  //     icon: Users,
-  //   },
-  //   {
-  //     title: "Marketing",
-  //     url: "/dashboard/marketing",
-  //     icon: TrendingUp,
-  //   },
-  //   {
-  //     title: "Definições",
-  //     url: "/dashboard/settings",
-  //     icon: Settings2,
-  //   },
-  // ],
-}
+};
 
 export const navConfig = [
   {

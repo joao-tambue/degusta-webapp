@@ -1,40 +1,41 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { NavMain } from "@/components/nav-main";
+import { NavUser } from "@/components/nav-user";
+import { TeamSwitcher } from "@/components/team-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar"
-import { useAuthStore } from "@/store/useAuthStore";
-import { SkeletonUser } from "../skeletons/SkeletonUser"
-import { data } from "@/data/side-bar-data"
+} from "@/components/ui/sidebar";
+
+import { SkeletonUser } from "../skeletons/SkeletonUser";
+import { data } from "@/data/side-bar-data";
 import { permissions } from "@/utils/permissions/rbac";
 import { can } from "@/utils/permissions/can";
 import { navConfig } from "@/data/side-bar-data";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
 
-  const initials = user?.name
-    ?.split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase() || "";
+  const initials =
+    user?.name
+      ?.split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase() || "";
 
   const navItems = React.useMemo(() => {
-    if (!user?.role) return []
-    return navConfig.filter(item =>
-      can(user.role, permissions[item.permission as keyof typeof permissions])
-    )
-  }, [user?.role])
-
+    if (!user?.role) return [];
+    return navConfig.filter((item) =>
+      can(user.role, permissions[item.permission as keyof typeof permissions]),
+    );
+  }, [user?.role]);
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -60,5 +61,5 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

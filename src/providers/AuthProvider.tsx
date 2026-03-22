@@ -1,7 +1,7 @@
 "use client";
 
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { useEffect } from "react";
-import { useAuthStore } from "@/store/useAuthStore";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
