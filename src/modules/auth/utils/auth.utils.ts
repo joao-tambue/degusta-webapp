@@ -1,4 +1,5 @@
 import type { AxiosError } from "axios";
+import type { User } from "../types/auth.types";
 
 export function getErrorMessage(error: unknown): string | null {
   if (!error) return null;
@@ -46,3 +47,20 @@ export function loadTokens(): {
     refreshToken: localStorage.getItem(TOKEN_KEYS.REFRESH),
   };
 }
+
+export const saveUser = (user: User) => {
+  localStorage.setItem("user", JSON.stringify(user));
+};
+
+export const loadUser = (): User | null => {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const clearUser = () => {
+  localStorage.removeItem("user");
+};

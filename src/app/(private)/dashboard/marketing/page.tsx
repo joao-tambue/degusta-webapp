@@ -9,128 +9,104 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
-import {
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { PostList } from '@/components/marketing/PostList';
-import { CreatePost } from '@/components/marketing/CreatePost';
-import { CampaignList } from '@/components/marketing/CampaignList';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card } from '@/components/ui/card';
-import { Campaign } from "@/types/interfaces";
-import { initialCampaigns } from "@/data/marketing-data";
-// import { RequirePermission } from "@/components/RequirePermission";
-import { useMarketingPosts } from '@/hooks/useMarketingPosts'
+import { PostList } from "@/components/marketing/PostList";
+import { CreatePost } from "@/components/marketing/CreatePost";
+import { CampaignList } from "@/components/marketing/CampaignList";
+import { useMarketingPosts } from "@/modules/super-admin/marketing";
+import { initialCampaigns } from "@/modules/super-admin/data/marketing-data";
+import { Campaign } from "@/modules/super-admin/marketing/types";
+
+// ← importação única do barrel do módulo
 
 export default function Marketing() {
-    const [title] = useState<string>("Marketing");
+  const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
+  const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
 
-    const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
-    const [isCreatePostOpen, setIsCreatePostOpen] = useState(false)
-    // const [isLoading, setIsLoading] = useState(true)
+  const { posts, isLoading, error, createPost, updateStatus, deletePost } =
+    useMarketingPosts();
 
-    function handleOpenCreatePost() {
-        setIsCreatePostOpen(true)
-    }
+  return (
+    <SidebarInset className="bg-[#F8F8F8]">
+      <header className="flex h-14 shrink-0 items-center gap-2">
+        <div className="flex flex-1 items-center gap-2 px-3">
+          <SidebarTrigger />
+          <Separator
+            orientation="vertical"
+            className="mr-2 data-[orientation=vertical]:h-4"
+          />
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbPage className="line-clamp-1">
+                  Marketing
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
+        <div className="ml-auto px-3">
+          <NavActions />
+        </div>
+      </header>
 
-    function handleCloseCreatePost() {
-        setIsCreatePostOpen(false)
-    }
+      <div className="space-y-6 px-5 mb-5">
+        <Tabs defaultValue="posts" className="w-full">
+          <TabsList>
+            <TabsTrigger value="posts">Marketing & Promoções</TabsTrigger>
+            <TabsTrigger value="campaigns">Campanhas</TabsTrigger>
+          </TabsList>
 
+          <TabsContent value="posts" className="space-y-4">
+            {error && (
+              <p className="text-sm text-red-500">
+                Erro ao carregar posts: {error.message}
+              </p>
+            )}
+            <PostList
+              posts={posts}
+              isLoading={isLoading}
+              onCreateNew={() => setIsCreatePostOpen(true)}
+              onDelete={deletePost}
+              onUpdateStatus={updateStatus}
+            />
+          </TabsContent>
 
-    const {
-        createPost,
-        posts,
-        updateStatus,
-        deletePost
-    } = useMarketingPosts()
+          <TabsContent value="campaigns" className="space-y-4">
+            <CampaignList
+              campaigns={campaigns}
+              onUpdate={(id, updates) =>
+                setCampaigns((prev) =>
+                  prev.map((c) => (c.id === id ? { ...c, ...updates } : c)),
+                )
+              }
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
 
-    return (
-        // <RequirePermission perm="MARKETING">
-        <SidebarInset className="bg-[#F8F8F8]">
-            <header className="flex h-14 shrink-0 items-center gap-2">
-                <div className="flex flex-1 items-center gap-2 px-3">
-                    <SidebarTrigger />
-                    <Separator
-                        orientation="vertical"
-                        className="mr-2 data-[orientation=vertical]:h-4"
-                    />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem>
-                                <BreadcrumbPage className="line-clamp-1">
-                                    {title}
-                                </BreadcrumbPage>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </div>
-                
-                <div className="ml-auto px-3">
-                    <NavActions />
-                </div>
-            </header>
-
-            <div className="space-y-6 px-5 mb-5">
-                <Tabs defaultValue="posts" className="w-full">
-                    <TabsList>
-                        <TabsTrigger value="posts">Marketing & Promoções</TabsTrigger>
-                        <TabsTrigger value="campaigns">Campanhas</TabsTrigger>
-                    </TabsList>
-
-                    <TabsContent value="posts" className="space-y-4">
-
-                        <PostList
-                            posts={posts}
-                            // isLoading={isLoading}
-                            onCreateNew={handleOpenCreatePost}
-                            onDelete={deletePost}
-                            onUpdateStatus={updateStatus}
-                        />
-                    </TabsContent>
-
-                    <TabsContent value="campaigns" className="space-y-4">
-                    <CampaignList
-                        campaigns={campaigns}
-                        onUpdate={(id, updates) => {
-                        setCampaigns(campaigns.map(c => 
-                            c.id === id ? { ...c, ...updates } : c
-                        ));
-                        }}
-                    />
-                    </TabsContent>
-                </Tabs>
-            </div>
-
-            <Dialog
-                open={isCreatePostOpen}
-                onOpenChange={setIsCreatePostOpen}
-                >
-                <DialogContent className="max-w-lg">
-                    <DialogHeader>
-                    <DialogTitle>Criar Novo Post</DialogTitle>
-                    </DialogHeader>
-
-                    <CreatePost
-                    onSubmit={async (data) => {
-                        await createPost(data)
-                        setIsCreatePostOpen(false)
-                    }}
-                    onCancel={handleCloseCreatePost}
-                    />
-                </DialogContent>
-            </Dialog>
-
-
-        </SidebarInset>
-        // </RequirePermission>
-    );
+      <Dialog open={isCreatePostOpen} onOpenChange={setIsCreatePostOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Criar Novo Post</DialogTitle>
+          </DialogHeader>
+          <CreatePost
+            onSubmit={async (data) => {
+              await createPost(data);
+              setIsCreatePostOpen(false);
+            }}
+            onCancel={() => setIsCreatePostOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </SidebarInset>
+  );
 }

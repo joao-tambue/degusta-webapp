@@ -10,12 +10,12 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { NavActions } from "@/components/nav-actions";
-import AddMotoboyModal from "@/components/table/add-motoboy/add-motoboy-modal";
-import EditMotoboyModal from "@/components/table/add-motoboy/edit-motoboy/edit-motoboy-modal";
-import { SkeletonMotoboysTable } from "@/components/skeletons/SkeletonMotoboysTable";
-import { MotoboysHeader } from "@/components/motoboys/motoboys-header";
-import { MotoboysTable } from "@/components/motoboys/motoboys-table";
-import { useMotoboys } from "@/hooks/useMotoboys";
+import AddMotoboyModal from "@/modules/super-admin/motoboy/components/add-motoboy/add-motoboy-modal";
+import EditMotoboyModal from "@/modules/super-admin/motoboy/components/add-motoboy/edit-motoboy/edit-motoboy-modal";
+import { SkeletonMotoboysTable } from "@/modules/super-admin/motoboy/components/SkeletonMotoboysTable";
+import { MotoboysHeader } from "@/modules/super-admin/motoboy/components/motoboys/motoboys-header";
+import { MotoboysTable } from "@/modules/super-admin/motoboy/components/motoboys/motoboys-table";
+import { useMotoboys } from "@/modules/super-admin/motoboy/hooks/useMotoboys";
 
 type Motoboy = {
   id: string;

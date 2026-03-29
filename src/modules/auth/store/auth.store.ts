@@ -9,6 +9,9 @@ import {
   saveTokens,
   clearTokens,
   loadTokens,
+  loadUser,
+  saveUser,
+  clearUser,
 } from "../utils/auth.utils";
 import type { AuthState } from "../types/auth.types";
 
@@ -25,16 +28,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (typeof window === "undefined") return;
 
     const { accessToken, refreshToken } = loadTokens();
+    const user = loadUser();
 
     set({
       accessToken,
       refreshToken,
+      user,
       isAuthenticated: Boolean(accessToken),
-      isAuthInitialized: true,
+      // isAuthInitialized: true,
     });
 
     if (accessToken) {
       get().getUser();
+    } else {
+      set({ isAuthInitialized: true });
     }
   },
 
@@ -57,6 +64,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { access, refresh, user } = await authService.login(credentials);
 
       saveTokens(access, refresh);
+      saveUser(user);
 
       set({
         accessToken: access,
@@ -80,7 +88,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       const user = await authService.getMe(token);
-      set({ user });
+      saveUser(user);
+      set({ user, isAuthInitialized: true });
     } catch {
       get().logout();
     }
@@ -88,6 +97,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: () => {
     clearTokens();
+    clearUser();
     set({
       user: null,
       accessToken: null,

@@ -5,7 +5,7 @@ import { NavActions } from '@/components/nav-actions';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
-import InventoryTable from '@/components/table/Inventory-table';
+import InventoryTable from '@/modules/general/products/components/Inventory-table';
 
 export default function Produtos () {
 
