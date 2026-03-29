@@ -17,8 +17,8 @@ import {
 
 
 // import SalesOverview from "@/components/ui/Overview";
-import {RecentOrders} from "@/components/table/Recent-orders";
-import { CardsStats } from "@/components/cards-stats/cards-stats";
+import {RecentOrders} from "@/modules/general/dashboard/components/Recent-orders";
+import { CardsStats } from "@/modules/general/dashboard/components/cards-stats/cards-stats";
 
 export default function Page() {
   const [title] = useState<string>("Dashboard");

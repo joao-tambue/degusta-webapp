@@ -3,7 +3,7 @@
 import * as React from "react"
 import { TrendingUp } from "lucide-react"
 import { Label, Pie, PieChart } from "recharts"
-import api from "@/services/api"
+import api from "@/api/api"
 
 import {
   Card,

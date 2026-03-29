@@ -45,15 +45,3 @@ export interface ModalPropsMotoboy {
   onClose: () => void;
   onSuccess?: () => void;
 }
-
-export interface Campaign {
-  id: string;
-  name: string;
-  description: string;
-  budget: number;
-  spent: number;
-  startDate: string;
-  endDate: string;
-  status: 'active' | 'paused' | 'completed';
-  channels: string[];
-}

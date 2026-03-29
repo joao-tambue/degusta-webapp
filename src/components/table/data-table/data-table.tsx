@@ -104,7 +104,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 import { chartData } from "@/data/chart-data"
-import { chartConfig } from "@/config/chart-config"
+import { chartConfig } from "@/modules/general/config/chart-config"
 import DragHandle from "./_components/DragHandle"
 import { schema } from "./schema/schema"
 

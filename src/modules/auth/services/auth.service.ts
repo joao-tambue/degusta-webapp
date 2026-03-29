@@ -1,4 +1,4 @@
-import api from "@/services/api";
+import api from "@/api/api";
 import type { LoginCredentials, RegisterData, User } from "../types/auth.types";
 
 interface LoginResponse {

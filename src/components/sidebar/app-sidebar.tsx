@@ -19,23 +19,27 @@ import { permissions } from "@/utils/permissions/rbac";
 import { can } from "@/utils/permissions/can";
 import { navConfig } from "@/data/side-bar-data";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
+import type { Role } from "@/utils/permissions";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const user = useAuthStore((state) => state.user);
 
-  const initials =
-    user?.name
-      ?.split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase() || "";
+  const initials: string =
+  user?.name
+    ?.split(" ")
+    .map((n) => n[0] ?? "")  // ← n[0] pode ser undefined, daí o {}
+    .join("")
+    .toUpperCase() ?? "";
 
   const navItems = React.useMemo(() => {
-    if (!user?.role) return [];
-    return navConfig.filter((item) =>
-      can(user.role, permissions[item.permission as keyof typeof permissions]),
-    );
-  }, [user?.role]);
+  if (!user?.role) return [];
+  return navConfig.filter((item) =>
+    can(
+      user.role as Role,  // ← cast necessário pois vem da API como number
+      permissions[item.permission as keyof typeof permissions],
+    ),
+  );
+}, [user?.role]);
 
   return (
     <Sidebar collapsible="icon" {...props}>

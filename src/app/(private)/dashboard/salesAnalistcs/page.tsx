@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { NavActions } from '@/components/nav-actions';
-import { ChartItem } from './components/chart';
+import { ChartItem } from '../../../../modules/general/sales-analistics/components/chart';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
-import { CardsStats } from '@/components/cards-stats/cards-stats';
-import { ChartPieSources } from './components/chart-pie-label';
+import { CardsStats } from '@/modules/general/dashboard/components/cards-stats/cards-stats';
+import { ChartPieSources } from '../../../../modules/general/sales-analistics/components/chart-pie-label';
 
 export default function SalesAnalyticsPage() {
 

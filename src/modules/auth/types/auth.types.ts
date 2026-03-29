@@ -1,8 +1,12 @@
+import type { Role } from "@/utils/permissions";
+
 export interface User {
   id: string;
   phone: string;
   name?: string;
   [key: string]: unknown;
+  role: Role;
+  email?: string;
 }
 
 export interface LoginCredentials {

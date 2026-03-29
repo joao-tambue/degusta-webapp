@@ -2,8 +2,8 @@ import { Toaster } from "react-hot-toast";
 import NextTopLoader from "nextjs-toploader";
 import type { Metadata } from "next";
 import "./globals.css";
-import { ReactQueryProvider } from "./providers/react-query-provider";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { QueryProvider } from "../providers/react-query-provider";
 
 export const metadata: Metadata = {
   title: "Formulario de login - Degusta",
@@ -33,7 +33,9 @@ export default function RootLayout({
           }}
         />
         <NextTopLoader color="#3b82f6" showSpinner={false} />
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+            {children}
+        </AuthProvider>
       </body>
     </html>
   );

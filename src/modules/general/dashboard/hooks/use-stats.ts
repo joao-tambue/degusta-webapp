@@ -1,0 +1,65 @@
+import { useEffect, useState } from "react";
+import api from "@/api/api";
+
+interface CardData {
+  value: number;
+  trend?: number;
+  trend_type?: string;
+  period: string;
+}
+
+interface StatsResponse {
+  cards: {
+    total_sales: CardData;
+    customers: CardData;
+    todays_orders: CardData;
+    completion_rate: CardData;
+  };
+}
+
+export function useStats() {
+  const [data, setData] = useState<StatsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const emptyCard: CardData = {
+    value: 0,
+    period: "",
+  };
+
+  function normalizeCard(card?: Partial<CardData>): CardData {
+    return {
+      value: card?.value ?? 0,
+      trend: card?.trend,
+      trend_type: card?.trend_type,
+      period: card?.period ?? "",
+    };
+  }
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const response = await api.get<StatsResponse>("/admin/stats/daily/");
+
+        const cards = response.data?.cards;
+
+        setData({
+          cards: {
+            total_sales: normalizeCard(cards?.total_sales),
+            customers: normalizeCard(cards?.customers),
+            todays_orders: normalizeCard(cards?.todays_orders),
+            completion_rate: normalizeCard(cards?.completion_rate),
+          },
+        });
+      } catch (error) {
+        console.error("Erro ao carregar estatísticas:", error);
+        setData(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchStats();
+  }, []);
+
+  return { data, loading };
+}
