@@ -29,7 +29,7 @@ import { MarketingPost, MarketingStatus } from "../types";
 
 interface PostListProps {
   posts: MarketingPost[];
-  // isLoading: boolean
+  isLoading: boolean;
   onCreateNew: () => void;
   onDelete: (id: string) => void;
   onUpdateStatus: (id: string, status: MarketingStatus) => void;
@@ -43,27 +43,27 @@ const statusLabels: Record<MarketingStatus, string> = {
 
 export function PostList({
   posts,
-  // isLoading,
+  isLoading,
   onCreateNew,
   onDelete,
   onUpdateStatus,
 }: PostListProps) {
-  // if (isLoading) {
-  //   return (
-  //     <div className="space-y-4">
-  //       {/* <div className="flex items-center justify-between">
-  //         <Skeleton className="h-4 w-32" />
-  //         <Skeleton className="h-10 w-40" />
-  //       </div> */}
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {/* <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-10 w-40" />
+        </div> */}
 
-  //       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-  //         {Array.from({ length: 6 }).map((_, index) => (
-  //           <MarketingPostSkeleton key={index} />
-  //         ))}
-  //       </div>
-  //     </div>
-  //   )
-  // }
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <MarketingPostSkeleton key={index} />
+          ))}
+        </div>
+      </div>
+    )
+  }
 
   if (!posts.length) {
     return (

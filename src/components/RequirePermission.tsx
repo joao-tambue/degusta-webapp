@@ -1,7 +1,7 @@
 import When from "@/components/When";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { can } from "@/utils/permissions/can";
 import { permissions } from "@/utils/permissions/rbac";
-import { useAuthStore } from "@/store/useAuthStore";
 
 export function RequirePermission({ perm, children }: { perm: keyof typeof permissions; children: React.ReactNode }) {
   const { user } = useAuthStore();
