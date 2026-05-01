@@ -73,7 +73,7 @@ export function RecentOrders() {
                 <td className="py-3">
                   <span
                     className={`px-2 py-1 text-xs rounded ${
-                      order.status === OrderStatus.Paid
+                      order.status === OrderStatus.Delivered
                         ? "bg-green-100 text-green-700"
                         : "bg-yellow-100 text-yellow-700"
                     }`}
@@ -134,16 +134,29 @@ export function RecentOrders() {
                           <OrderMotoboyDropdown
                             motoboys={motoboys}
                             onSelect={(motoboyId) =>
-                              sendOrderToMotoboy(motoboyId)
+                              sendOrderToMotoboy(motoboyId, () => {
+                                onAdvance(order.id) // 👈 muda para on_the_way
+                                setOpenOrderId(null)
+                              })
                             }
                             onClose={() => setOpenOrderId(null)}
                           />
                         )}
                       </div>
                     )}
+                    {order.status === OrderStatus.OnTheWay && (
+                    <button
+                      title="Marcar como entregue"
+                      onClick={() => onAdvance(order.id)}
+                      className="p-2 rounded hover:bg-green-100 text-green-600"
+                    >
+                      <Check size={16} />
+                    </button>
+                  )}
 
                   </div>
                 </td>
+
 
               </tr>
             ))}

@@ -48,7 +48,7 @@ export default function SalesAnalyticsPage() {
           <div>
           </div>
        </section>
-    </div>
+      </div>
     </SidebarInset>
   );
 }

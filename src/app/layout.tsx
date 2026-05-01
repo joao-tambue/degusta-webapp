@@ -33,9 +33,12 @@ export default function RootLayout({
           }}
         />
         <NextTopLoader color="#3b82f6" showSpinner={false} />
-        <AuthProvider>
+        {/* <QueryProvider>  */}
+        {/* lembrar de resolver esse problema de react-query */}
+        <AuthProvider> 
             {children}
-        </AuthProvider>
+          </AuthProvider>
+        {/* </QueryProvider> */}
       </body>
     </html>
   );
