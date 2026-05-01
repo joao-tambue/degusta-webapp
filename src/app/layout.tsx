@@ -1,7 +1,7 @@
 import { Toaster } from "react-hot-toast";
 import NextTopLoader from "nextjs-toploader";
 import type { Metadata } from "next";
-import "./globals.css";
+import "./globals.css"
 import { AuthProvider } from "@/providers/AuthProvider";
 import { QueryProvider } from "../providers/react-query-provider";
 
