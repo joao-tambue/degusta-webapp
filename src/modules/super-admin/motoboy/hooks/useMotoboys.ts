@@ -27,15 +27,16 @@ export function useMotoboys(orderId: number) {
     setMotoboys(prev => prev.filter(m => m.id !== id))
   }
 
-  async function sendOrderToMotoboy(motoboyId: string) {
+  async function sendOrderToMotoboy(motoboyId: string, onSuccess?: () => void) {
     try {
       await OrdersService.sendToCourier(orderId, motoboyId)
       toast.success("Pedido enviado ao motoboy com sucesso 🚀")
+
+      onSuccess?.() // 👈 chama advance depois
     } catch {
       toast.error("Erro ao enviar pedido para o motoboy")
     }
   }
-
   useEffect(() => {
     fetchMotoboys()
   }, [])

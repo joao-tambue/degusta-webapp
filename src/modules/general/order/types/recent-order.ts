@@ -9,8 +9,9 @@ type Customer = {
 export enum OrderStatus {
   Pending = "pending",
   Accepted = "accepted",
+  OnTheWay = "on_the_way",
+  Delivered = "delivered",
   Rejected = "rejected",
-  Paid = "Paid",
 }
 
 
