@@ -16,7 +16,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/modules/auth/store/auth.store";
+import { useAuthStore } from "@/store/auth.store";
 
 export function NavUser({
   user,

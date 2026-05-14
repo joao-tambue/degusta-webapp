@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import type { AppConfig, Employee } from "@/types/interfaces";
 import { initialEmployees } from "@/data/initialsEmployees";
-import { initialConfig } from "@/modules/general/config/initialConfig";
+import { initialConfig } from "@/config/initialConfig";
 
 export default function Setting () {
     const [title] = useState<string>("Marketing");

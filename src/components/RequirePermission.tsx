@@ -1,5 +1,5 @@
 import When from "@/components/When";
-import { useAuthStore } from "@/modules/auth/store/auth.store";
+import { useAuthStore } from "@/store/auth.store";
 import { can } from "@/utils/permissions/can";
 import { permissions } from "@/utils/permissions/rbac";
 

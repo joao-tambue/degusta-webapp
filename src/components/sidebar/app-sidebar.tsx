@@ -18,7 +18,7 @@ import { data } from "@/data/side-bar-data";
 import { permissions } from "@/utils/permissions/rbac";
 import { can } from "@/utils/permissions/can";
 import { navConfig } from "@/data/side-bar-data";
-import { useAuthStore } from "@/modules/auth/store/auth.store";
+import { useAuthStore } from "@/store/auth.store";
 import type { Role } from "@/utils/permissions";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {

@@ -18,12 +18,12 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { useMarketingPosts } from "@/modules/super-admin/marketing";
-import { initialCampaigns } from "@/modules/super-admin/data/marketing-data";
-import { Campaign } from "@/modules/super-admin/marketing/types";
-import { CampaignList } from "@/modules/super-admin/marketing/components/CampaignList";
-import { PostList } from "@/modules/super-admin/marketing/components/PostList";
-import { CreatePost } from "@/modules/super-admin/marketing/components/CreatePost";
+import { useMarketingPosts } from "@/components/marketing";
+import { initialCampaigns } from "@/data/marketing-data";
+import { Campaign } from "@/components/marketing/types";
+import { CampaignList } from "@/components/marketing/components/CampaignList";
+import { PostList } from "@/components/marketing/components/PostList";
+import { CreatePost } from "@/components/marketing/components/CreatePost";
 
 // ← importação única do barrel do módulo
 

@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { dataList } from "@/data/dataList";
-import { statusColors } from "@/modules/general/config/statusColors";
+import { statusColors } from "@/config/statusColors";
 
 const CustomerList: FC = () => {
   return (

@@ -1,0 +1,126 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  fetchOrders,
+  advanceOrder,
+  rejectOrder,
+} from "@/services/orders.service";
+import { Order } from "@/components/order/types/recent-order";
+import toast from "react-hot-toast";
+import { useOrderSocket } from "./userOrderSocket";
+
+type UseRecentOrdersResult = {
+  orders: Order[];
+  loading: boolean;
+  onAdvance: (orderId: string | number) => Promise<void>;
+  onReject: (orderId: string | number) => Promise<void>;
+};
+
+function toTimestamp(date?: string | number): number {
+  if (!date) return 0;
+  return new Date(date).getTime();
+}
+
+
+export function useRecentOrders(limit = 5): UseRecentOrdersResult {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function loadOrders() {
+    try {
+      const data = await fetchOrders();
+
+      const sortedOrders = data
+        .slice()
+        .sort((a, b) => {
+          const dateA = a.created_at
+            ? new Date(a.created_at).getTime()
+            : 0;
+          const dateB = b.created_at
+            ? new Date(b.created_at).getTime()
+            : 0;
+          return dateB - dateA;
+        })
+        .slice(0, limit);
+
+      setOrders(sortedOrders);
+    } catch (error) {
+      toast.error("Erro ao carregar pedidos");
+      console.error("Erro ao carregar pedidos:", error);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onAdvance(orderId: string | number) {
+    const toastId = toast.loading("A aceitar pedido...");
+
+    try {
+      const updatedOrder = await advanceOrder(orderId);
+
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? updatedOrder : order
+        )
+      );
+
+      toast.success("Pedido aceite com sucesso!", { id: toastId });
+    } catch (error) {
+      toast.error("Erro ao aceitar pedido", { id: toastId });
+      console.error("Erro ao avançar pedido:", error);
+    }
+  }
+
+  async function onReject(orderId: string | number) {
+    const toastId = toast.loading("A rejeitar pedido...");
+
+    try {
+      const updatedOrder = await rejectOrder(orderId);
+
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? updatedOrder : order
+        )
+      );
+    toast.success("Pedido rejeitado", { id: toastId });
+    } catch (error) {
+      toast.error("Erro ao rejeitar pedido", { id: toastId });
+      console.error("Erro ao rejeitar pedido:", error);
+    }
+  }
+
+  useEffect(() => {
+    loadOrders();
+  }, [limit]);
+
+  useOrderSocket({
+    onCreate: (newOrder) => {
+      setOrders((prev) => {
+        const updated = [newOrder, ...prev];
+
+        return updated
+          .sort((a, b) => {
+              return toTimestamp(b.created_at) - toTimestamp(a.created_at);
+            })
+          .slice(0, limit);
+      });
+    },
+
+    onUpdate: (updatedOrder) => {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === updatedOrder.id ? updatedOrder : o
+        )
+      );
+    },
+  });
+
+  return {
+    orders,
+    loading,
+    onAdvance,
+    onReject,
+  };
+}

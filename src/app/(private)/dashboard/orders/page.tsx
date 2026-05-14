@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { NavActions } from "@/components/nav-actions";
 import { SkeletonOrdersTable } from "@/components/skeletons/SkeletonOrdersTable";
-import { useRecentOrders } from "@/modules/general/order/hooks/useRecentOrders";
-import { OrderActions } from "../../../../modules/general/order/components/OrderActions";
+import { useRecentOrders } from "@/hooks/useRecentOrders";
+import { OrderActions } from "../../../../components/order/components/OrderActions";
 import { useState } from "react";
 
 export default function OrdersPage() {
