@@ -1,8 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 export interface UserRole {
   id: number;
   name: "ADMIN" | "SUPERADMIN";
@@ -24,12 +22,9 @@ interface AuthState {
   refreshToken: string | null;
   user: User | null;
 
-  // Actions
   setSession: (accessToken: string, refreshToken: string, user: User) => void;
   logout: () => void;
 }
-
-// ─── Store ────────────────────────────────────────────────────────────────────
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -56,8 +51,6 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
-
-// ─── Selectors (use these to avoid unnecessary re-renders) ────────────────────
 
 export const selectUser = (s: AuthState) => s.user;
 export const selectAccessToken = (s: AuthState) => s.accessToken;

@@ -12,8 +12,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 interface NavItem {
   title: string;
   url: string;

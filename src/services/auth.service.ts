@@ -28,7 +28,17 @@ export const authService = {
   },
 
   logout: async (): Promise<void> => {
-    await api.post("/auth/logout/");
+    const { useAuthStore } = await import("@/store/useAuthStore");
+
+    const refreshToken = useAuthStore.getState().refreshToken;
+
+    if (!refreshToken) {
+      throw new Error("Refresh token not found");
+    }
+
+    await api.post("/auth/logout/", {
+      refresh: refreshToken,
+    });
   },
 
   refreshToken: async (refresh: string): Promise<RefreshTokenResponse> => {

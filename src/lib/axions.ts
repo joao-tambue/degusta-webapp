@@ -80,7 +80,7 @@ api.interceptors.response.use(
 
       try {
         const response = await axios.post(
-          `${BASE_URL}/auth/token/refresh`,
+          `${BASE_URL}/auth/token/refresh/`,
           { refresh: storedRefreshToken },
           { headers: { "Content-Type": "application/json" }, timeout: 10000 },
         );
