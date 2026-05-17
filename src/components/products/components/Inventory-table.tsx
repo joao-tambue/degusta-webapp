@@ -4,11 +4,11 @@ import React, { useEffect, useState } from "react"
 import Image from "next/image"
 import { Plus, Edit2, Trash2 } from "lucide-react"
 import AddProductModal from "./add-product-modal"
-import api from "@/api/api"
 import { SkeletonInventoryTable } from "./SkeletonInventoryTable"
 import type { Product } from "@/components/products/types/product"
 import EditProductModal from "./edit-product-modal"
 import { IconButton } from "./icon-button"
+import { api } from "@/lib/axions"
 
 export default function InventoryTable() {
   const [items, setItems] = useState<Product[]>([])

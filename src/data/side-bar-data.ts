@@ -41,7 +41,7 @@ export const navConfig = [
     title: "Motoboy",
     url: "/dashboard/motoboys",
     icon: Users,
-    permission: "MOTOBoys",
+    permission: "MOTOBOYS",
   },
   {
     title: "Marketing",

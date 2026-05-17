@@ -8,7 +8,11 @@ export function CardsStats() {
   const { data, loading } = useStats();
 
   if (loading) return <SkeletonCardsStats />
-  if (!data) return <p>Não foi possível carregar os dados.</p>;
+  if (!data) return (
+    <div className="flex items-center justify-center h-32 bg-white rounded-md shadow-sm">
+      <p className="text-center text-gray-500">Nenhum dado disponível</p>
+    </div>
+  )
 
   const { total_sales, customers, todays_orders, completion_rate } = data.cards;
 

@@ -18,7 +18,6 @@ export function SectionCards({title, price, analitics, }: SectionCardsProps) {
             </div>
             <div className="flex justify-between items-center gap-6">
                 <p className="text-2xl font-semibold text-slate-800">{price}</p>
-                {/* {clients &&<p className="text-2xl font-semibold text-slate-800">{clients}</p>} */}
                 <div className="mt-2">
                     <User />
                 </div>

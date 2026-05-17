@@ -1,10 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-export interface UserRole {
-  id: number;
-  name: "ADMIN" | "SUPERADMIN";
-}
+export type UserRole = 1 | 2;
 
 export interface User {
   id: number;

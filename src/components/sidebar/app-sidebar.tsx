@@ -16,7 +16,12 @@ import { SkeletonUser } from "../skeletons/SkeletonUser";
 
 import { data, navConfig } from "@/data/side-bar-data";
 import { useAuthStore } from "@/store/useAuthStore";
-import { can, type PermissionKey } from "@/utils/permissions/rbac";
+import {
+  can,
+  Role,
+  roleMap,
+  type PermissionKey,
+} from "@/utils/permissions/rbac";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -27,11 +32,15 @@ function getInitials(name: string): string {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const user = useAuthStore((s) => s.user);
 
-  const userRole = user?.role?.name;
+  const userRole = roleMap[user?.role as number];
 
   const allowedNavItems = navConfig.filter((item) =>
     can(userRole, item.permission as PermissionKey),
   );
+
+  console.log("Usuario com o contrle depermição", userRole);
+  console.log("Item renderizado", allowedNavItems);
+  console.log("USER COMPLETO", user);
 
   return (
     <Sidebar collapsible="icon" {...props}>

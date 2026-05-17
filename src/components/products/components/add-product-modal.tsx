@@ -3,10 +3,10 @@
 import React, { useState, useRef } from "react";
 import axios from "axios";
 import { X, Upload } from "lucide-react";
-import api from "@/api/api";
 import Image from "next/image";
 import { Input } from "./input";
 import { ModalProps } from "@/types/interfaces";
+import { api } from "@/lib/axions";
 
 export default function AddProductModal({ onClose }: ModalProps) {
   const [formData, setFormData] = useState({

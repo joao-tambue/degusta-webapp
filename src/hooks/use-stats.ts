@@ -21,11 +21,6 @@ export function useStats() {
   const [data, setData] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const emptyCard: CardData = {
-    value: 0,
-    period: "",
-  };
-
   function normalizeCard(card?: Partial<CardData>): CardData {
     return {
       value: card?.value ?? 0,

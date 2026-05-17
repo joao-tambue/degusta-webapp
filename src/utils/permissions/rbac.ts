@@ -3,6 +3,11 @@ export enum Role {
   ADMIN = "ADMIN",
 }
 
+export const roleMap: Record<number, Role> = {
+  1: Role.SUPERADMIN,
+  2: Role.ADMIN,
+};
+
 /**
  * Maps each feature key to the roles that are allowed to access it.
  * Add new features here — the rest of the app picks them up automatically.
@@ -11,7 +16,7 @@ export const permissions = {
   DASHBOARD: [Role.ADMIN, Role.SUPERADMIN],
   PRODUCTS: [Role.ADMIN, Role.SUPERADMIN],
   MARKETING: [Role.SUPERADMIN],
-  MOTOBoys: [Role.SUPERADMIN],
+  MOTOBOYS: [Role.SUPERADMIN],
   SETTINGS: [Role.SUPERADMIN],
 } as const satisfies Record<string, Role[]>;
 

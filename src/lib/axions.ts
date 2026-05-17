@@ -25,7 +25,7 @@ const processQueue = (error: unknown, token: string | null) => {
 
 export const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 15000,
+  timeout: 20000,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
