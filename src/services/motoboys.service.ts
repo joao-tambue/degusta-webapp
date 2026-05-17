@@ -1,5 +1,5 @@
-import api from "@/api/api"
 import { Motoboy } from "@/components/motoboy/types/motoboy"
+import { api } from "@/lib/axions"
 
 export const MotoboysService = {
   async getAll(): Promise<Motoboy[]> {

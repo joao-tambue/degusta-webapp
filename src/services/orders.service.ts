@@ -1,5 +1,6 @@
-import api from "@/api/api";
+
 import { Order } from "@/components/order/types/recent-order";
+import { api } from "@/lib/axions";
 
 export async function fetchOrders(): Promise<Order[]> {
   const response = await api.get<Order[]>("/admin/orders/");

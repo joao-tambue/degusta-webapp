@@ -1,14 +1,19 @@
-import api from "@/api/api";
-import type { LoginCredentials, RegisterData, User } from "../types/auth.types";
+import { api } from "@/lib/axions";
+import { LoginFormData } from "@/schemas/login.schema";
+import { User } from "@/store/useAuthStore";
 
-interface LoginResponse {
+export interface LoginResponse {
   access: string;
   refresh: string;
-  user: User;
+  role: "ADMIN" | "SUPERADMIN" | null;
+}
+
+export interface RefreshTokenResponse {
+  access: string;
 }
 
 export const authService = {
-  async login(credentials: LoginCredentials): Promise<LoginResponse> {
+  login: async (credentials: LoginFormData): Promise<LoginResponse> => {
     const { data } = await api.post<LoginResponse>(
       "/auth/admin/login/",
       credentials,
@@ -16,18 +21,21 @@ export const authService = {
     return data;
   },
 
-  async register(registerData: RegisterData): Promise<User> {
-    const { data } = await api.post<User>(
-      "/auth/admin/register/",
-      registerData,
-    );
+  getMe: async (): Promise<User> => {
+    const { data } = await api.get<User>("/auth/me/");
+    console.log("User data fetched:", data);
     return data;
   },
 
-  async getMe(accessToken: string): Promise<User> {
-    const { data } = await api.get<User>("/auth/me/", {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
+  logout: async (): Promise<void> => {
+    await api.post("/auth/logout/");
+  },
+
+  refreshToken: async (refresh: string): Promise<RefreshTokenResponse> => {
+    const { data } = await api.post<RefreshTokenResponse>(
+      "/auth/token/refresh/",
+      { refresh },
+    );
     return data;
   },
 };
