@@ -6,21 +6,16 @@ import type { Product } from "@/components/products/types/product"
 type Props = {
   product: Product
   onClose: () => void
-  onSubmit: (data: Partial<Product>) => void
+  onSubmit: (data: Partial<Product>) => Promise<void>
 }
 
-export default function EditProductModal({
-  product,
-  onClose,
-  onSubmit,
-}: Props) {
+export default function EditProductModal({ product, onClose, onSubmit }: Props) {
   const [form, setForm] = useState({
     name: product.name,
     price: product.price,
     stock: product.stock,
     description: product.description ?? "",
   })
-
   const [loading, setLoading] = useState(false)
 
   const handleChange = (
@@ -34,13 +29,15 @@ export default function EditProductModal({
     e.preventDefault()
     setLoading(true)
     try {
-      await Promise.resolve(
-        onSubmit({
-          ...form,
-          price: form.price,
-          stock: form.stock,
-        })
-      )
+      await onSubmit({
+        name: form.name,
+        description: form.description,
+        price: Number(form.price),
+        stock: parseInt(String(form.stock), 10),
+      })
+      onClose()
+    } catch {
+      alert("Erro ao atualizar produto. Tente novamente.")
     } finally {
       setLoading(false)
     }
@@ -62,7 +59,6 @@ export default function EditProductModal({
           className="w-full border rounded px-3 py-2"
           required
         />
-
         <input
           name="price"
           type="number"
@@ -72,7 +68,6 @@ export default function EditProductModal({
           className="w-full border rounded px-3 py-2"
           required
         />
-
         <input
           name="stock"
           type="number"
@@ -82,7 +77,6 @@ export default function EditProductModal({
           className="w-full border rounded px-3 py-2"
           required
         />
-
         <textarea
           name="description"
           value={form.description}
@@ -97,14 +91,14 @@ export default function EditProductModal({
             onClick={onClose}
             className="px-4 py-2 text-sm border rounded"
           >
-            Canselar
+            Cancelar
           </button>
-
           <button
             type="submit"
-            className="px-4 py-2 text-sm bg-[#FF8901] text-white rounded"
+            disabled={loading}
+            className="px-4 py-2 text-sm bg-[#FF8901] text-white rounded disabled:opacity-60"
           >
-            {loading ? "..." : "Salvar"}
+            {loading ? "salvvando..." : "Salvar"}
           </button>
         </div>
       </form>
