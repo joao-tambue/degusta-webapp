@@ -25,8 +25,6 @@ import { CampaignList } from "@/components/marketing/components/CampaignList";
 import { PostList } from "@/components/marketing/components/PostList";
 import { CreatePost } from "@/components/marketing/components/CreatePost";
 
-// ← importação única do barrel do módulo
-
 export default function Marketing() {
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
