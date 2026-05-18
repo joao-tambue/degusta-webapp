@@ -1,17 +1,15 @@
-import { useState } from 'react';
-import type { Employee } from '@/types/interfaces';
-import { Card } from '../ui/card';
-import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
-import { Avatar, AvatarFallback } from '../ui/avatar';
-import { Mail, Briefcase, Calendar, Trash2, Edit2 } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+"use client";
+
+import { useState } from "react";
+import { Mail, Briefcase, Calendar, Trash2, Loader2 } from "lucide-react";
+
+import { Card } from "../ui/card";
+import { Button } from "../ui/button";
+import { Badge } from "../ui/badge";
+import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Skeleton } from "../ui/skeleton";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -19,245 +17,238 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '../ui/alert-dialog';
-import { AddEmployeeDialog } from './_components/AddEmployeeDialog';
+} from "../ui/alert-dialog";
 
-interface EmployeeManagementProps {
-  employees: Employee[];
-  onAdd: (employee: Omit<Employee, 'id'>) => void;
-  onUpdate: (id: string, updates: Partial<Employee>) => void;
-  onDelete: (id: string) => void;
+import { AddEmployeeDialog } from "./_components/AddEmployeeDialog";
+import { useAdmins } from "@/hooks/use-admins";
+
+function EmployeeCardSkeleton() {
+  return (
+    <Card className="p-6 space-y-4">
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-10 rounded-full" />
+        <div className="space-y-1 flex-1">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-3 w-48" />
+        <Skeleton className="h-3 w-36" />
+        <Skeleton className="h-3 w-40" />
+      </div>
+      <Skeleton className="h-6 w-20 rounded-full" />
+    </Card>
+  );
 }
 
-export function EmployeeManagement({ employees, onUpdate, onDelete }: EmployeeManagementProps) {
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    role: '',
-    department: '',
-  });
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
 
-  const resetForm = () => {
-    setFormData({
-      name: '',
-      email: '',
-      role: '',
-      department: '',
-    });
-    setEditingEmployee(null);
+export function EmployeeManagement() {
+  const { admins, isLoading, isError, remove, isRemoving, removingId } =
+    useAdmins();
+
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+
+  const handleDelete = (id: number) => {
+    remove(id);
+    setPendingDeleteId(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (editingEmployee) {
-      onUpdate(editingEmployee.id, formData);
-      setEditingEmployee(null);
-    } else {
-      setIsAddDialogOpen(false);
-    }
-    
-    resetForm();
-  };
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-9 w-44 rounded-md" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <EmployeeCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
-  const handleEdit = (employee: Employee) => {
-    setEditingEmployee(employee);
-    setFormData({
-      name: employee.name,
-      email: employee.email,
-      role: employee.role,
-      department: employee.department,
-    });
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  const rolesByDepartment = {
-    'Marketing': ['Gerente de Marketing', 'Especialista em Marketing', 'Coordenador de Marketing'],
-    'Vendas': ['Gerente de Vendas', 'Analista de Vendas', 'Representante de Vendas'],
-    'Criativo': ['Designer', 'Designer Gráfico', 'UX/UI Designer'],
-    'Tecnologia': ['Desenvolvedor', 'Engenheiro de Software', 'Analista de Sistemas'],
-    'Recursos Humanos': ['Gerente de RH', 'Analista de RH', 'Recrutador']
-  };
+  if (isError) {
+    return (
+      <Card className="p-12 text-center">
+        <p className="text-red-500">
+          Erro ao carregar funcionários. Tente novamente.
+        </p>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-gray-600">Total: {employees.length} funcionários</p>
-        </div>
-        
+        <p className="text-gray-600 text-sm">
+          Total:{" "}
+          <span className="font-medium text-black">{admins.length}</span>{" "}
+          funcionários
+        </p>
         <AddEmployeeDialog />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {employees.map((employee) => (
-          <Card key={employee.id} className="p-6">
-            <div className="space-y-4">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarFallback>{getInitials(employee.name)}</AvatarFallback>
-                  </Avatar>
+      {/* Grid */}
+      {admins.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {admins.map((admin) => {
+            const isDeletingThis = isRemoving && removingId === admin.id;
+
+            return (
+              <Card
+                key={admin.id}
+                className={`p-6 transition-opacity ${isDeletingThis ? "opacity-50 pointer-events-none" : ""}`}
+              >
+                <div className="space-y-4">
+                  {/* Header */}
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <Avatar>
+                        <AvatarFallback>
+                          {getInitials(admin.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <h4 className="font-medium text-gray-900">
+                          {admin.name}
+                        </h4>
+                        <Badge
+                          variant={
+                            admin.role?.name === "SUPERADMIN"
+                              ? "default"
+                              : "secondary"
+                          }
+                          className="text-xs mt-0.5"
+                        >
+                          {/* {admin.role?.name ?? "—"} */}
+                          {admin.email}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Info */}
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Mail className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{admin.email}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Briefcase className="w-4 h-4 shrink-0" />
+                      <span>{admin.cargo ?? "Sem cargo"}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Calendar className="w-4 h-4 shrink-0" />
+                      <span>
+                        Desde{" "}
+                        {new Date(admin.data_joined).toLocaleDateString(
+                          "pt-PT",
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Status */}
                   <div>
-                    <h4 className="text-gray-900">{employee.name}</h4>
+                    <Badge
+                      variant="outline"
+                      className={
+                        admin.is_active
+                          ? "border-green-500 text-green-600"
+                          : "border-red-400 text-red-500"
+                      }
+                    >
+                      {admin.is_active ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex justify-end pt-2 border-t">
+                    <AlertDialog
+                      open={pendingDeleteId === admin.id}
+                      onOpenChange={(open) =>
+                        setPendingDeleteId(open ? admin.id : null)
+                      }
+                    >
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={isDeletingThis}
+                        >
+                          {isDeletingThis ? (
+                            <Loader2 className="w-4 h-4 animate-spin text-red-500" />
+                          ) : (
+                            <Trash2 className="w-4 h-4 text-red-500" />
+                          )}
+                        </Button>
+                      </AlertDialogTrigger>
+
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Remover Funcionário
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Tens a certeza que queres remover{" "}
+                            <span className="font-semibold text-black">
+                              {admin.name}
+                            </span>
+                            ? Esta acção não pode ser desfeita.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+
+                        <AlertDialogFooter>
+                          <AlertDialogCancel
+                            onClick={() => setPendingDeleteId(null)}
+                          >
+                            Cancelar
+                          </AlertDialogCancel>
+                          <Button
+                            variant="destructive"
+                            onClick={() => handleDelete(admin.id)}
+                            disabled={isRemoving}
+                          >
+                            {isRemoving ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                A remover...
+                              </>
+                            ) : (
+                              "Sim, remover"
+                            )}
+                          </Button>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
-              </div>
-
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Mail className="w-4 h-4" />
-                  <span className="truncate">{employee.email}</span>
-                </div>
-                
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Briefcase className="w-4 h-4" />
-                  <span>{employee.role}</span>
-                </div>
-
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Calendar className="w-4 h-4" />
-                  <span>Desde {new Date(employee.joinedDate).toLocaleDateString('pt-PT')}</span>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <Badge variant="outline">{employee.department}</Badge>
-              </div>
-
-              <div className="flex gap-2 pt-2 border-t">
-                <Dialog open={editingEmployee?.id === employee.id} onOpenChange={(open) => !open && setEditingEmployee(null)}>
-                  <DialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 gap-2"
-                      onClick={() => handleEdit(employee)}
-                    >
-                      <Edit2 className="w-3 h-3" />
-                      Editar
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Editar Funcionário</DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-name">Nome Completo *</Label>
-                        <Input
-                          id="edit-name"
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          required
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-email">Email *</Label>
-                        <Input
-                          id="edit-email"
-                          type="email"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          required
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-department">Departamento *</Label>
-                        <Select
-                          value={formData.department}
-                          onValueChange={(value) => setFormData({ ...formData, department: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.keys(rolesByDepartment).map((dept) => (
-                              <SelectItem key={dept} value={dept}>{dept}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="edit-role">Cargo *</Label>
-                        <Select
-                          value={formData.role}
-                          onValueChange={(value) => setFormData({ ...formData, role: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {formData.department && rolesByDepartment[formData.department as keyof typeof rolesByDepartment]?.map((role) => (
-                              <SelectItem key={role} value={role}>{role}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="flex gap-3">
-                        <Button type="submit" className="flex-1">
-                          Salvar
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => {
-                            setEditingEmployee(null);
-                            resetForm();
-                          }}
-                          className="flex-1"
-                        >
-                          Cancelar
-                        </Button>
-                      </div>
-                    </form>
-                  </DialogContent>
-                </Dialog>
-
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      <Trash2 className="w-4 h-4 text-red-600" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Remover Funcionário</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Tem certeza que deseja remover {employee.name}? Esta ação não pode ser desfeita.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => onDelete(employee.id)}>
-                        Remover
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      {employees.length === 0 && (
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
         <Card className="p-12 text-center">
           <p className="text-gray-500">
-            Nenhum funcionário cadastrado. Clique em <span className='text-black font-semibold'>Adicionar Funcionário</span> para começar.
+            Nenhum funcionário cadastrado. Clique em{" "}
+            <span className="text-black font-semibold">
+              Adicionar Funcionário
+            </span>{" "}
+            para começar.
           </p>
         </Card>
       )}

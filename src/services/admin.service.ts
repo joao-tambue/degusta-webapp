@@ -1,0 +1,56 @@
+import { api } from "@/lib/axions";
+import { AddEmployeeFormData } from "@/schemas/employee.schema";
+
+export interface Admin {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  cargo: string | null;
+  is_active: boolean;
+  data_joined: string;
+  role: {
+    id: number;
+    name: "ADMIN" | "SUPERADMIN";
+  } | null;
+}
+
+export interface RegisterAdminResponse {
+  id: number;
+  email: string;
+  is_staff: boolean;
+  is_superuser: boolean;
+}
+
+export const adminService = {
+  /**
+   * POST /auth/admin/register/
+   * Cria um novo admin. role é opcional (default: ADMIN = 2).
+   */
+  register: async (
+    data: AddEmployeeFormData & { role?: number },
+  ): Promise<RegisterAdminResponse> => {
+    const { data: response } = await api.post<RegisterAdminResponse>(
+      "/auth/admin/register/",
+      data,
+    );
+    return response;
+  },
+
+  /**
+   * GET /admin/list
+   * Retorna todos os admins registados.
+   */
+  list: async (): Promise<Admin[]> => {
+    const { data } = await api.get<Admin[]>("/admin/list");
+    return data;
+  },
+
+  /**
+   * DELETE /admin/delete/{id}/
+   * Apaga um admin pelo id. Retorna 204 No Content.
+   */
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/admin/delete/${id}/`);
+  },
+};
