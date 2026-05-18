@@ -1,156 +1,40 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
 import Image from "next/image"
 import { Plus, Edit2, Trash2 } from "lucide-react"
+import { useInventory } from "@/hooks/useInventory"
 import AddProductModal from "./add-product-modal"
-import api from "@/api/api"
-import { SkeletonInventoryTable } from "./SkeletonInventoryTable"
-import type { Product } from "@/components/products/types/product"
 import EditProductModal from "./edit-product-modal"
+import { SkeletonInventoryTable } from "./SkeletonInventoryTable"
 import { IconButton } from "./icon-button"
 
 export default function InventoryTable() {
-  const [items, setItems] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const {
+    items,
+    loading,
+    error,
+    page,
+    totalPages,
+    paginated,
+    perPage,
+    showModal,
+    editingProduct,
+    updateProduct,
+    handleEdit,
+    handleCloseEdit,
+    handleOpenModal,
+    handleCloseModal,
+    goToPrevPage,
+    goToNextPage,
+  } = useInventory()
 
-  const [page, setPage] = useState(1)
-  const [showModal, setShowModal] = useState(false)
-  const perPage = 8
-  const totalPages = Math.ceil(items.length / perPage)
-  const paginated = items.slice((page - 1) * perPage, page * perPage)
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-          const response = await api.get("/get-products/")
-          setItems(response.data)
-        } catch (err: unknown) {
-          console.error("Erro ao buscar produtos:", err)
-          const message = err instanceof Error ? err.message : String(err)
-          setError(message || "Falha ao carregar produtos.")
-        } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchProducts()
-  }, [])
-
-  useEffect(() => {
-  const ws = new WebSocket("wss://degusta.onrender.com/ws/notifications/")
-
-  ws.onopen = () => {
-    console.log("🟢 WebSocket conectado")
-  }
-
-  ws.onclose = () => {
-    console.log("🔴 WebSocket fechado")
-  }
-
-  ws.onerror = (err) => {
-    console.error("WebSocket erro:", err)
-  }
-
-  ws.onmessage = (e) => {
-    const data = JSON.parse(e.data)
-
-    console.log("📩 WS:", data)
-
-    // Produto criado
-    if (data.event === "product_created") {
-      setItems((prev) => {
-        const exists = prev.find((p) => p.id === data.id)
-
-        if (exists) return prev
-
-        return [data, ...prev]
-      })
-    }
-
-    // Produto atualizado
-    if (data.event === "product_updated") {
-      setItems((prev) =>
-        prev.map((p) =>
-          p.id === data.id ? { ...p, ...data } : p
-        )
-      )
-    }
-
-    // Produto removido
-    if (data.event === "product_deleted") {
-      setItems((prev) =>
-        prev.filter((p) => p.id !== data.id)
-      )
-    }
-  }
-
-  return () => {
-    ws.close()
-  }
-}, [])
-
-useEffect(() => {
-  let ws: WebSocket
-  let timeout: NodeJS.Timeout
-
-  const connect = () => {
-    ws = new WebSocket("wss://degusta.onrender.com/ws/notifications/")
-
-    ws.onopen = () => console.log("🟢 WS conectado")
-    ws.onclose = () => {
-      console.log("🔴 WS fechado, tentando reconectar em 3s")
-      timeout = setTimeout(connect, 3000)
-    }
-    ws.onerror = (err) => console.error("WS erro:", err)
-    ws.onmessage = (e) => console.log("📩 WS:", JSON.parse(e.data))
-  }
-
-  connect()
-
-  return () => {
-    ws.close()
-    clearTimeout(timeout)
-  }
-}, [])
-
-
-  if (loading) {
-    return <SkeletonInventoryTable/>
-  }
-
-  if (error) {
-    return <div className="p-6 text-red-500">{error}</div>
-  }
-
-  // Editar um produto
-  const updateProduct = async (id: number, data: Partial<Product>) => {
-    try {
-      const response = await api.put(`/product/${id}/`, data)
-
-      // Atualiza o item no estado sem refetch
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === id ? response.data : item
-        )
-      )
-    } catch (err) {
-      console.error("Erro ao atualizar produto:", err)
-      alert("Erro ao atualizar produto")
-    }
-  }
-
-  const handleEdit = (product: Product) => {
-    setEditingProduct(product)
-  }
-
-
+  if (loading) return <SkeletonInventoryTable />
+  if (error) return <div className="p-6 text-red-500">{error}</div>
 
   return (
     <div className="w-full">
       <div className="bg-white rounded-lg shadow-sm border border-gray-100 w-full overflow-hidden">
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-4 gap-3 sm:gap-0 border-b">
           <div>
@@ -160,16 +44,15 @@ useEffect(() => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-2 text-xs sm:text-sm shadow hover:brightness-95"
-            >
-              <Plus size={16} /> Adicionar Produto
-            </button>
-          </div>
+          <button
+            onClick={handleOpenModal}
+            className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-2 text-xs sm:text-sm shadow hover:brightness-95"
+          >
+            <Plus size={16} /> Adicionar Produto
+          </button>
         </div>
 
+        {/* Tabela */}
         <div className="py-2 sm:py-4 overflow-x-auto">
           <table className="w-full table-fixed text-sm min-w-full sm:min-w-[700px]">
             <thead>
@@ -184,10 +67,7 @@ useEffect(() => {
 
             <tbody>
               {paginated.map((p) => (
-                <tr
-                  key={p.id}
-                  className="border-b last:border-b-0 hover:bg-gray-50"
-                >
+                <tr key={p.id} className="border-b last:border-b-0 hover:bg-gray-50">
                   <td className="py-3 pl-3 sm:pl-4 flex items-center gap-2">
                     <div className="w-10 h-10 rounded-md bg-slate-100 flex items-center justify-center overflow-hidden shrink-0">
                       {p.image ? (
@@ -204,7 +84,7 @@ useEffect(() => {
                     </div>
                     <div className="overflow-hidden">
                       <div className="font-medium text-gray-800 truncate">{p.name}</div>
-                      <div className="text-xs text-gray-500 truncate">{p.slug}</div>
+                      <div className="text-xs text-gray-500 truncate">{p.stock}</div>
                     </div>
                   </td>
 
@@ -231,41 +111,42 @@ useEffect(() => {
           </table>
         </div>
 
+        {/* Paginação */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center px-4 py-3 border-t gap-2 sm:gap-0">
-          <div className="text-xs sm:text-sm text-gray-600">
-            Mostrando <span className="font-medium">{(page - 1) * perPage + 1}</span> -{" "}
+          <p className="text-xs sm:text-sm text-gray-600">
+            Mostrando{" "}
+            <span className="font-medium">{(page - 1) * perPage + 1}</span> –{" "}
             <span className="font-medium">{Math.min(page * perPage, items.length)}</span>{" "}
             de <span className="font-medium">{items.length}</span>
-          </div>
+          </p>
 
           <div className="flex items-center gap-1 sm:gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={goToPrevPage}
               className="px-2 sm:px-3 py-1 rounded border text-xs sm:text-sm"
             >
               ‹
             </button>
-            <div className="px-2 sm:px-3 py-1 text-xs sm:text-sm">{page}</div>
+            <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm">{page}</span>
             <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onClick={goToNextPage}
               className="px-2 sm:px-3 py-1 rounded border text-xs sm:text-sm"
             >
               ›
             </button>
           </div>
         </div>
-
       </div>
 
-      {showModal && <AddProductModal onClose={() => setShowModal(false)} />}
-        {editingProduct && (
-          <EditProductModal
-            product={editingProduct}
-            onClose={() => setEditingProduct(null)}
-            onSubmit={(data) => updateProduct(editingProduct.id, data)}
-          />
-        )}
+      {showModal && <AddProductModal onClose={handleCloseModal} />}
 
+      {editingProduct && (
+        <EditProductModal
+          product={editingProduct}
+          onClose={handleCloseEdit}
+          onSubmit={(data) => updateProduct(editingProduct.id, data)}
+        />
+      )}
     </div>
   )
 }

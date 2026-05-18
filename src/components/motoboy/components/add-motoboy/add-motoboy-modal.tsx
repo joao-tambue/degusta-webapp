@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import { X, RefreshCcw, User, Phone, Hash } from "lucide-react";
-import api from "@/api/api";
 import { Input } from "./_components/input-motoboy";
 import type { ModalPropsMotoboy } from "@/types/interfaces";
 import toast from "react-hot-toast";
+import { api } from "@/lib/axions";
 
 export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotoboy) {
   const [formData, setFormData] = useState({

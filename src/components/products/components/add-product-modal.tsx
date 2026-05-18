@@ -1,91 +1,27 @@
-"use client";
+"use client"
 
-import React, { useState, useRef } from "react";
-import axios from "axios";
-import { X, Upload } from "lucide-react";
-import api from "@/api/api";
-import Image from "next/image";
-import { Input } from "./input";
-import { ModalProps } from "@/types/interfaces";
+import Image from "next/image"
+import { X, Upload } from "lucide-react"
+import { Input } from "./input"
+import { ModalProps } from "@/types/interfaces"
+import { useAddProduct } from "@/hooks/useAddProduct"
 
 export default function AddProductModal({ onClose }: ModalProps) {
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    price: "",
-    stock: "",
-    image: "",
-  });
-
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleImageClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setFormData((prev) => ({ ...prev, image: imageUrl }));
-      setSelectedFile(file);
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (
-      !formData.name ||
-      !formData.description ||
-      !formData.price ||
-      !formData.stock ||
-      !selectedFile
-    ) {
-      alert("Preencha todos os campos obrigatórios!");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("name", formData.name);
-      formDataToSend.append("description", formData.description);
-      formDataToSend.append("price", formData.price);
-      formDataToSend.append("stock", formData.stock);
-      formDataToSend.append("image", selectedFile);
-
-      const { data } = await api.post("/admin/product/", formDataToSend, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      console.log("Produto criado com sucesso:", data);
-      alert("Produto adicionado com sucesso!");
-      onClose();
-    } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        console.error("Erro ao adicionar produto:", error.response?.data || error.message);
-      } else if (error instanceof Error) {
-        console.error("Erro ao adicionar produto:", error.message);
-      } else {
-        console.error("Erro ao adicionar produto:", error);
-      }
-      alert("Erro ao salvar produto. Verifique os dados e tente novamente.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    formData,
+    loading,
+    fileInputRef,
+    handleChange,
+    handleImageClick,
+    handleImageChange,
+    handleSubmit,
+  } = useAddProduct(onClose)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white w-[820px] max-h-[95vh] overflow-y-auto rounded-lg shadow-lg relative animate-fade-in">
+
+        {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-lg font-semibold">Adicionar Novo Produto</h2>
           <button onClick={onClose}>
@@ -94,6 +30,8 @@ export default function AddProductModal({ onClose }: ModalProps) {
         </div>
 
         <div className="p-6 space-y-4">
+
+          {/* Upload de imagem */}
           <div>
             <label className="block text-sm font-medium mb-1">Imagem do Produto</label>
 
@@ -113,10 +51,11 @@ export default function AddProductModal({ onClose }: ModalProps) {
               className="hidden"
               onChange={handleImageChange}
             />
-            {formData.image && (
+
+            {formData.imagePreview && (
               <div className="mt-3">
                 <Image
-                  src={formData.image}
+                  src={formData.imagePreview}
                   alt="preview"
                   width={128}
                   height={128}
@@ -126,6 +65,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
             )}
           </div>
 
+          {/* Campos */}
           <div className="grid grid-cols-3 gap-4">
             <Input
               label="Preço de Venda *"
@@ -160,10 +100,11 @@ export default function AddProductModal({ onClose }: ModalProps) {
               className="w-full border rounded-md px-3 py-2 text-sm"
               rows={2}
               placeholder="Descreva detalhes sobre o produto"
-            ></textarea>
+            />
           </div>
         </div>
 
+        {/* Footer */}
         <div className="flex justify-end gap-3 p-4 border-t">
           <button
             onClick={onClose}
@@ -179,7 +120,8 @@ export default function AddProductModal({ onClose }: ModalProps) {
             {loading ? "..." : "Salvar produto"}
           </button>
         </div>
+
       </div>
     </div>
-  );
+  )
 }

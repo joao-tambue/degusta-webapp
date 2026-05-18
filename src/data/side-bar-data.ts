@@ -1,6 +1,4 @@
 import {
-  AudioWaveform,
-  Command,
   GalleryVerticalEnd,
   Home,
   Layout,
@@ -11,26 +9,11 @@ import {
 } from "lucide-react";
 
 export const data = {
-  user: {
-    name: "João Tambue",
-    email: "joaotambue13@gmail.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   teams: [
     {
       name: "Degusta",
       logo: GalleryVerticalEnd,
       plan: "Ao serviços",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
     },
   ],
 };
@@ -58,7 +41,7 @@ export const navConfig = [
     title: "Motoboy",
     url: "/dashboard/motoboys",
     icon: Users,
-    permission: "MOTOBoys",
+    permission: "MOTOBOYS",
   },
   {
     title: "Marketing",

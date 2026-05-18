@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import api from "@/api/api"
 import type { EditMotoboyModalProps } from "@/types/EditMotoboyModalProps"
+import { api } from "@/lib/axions"
 
 export default function EditMotoboyModal({ motoboy, onClose, onSuccess }: EditMotoboyModalProps) {
   const [name, setName] = useState(motoboy.name)

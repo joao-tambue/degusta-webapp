@@ -1,10 +1,11 @@
-import api from "@/api/api"
+import { api } from "@/lib/axions"
 import {
   MonthlyStatsResponse,
   AnnualStatsResponse,
   WeeklyStatsResponse,
   SourceStats,
 } from "@/components/sales-analistics/types/admin-stats"
+
 
 export const AdminStatsService = {
   async getWeekly() {

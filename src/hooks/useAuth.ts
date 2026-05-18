@@ -1,42 +1,72 @@
 "use client";
 
-import { useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "../store/auth.store";
+import toast from "react-hot-toast";
+
+import { authService } from "@/services/auth.service";
+import { useAuthStore } from "@/store/useAuthStore";
+import { LoginFormData } from "@/schemas/login.schema";
 
 /**
- * Exposes auth state + actions and handles redirect
- * when the user becomes authenticated.
+ * @param redirectTo  Route to push after a successful login (optional).
+ *
+ * Usage in LoginForm:
+ *   const { login, logout, loading } = useAuth("/dashboard");
  */
 export function useAuth(redirectTo?: string) {
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const user = useAuthStore((s) => s.user);
-  const loading = useAuthStore((s) => s.loading);
-  const error = useAuthStore((s) => s.error);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const isAuthInitialized = useAuthStore((s) => s.isAuthInitialized);
+  const setSession = useAuthStore((s) => s.setSession);
+  const clearSession = useAuthStore((s) => s.logout);
 
-  const login = useAuthStore((s) => s.login);
-  const logout = useAuthStore((s) => s.logout);
-  const register = useAuthStore((s) => s.register);
-  const initializeAuth = useAuthStore((s) => s.initializeAuth);
+  const login = async (credentials: LoginFormData) => {
+    setLoading(true);
+    try {
+      const { access, refresh } = await authService.login(credentials);
 
-  useEffect(() => {
-    if (isAuthenticated && redirectTo) {
-      router.push(redirectTo);
+      useAuthStore.setState({ accessToken: access, refreshToken: refresh });
+
+      const user = await authService.getMe();
+
+      setSession(access, refresh, user);
+
+      toast.success("Login realizado com sucesso!");
+
+      if (redirectTo) {
+        router.push(redirectTo);
+      }
+    } catch (error: unknown) {
+      const err = error as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
+
+      console.log("Login error:", err);
+
+      const message =
+        err?.response?.data?.detail ??
+        err?.response?.data?.message ??
+        "Credenciais inválidas. Tente novamente.";
+
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
-  }, [isAuthenticated, redirectTo, router]);
-
-  return {
-    user,
-    loading,
-    error,
-    isAuthenticated,
-    isAuthInitialized,
-    login,
-    logout,
-    register,
-    initializeAuth,
   };
+
+
+  const logout = async () => {
+    setLoading(true);
+    try {
+      await authService.logout();
+    } catch {
+    } finally {
+      clearSession();
+      setLoading(false);
+      router.push("/login");
+    }
+  };
+
+  return { login, logout, loading };
 }

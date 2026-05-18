@@ -12,57 +12,60 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-
 import { SkeletonUser } from "../skeletons/SkeletonUser";
-import { data } from "@/data/side-bar-data";
-import { permissions } from "@/utils/permissions/rbac";
-import { can } from "@/utils/permissions/can";
-import { navConfig } from "@/data/side-bar-data";
-import { useAuthStore } from "@/store/auth.store";
-import type { Role } from "@/utils/permissions";
+
+import { data, navConfig } from "@/data/side-bar-data";
+import { useAuthStore } from "@/store/useAuthStore";
+import {
+  can,
+  Role,
+  roleMap,
+  type PermissionKey,
+} from "@/utils/permissions/rbac";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const user = useAuthStore((state) => state.user);
+  const user = useAuthStore((s) => s.user);
 
-  const initials: string =
-  user?.name
-    ?.split(" ")
-    .map((n) => n[0] ?? "")  // ← n[0] pode ser undefined, daí o {}
-    .join("")
-    .toUpperCase() ?? "";
+  const userRole = roleMap[user?.role as number];
 
-  const navItems = React.useMemo(() => {
-  if (!user?.role) return [];
-  return navConfig.filter((item) =>
-    can(
-      user.role as Role,  // ← cast necessário pois vem da API como number
-      permissions[item.permission as keyof typeof permissions],
-    ),
+  const allowedNavItems = navConfig.filter((item) =>
+    can(userRole, item.permission as PermissionKey),
   );
-}, [user?.role]);
+
+  console.log("Usuario com o contrle depermição", userRole);
+  console.log("Item renderizado", allowedNavItems);
+  console.log("USER COMPLETO", user);
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
+
       <SidebarContent>
-        <NavMain items={navItems} />
+        <NavMain items={allowedNavItems} />
       </SidebarContent>
 
       <SidebarFooter>
         {user ? (
           <NavUser
             user={{
-              name: user.name ?? "Usuário",
+              name: user.name ?? "Utilizador",
               email: user.email ?? "Sem email",
-              initials: initials,
+              initials: getInitials(user.name ?? "U"),
             }}
           />
         ) : (
           <SkeletonUser />
         )}
       </SidebarFooter>
+
       <SidebarRail />
     </Sidebar>
   );

@@ -53,10 +53,6 @@ export default function Page() {
         <section className='flex flex-col gap-5'>
             <CardsStats />
           <div className="flex flex-col gap-[32px]">
-            {/* <div className="flex flex-col md:flex-row lg:flex-row gap-[32px]">
-              <SalesOverview />
-              <ChartPieDonutText />
-            </div> */}
             <div className="mb-4">
               <RecentOrders />
             </div>
