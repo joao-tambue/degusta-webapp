@@ -5,10 +5,9 @@ import {
   Calendar,
   Percent,
   Trash2,
-  Pause,
-  Play,
-  CheckCircle,
+  PackagePlus,
 } from "lucide-react";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,185 +19,167 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+
 import { MarketingPostSkeleton } from "@/components/skeletons/MarketingPostSkeleton";
 
 import Image from "next/image";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { MarketingPost, MarketingStatus } from "../types";
+import { MarketingPost } from "../types";
 
 interface PostListProps {
   posts: MarketingPost[];
   isLoading: boolean;
   onCreateNew: () => void;
   onDelete: (id: string) => void;
-  onUpdateStatus: (id: string, status: MarketingStatus) => void;
+  onAddProducts: (marketingId: string) => void;
 }
-
-const statusLabels: Record<MarketingStatus, string> = {
-  active: "Ativo",
-  scheduled: "Agendado",
-  ended: "Finalizado",
-};
 
 export function PostList({
   posts,
   isLoading,
   onCreateNew,
   onDelete,
-  onUpdateStatus,
+  onAddProducts,
 }: PostListProps) {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        {/* <div className="flex items-center justify-between">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-10 w-40" />
-        </div> */}
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <MarketingPostSkeleton key={index} />
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   if (!posts.length) {
     return (
-      <Card className="p-12 text-center">
+      <Card className="p-12 text-center space-y-4">
         <p className="text-gray-500">
-          Nenhum Marketing foi adicionado ainda. Clique no botão para criar um
-          marketing.
+          Nenhum marketing foi criado ainda.
         </p>
+
         <Button
           onClick={onCreateNew}
-          className="gap-2 bg-[#FF8901] hover:bg-[#FF8901]"
+          className="gap-2 bg-[#FF8901] hover:bg-[#e67b00]"
         >
           <Plus className="w-4 h-4" />
-          Criar Novo Post
+          Criar Novo Marketing
         </Button>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <p className="text-gray-600">Total: {posts.length} posts</p>
+        <p className="text-gray-600 font-medium">
+          Total: {posts.length} marketing(s)
+        </p>
 
         <Button
           onClick={onCreateNew}
-          className="gap-2 bg-[#FF8901] hover:bg-[#FF8901]"
+          className="gap-2 bg-[#FF8901] hover:bg-[#e67b00]"
         >
           <Plus className="w-4 h-4" />
-          Criar Novo Post
+          Criar Novo Marketing
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
-          <Card key={post.id} className="p-6 space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="flex-1 space-y-2">
-                {post.cover && (
-                  <Image
-                    src={post.cover}
-                    alt={post.title}
-                    width={270}
-                    height={140}
-                    className="rounded-md object-cover"
-                  />
+          <Card
+            key={post.id}
+            className="overflow-hidden border border-gray-200 p-5  gap-0 shadow-sm hover:shadow-md transition-shadow"
+          >
+            {post.cover && (
+              <div className="relative w-full h-52 rounded-md overflow-hidden">
+                <Image
+                  src={post.cover}
+                  alt={post.title}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw,
+                         (max-width: 1200px) 50vw,
+                         33vw"
+                />
+              </div>
+            )}
+
+            <div className="space-y-4 pt-5">
+              <div className="space-y-2">
+                <h4 className="text-lg font-semibold text-gray-900 line-clamp-1">
+                  {post.title}
+                </h4>
+
+                {post.description && (
+                  <p className="text-sm text-gray-600 line-clamp-2">
+                    {post.description}
+                  </p>
                 )}
-
-                <h4 className="text-gray-900 font-medium">{post.title}</h4>
               </div>
-            </div>
 
-            {post.description && (
-              <p className="text-gray-600 line-clamp-2">{post.description}</p>
-            )}
+              {post.discount && (
+                <div className="flex items-center gap-2 text-green-600 text-sm font-medium">
+                  <Percent className="w-4 h-4" />
+                  <span>{post.discount}% de desconto</span>
+                </div>
+              )}
 
-            {post.discount && (
-              <div className="flex items-center gap-2 text-green-600">
-                <Percent className="w-4 h-4" />
-                <span>{post.discount}% de desconto</span>
+              <div className="flex items-center gap-2 text-gray-500 text-sm">
+                <Calendar className="w-4 h-4" />
+
+                <span>
+                  {new Date(post.startDate).toLocaleDateString("pt-PT")} –{" "}
+                  {new Date(post.endDate).toLocaleDateString("pt-PT")}
+                </span>
               </div>
-            )}
 
-            <div className="flex items-center gap-2 text-gray-500">
-              <Calendar className="w-4 h-4" />
-              <span className="text-sm">
-                {new Date(post.startDate).toLocaleDateString("pt-PT")} –{" "}
-                {new Date(post.endDate).toLocaleDateString("pt-PT")}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t">
-              {post.status === "active" && (
+              <div className="flex items-center gap-2 pt-3 border-t">
                 <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onUpdateStatus(post.id, "ended")}
-                  className="gap-2 flex-1"
+                  onClick={() => onAddProducts(post.id)}
+                  className="flex-1 gap-2 bg-[#FF8901] hover:bg-[#e67b00]"
                 >
-                  <Pause className="w-3 h-3" />
-                  Finalizar
+                  <PackagePlus className="w-4 h-4" />
+                  Adicionar Produtos
                 </Button>
-              )}
 
-              {post.status === "scheduled" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onUpdateStatus(post.id, "active")}
-                  className="gap-2 flex-1"
-                >
-                  <Play className="w-3 h-3" />
-                  Ativar
-                </Button>
-              )}
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="text-red-600 hover:bg-red-50">
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </Button>
+                  </AlertDialogTrigger>
 
-              {post.status === "ended" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled
-                  className="gap-2 flex-1"
-                >
-                  <CheckCircle className="w-3 h-3" />
-                  {statusLabels[post.status]}
-                </Button>
-              )}
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Excluir Marketing
+                      </AlertDialogTitle>
 
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                </AlertDialogTrigger>
+                      <AlertDialogDescription>
+                        Tem certeza que deseja excluir este marketing?
+                        Esta ação não poderá ser desfeita.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
 
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Excluir Post</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Tem certeza que deseja excluir este post? Esta ação não
-                      pode ser desfeita.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>
+                        Cancelar
+                      </AlertDialogCancel>
 
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() => onDelete(post.id)}
-                      className="bg-red-500 hover:bg-red-600"
-                    >
-                      Excluir
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                      <AlertDialogAction
+                        onClick={() => onDelete(post.id)}
+                        className="bg-red-500 hover:bg-red-600"
+                      >
+                        Excluir
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
             </div>
           </Card>
         ))}

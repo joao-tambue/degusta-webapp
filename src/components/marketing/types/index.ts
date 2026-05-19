@@ -4,7 +4,6 @@ export interface MarketingPost {
   id: string;
   title: string;
   cover: string;
-  status: MarketingStatus;
   description?: string;
   discount?: number;
   startDate: string;

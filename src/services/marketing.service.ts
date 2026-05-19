@@ -11,21 +11,12 @@ export const marketingService = {
     const { data } = await api.get<MarketingApiResponse[]>("/admin/marketing/");
 
     return data.map((item) => ({
-      id: item.id,
-      title: item.title,
-      cover: item.cover,
-      status: "scheduled",
-      startDate: new Date().toISOString(),
-      endDate: new Date().toISOString(),
-    }));
-  },
-
-  async activate(id: string): Promise<void> {
-    await api.post(`/admin/marketing/${id}/activate/`);
-  },
-
-  async deactivate(id: string): Promise<void> {
-    await api.post(`/admin/marketing/${id}/deactivate/`);
+  id: item.id,
+  title: item.title,
+  cover: item.cover,
+  startDate: new Date().toISOString(),
+  endDate: new Date().toISOString(),
+}));
   },
 
   async create(data: CreateMarketingPostDTO): Promise<void> {
