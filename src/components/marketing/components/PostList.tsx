@@ -6,6 +6,7 @@ import {
   Percent,
   Trash2,
   PackagePlus,
+  Loader2,
 } from "lucide-react";
 
 import {
@@ -29,14 +30,16 @@ import { MarketingPost } from "../types";
 interface PostListProps {
   posts: MarketingPost[];
   isLoading: boolean;
+  deletingId: string | null;
   onCreateNew: () => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<void>;
   onAddProducts: (marketingId: string) => void;
 }
 
 export function PostList({
   posts,
   isLoading,
+  deletingId,
   onCreateNew,
   onDelete,
   onAddProducts,
@@ -45,7 +48,7 @@ export function PostList({
     return (
       <div className="space-y-4">
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 3 }).map((_, index) => (
             <MarketingPostSkeleton key={index} />
           ))}
         </div>
@@ -54,22 +57,38 @@ export function PostList({
   }
 
   if (!posts.length) {
-    return (
-      <Card className="p-12 text-center space-y-4">
-        <p className="text-gray-500">
-          Nenhum marketing foi criado ainda.
-        </p>
+  return (
+    <div className="flex items-center justify-center min-h-[65vh] px-4">
+      <Card className="w-full max-w-md border border-gray-200 shadow-sm rounded-2xl">
+        <div className="flex flex-col items-center text-center p-10">
+          <div className="flex items-center justify-center w-20 h-20 rounded-full bg-orange-50 mb-6">
+            <PackagePlus className="w-10 h-10 text-[#FF8901]" />
+          </div>
 
-        <Button
-          onClick={onCreateNew}
-          className="gap-2 bg-[#FF8901] hover:bg-[#e67b00]"
-        >
-          <Plus className="w-4 h-4" />
-          Criar Novo Marketing
-        </Button>
+          <div className="space-y-2">
+            <h3 className="text-xl font-semibold text-gray-900">
+              Nenhum marketing criado
+            </h3>
+
+            <p className="text-sm text-gray-500 leading-relaxed max-w-sm">
+              Crie campanhas promocionais para destacar produtos,
+              aumentar conversões e impulsionar as vendas da sua
+              loja.
+            </p>
+          </div>
+
+          <Button
+            onClick={onCreateNew}
+            className="mt-8 h-11 px-6 gap-2 bg-[#FF8901] hover:bg-[#e67b00]"
+          >
+            <Plus className="w-4 h-4" />
+            Criar Novo Marketing
+          </Button>
+        </div>
       </Card>
-    );
-  }
+    </div>
+  );
+}
 
   return (
     <div className="space-y-5">
@@ -148,7 +167,7 @@ export function PostList({
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-red-600 hover:bg-red-50">
+                    <Button variant="ghost" size="icon" disabled={deletingId === post.id} className="text-red-600 hover:bg-red-50">
                       <Trash2 className="w-4 h-4 text-red-600" />
                     </Button>
                   </AlertDialogTrigger>
@@ -166,15 +185,22 @@ export function PostList({
                     </AlertDialogHeader>
 
                     <AlertDialogFooter>
-                      <AlertDialogCancel>
+                      <AlertDialogCancel disabled={deletingId === post.id}>
                         Cancelar
                       </AlertDialogCancel>
 
                       <AlertDialogAction
                         onClick={() => onDelete(post.id)}
-                        className="bg-red-500 hover:bg-red-600"
+                        disabled={deletingId === post.id}
+                        className="bg-red-500 hover:bg-red-600 min-w-[110px]"
                       >
-                        Excluir
+                        {deletingId === post.id ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          </>
+                        ) : (
+                          "Excluir"
+                        )}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>

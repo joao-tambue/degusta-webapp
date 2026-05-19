@@ -11,12 +11,12 @@ export const marketingService = {
     const { data } = await api.get<MarketingApiResponse[]>("/admin/marketing/");
 
     return data.map((item) => ({
-  id: item.id,
-  title: item.title,
-  cover: item.cover,
-  startDate: new Date().toISOString(),
-  endDate: new Date().toISOString(),
-}));
+      id: item.id,
+      title: item.title,
+      cover: item.cover,
+      startDate: new Date().toISOString(),
+      endDate: new Date().toISOString(),
+    }));
   },
 
   async create(data: CreateMarketingPostDTO): Promise<void> {
@@ -31,6 +31,20 @@ export const marketingService = {
     if (data.discount_percent !== undefined)
       formData.append("discount_percent", String(data.discount_percent));
 
-    await api.post("/admin/marketing/create/", formData);
+    try {
+    await api.post(
+      "/admin/marketing/create/",
+      formData,
+    );
+  } catch (error: any) {
+    console.log("ERRO API:", error.response?.data);
+
+    throw error;
+  }
+    
+  },
+
+  async delete(id: string): Promise<void> {
+    await api.delete(`/admin/marketing/${id}/delete/`);
   },
 };

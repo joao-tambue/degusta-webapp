@@ -29,8 +29,13 @@ export default function Marketing() {
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
 
-  const { posts, isLoading, error, createPost, updateStatus, deletePost } =
+  const { posts, isLoading, error, createPost, deletingId, deletePost } =
     useMarketingPosts();
+
+
+    function handleAddProducts(marketingId: string) {
+  console.log("Adicionar produtos ao marketing:", marketingId);
+}
 
   return (
     <SidebarInset className="bg-[#F8F8F8]">
@@ -72,9 +77,10 @@ export default function Marketing() {
             <PostList
               posts={posts}
               isLoading={isLoading}
-              onCreateNew={() => setIsCreatePostOpen(true)}
+              deletingId={deletingId}
               onDelete={deletePost}
-              onUpdateStatus={updateStatus}
+              onCreateNew={() => setIsCreatePostOpen(true)}
+              onAddProducts={handleAddProducts}
             />
           </TabsContent>
 
