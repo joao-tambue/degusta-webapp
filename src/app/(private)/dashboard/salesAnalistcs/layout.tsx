@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import "../../../globals.css";
-import { QueryProvider } from "@/providers/react-query-provider";
+import { AnalyticsLayout } from "@/layouts/AnalyticsLayout";
 
 export const metadata: Metadata = {
   title: "Analise de vendas",
@@ -12,15 +11,5 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <div className=" bg-gray-50">
-      <div className="flex-1">
-        {/* lembrar de resover esse problema de react-query */}
-        <QueryProvider>
-          {children}
-        </QueryProvider>
-        
-        </div>
-    </div>
-  );
+  return <AnalyticsLayout>{children}</AnalyticsLayout>;
 }

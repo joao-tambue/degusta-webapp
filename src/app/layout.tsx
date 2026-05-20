@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "react-hot-toast";
-import NextTopLoader from "nextjs-toploader";
-import { QueryProvider } from "@/providers/react-query-provider";
+import { DefaultLayout } from "@/layouts/DefaultLayout";
 
 export const metadata: Metadata = {
   title: "Formulario de login - Degusta",
@@ -16,25 +14,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={`antialiased`}>
-        <QueryProvider>
-        <Toaster
-          position="top-right"
-          reverseOrder={false}
-          toastOptions={{
-            success: {
-              style: { background: "#22c55e", color: "#fff" },
-              iconTheme: { primary: "#fff", secondary: "#22c55e" },
-            },
-            error: {
-              style: { background: "#ef4444", color: "#fff" },
-              iconTheme: { primary: "#fff", secondary: "#ef4444" },
-            },
-          }}
-        />
-        <NextTopLoader color="#3b82f6" showSpinner={false} />
-            {children}
-            </QueryProvider>
+      <body className="antialiased">
+        <DefaultLayout>{children}</DefaultLayout>
       </body>
     </html>
   );
