@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 import axios from "axios"
 import { productsService } from "@/services/products.service"
+import { notify } from "@/lib/notification"
 
 type FormData = {
   name: string
@@ -48,14 +49,14 @@ export function useAddProduct(onClose: () => void) {
     const { name, description, price, stock } = formData
 
     if (!name || !description || !price || !stock || !selectedFile) {
-      alert("Preencha todos os campos obrigatórios!")
+      notify.warning("Preencha todos os campos obrigatórios!")
       return
     }
 
     setLoading(true)
     try {
       await productsService.create({ name, description, price, stock, image: selectedFile })
-      alert("Produto adicionado com sucesso!")
+      notify.success("Produto adicionado com sucesso!")
       onClose()
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
@@ -65,7 +66,7 @@ export function useAddProduct(onClose: () => void) {
       } else {
         console.error("Erro ao adicionar produto:", error)
       }
-      alert("Erro ao salvar produto. Verifique os dados e tente novamente.")
+      notify.error(error)
     } finally {
       setLoading(false)
     }

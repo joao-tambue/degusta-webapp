@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -32,7 +32,7 @@ export function useAuth(redirectTo?: string) {
 
       setSession(access, refresh, user);
 
-      toast.success("Login realizado com sucesso!");
+      notify.success("Login realizado com sucesso!");
 
       if (redirectTo) {
         router.push(redirectTo);
@@ -49,7 +49,7 @@ export function useAuth(redirectTo?: string) {
         err?.response?.data?.message ??
         "Credenciais inválidas. Tente novamente.";
 
-      toast.error(message);
+      notify.error(message);
     } finally {
       setLoading(false);
     }

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { X, RefreshCcw, User, Phone, Hash } from "lucide-react";
 import { Input } from "./_components/input-motoboy";
 import type { ModalPropsMotoboy } from "@/types/interfaces";
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 import { api } from "@/lib/axions";
 
 export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotoboy) {
@@ -25,7 +25,7 @@ export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotobo
     const { name, phone_number, license_plate } = formData;
 
     if (!name || !phone_number || !license_plate) {
-      alert("Preencha todos os campos obrigatórios!");
+      notify.warning("Preencha todos os campos obrigatórios!");
       return;
     }
 
@@ -33,14 +33,12 @@ export default function AddMotoboyModal({ onClose, onSuccess }: ModalPropsMotobo
     try {
       const { data } = await api.post("/admin/motoboys/", formData);
       console.log("Motoboy criado com sucesso:", data);
-      toast.success('Motoboy adicionado com sucesso! 🎉')
+      notify.success('Motoboy adicionado com sucesso! 🎉')
       onClose();
       onSuccess?.();
     } catch (error: unknown) {
-      {
-        console.error("Erro ao adicionar motoboy:", error);
-      }
-      toast.error('Erro ao adicionar motoboy. Verifique os dados e tente novamente')
+      console.error("Erro ao adicionar motoboy:", error);
+      notify.error(error);
     } finally {
       setLoading(false);
     }

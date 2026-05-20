@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { MotoboysService, OrdersService } from "@/services/motoboys.service"
 import { Motoboy } from "@/components/motoboy/types/motoboy"
-import toast from "react-hot-toast"
+import { notify } from "@/lib/notification"
 
 export function useMotoboys(orderId: number) {
   const [motoboys, setMotoboys] = useState<Motoboy[]>([])
@@ -30,11 +30,11 @@ export function useMotoboys(orderId: number) {
   async function sendOrderToMotoboy(motoboyId: string, onSuccess?: () => void) {
     try {
       await OrdersService.sendToCourier(orderId, motoboyId)
-      toast.success("Pedido enviado ao motoboy com sucesso 🚀")
+      notify.success("Pedido enviado ao motoboy com sucesso 🚀")
 
       onSuccess?.() // 👈 chama advance depois
-    } catch {
-      toast.error("Erro ao enviar pedido para o motoboy")
+    } catch (error) {
+      notify.error(error)
     }
   }
   useEffect(() => {
