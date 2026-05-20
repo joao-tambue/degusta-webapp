@@ -14,18 +14,9 @@ export const marketingService = {
       id: item.id,
       title: item.title,
       cover: item.cover,
-      status: "scheduled",
       startDate: new Date().toISOString(),
       endDate: new Date().toISOString(),
     }));
-  },
-
-  async activate(id: string): Promise<void> {
-    await api.post(`/admin/marketing/${id}/activate/`);
-  },
-
-  async deactivate(id: string): Promise<void> {
-    await api.post(`/admin/marketing/${id}/deactivate/`);
   },
 
   async create(data: CreateMarketingPostDTO): Promise<void> {
@@ -40,6 +31,20 @@ export const marketingService = {
     if (data.discount_percent !== undefined)
       formData.append("discount_percent", String(data.discount_percent));
 
-    await api.post("/admin/marketing/create/", formData);
+    try {
+    await api.post(
+      "/admin/marketing/create/",
+      formData,
+    );
+  } catch (error: any) {
+    console.log("ERRO API:", error.response?.data);
+
+    throw error;
+  }
+    
+  },
+
+  async delete(id: string): Promise<void> {
+    await api.delete(`/admin/marketing/${id}/delete/`);
   },
 };

@@ -1,58 +1,94 @@
 import { useEffect, useState, useCallback } from "react";
+
+import toast from "react-hot-toast";
+
 import {
   MarketingPost,
-  MarketingStatus,
   CreateMarketingPostDTO,
 } from "../components/marketing/types";
+
 import { marketingService } from "../services/marketing.service";
 
 export function useMarketingPosts() {
   const [posts, setPosts] = useState<MarketingPost[]>([]);
   const [isLoading, setLoading] = useState(true);
+
   const [error, setError] = useState<Error | null>(null);
+
+  const [deletingId, setDeletingId] = useState<string | null>(
+    null,
+  );
 
   const loadPosts = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
+
       const data = await marketingService.getAll();
+
       setPosts(data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err : new Error("Erro ao carregar posts"),
-      );
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Erro ao carregar marketing";
+
+      setError(new Error(message));
+
+      toast.error(message);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  async function updateStatus(id: string, status: MarketingStatus) {
+  async function deletePost(id: string) {
     try {
-      if (status === "active") await marketingService.activate(id);
-      if (status === "ended") await marketingService.deactivate(id);
+      setDeletingId(id);
+
+      await marketingService.delete(id);
 
       setPosts((prev) =>
-        prev.map((post) => (post.id === id ? { ...post, status } : post)),
+        prev.filter((post) => post.id !== id),
       );
+
+      toast.success("Marketing excluído com sucesso");
     } catch (err) {
-      console.error("Falha ao atualizar status:", err);
+      console.error("Erro ao excluir marketing:", err);
+
+      toast.error("Falha ao excluir marketing");
+
       throw err;
+    } finally {
+      setDeletingId(null);
     }
   }
 
-  async function deletePost(id: string) {
-    // TODO: conectar ao endpoint DELETE quando disponível
-    setPosts((prev) => prev.filter((post) => post.id !== id));
-  }
-
   async function createPost(data: CreateMarketingPostDTO) {
-    await marketingService.create(data);
-    await loadPosts();
+    try {
+      await marketingService.create(data);
+
+      await loadPosts();
+
+      toast.success("Marketing criado com sucesso");
+    } catch (err) {
+      console.error("Erro ao criar marketing:", err);
+
+      toast.error("Falha ao criar marketing");
+
+      throw err;
+    }
   }
 
   useEffect(() => {
     loadPosts();
   }, [loadPosts]);
 
-  return { posts, isLoading, error, updateStatus, deletePost, createPost };
+  return {
+    posts,
+    isLoading,
+    error,
+    deletingId,
+    deletePost,
+    createPost,
+  };
 }
