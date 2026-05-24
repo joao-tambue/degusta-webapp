@@ -24,16 +24,19 @@ import { Campaign } from "@/components/marketing/types";
 import { CampaignList } from "@/components/marketing/components/CampaignList";
 import { PostList } from "@/components/marketing/components/PostList";
 import { CreatePost } from "@/components/marketing/components/CreatePost";
+import { AddProductsModal } from "@/components/marketing/components/AddProductsModal";
 
 export default function Marketing() {
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+  const [addProductsMarketingId, setAddProductsMarketingId] = useState<string | null>(null);
+
 
   const { posts, isLoading, error, createPost, deletingId, deletePost } =
     useMarketingPosts();
 
   function handleAddProducts(marketingId: string) {
-    console.log("Adicionar produtos ao marketing:", marketingId);
+   setAddProductsMarketingId(marketingId);
   }
 
   return (
@@ -109,6 +112,13 @@ export default function Marketing() {
           />
         </DialogContent>
       </Dialog>
+
+      <AddProductsModal
+        marketingId={addProductsMarketingId}
+        open={!!addProductsMarketingId}
+        onClose={() => setAddProductsMarketingId(null)}
+      />
+      
     </>
   );
 }

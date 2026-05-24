@@ -79,6 +79,10 @@ export function useMarketingPosts() {
     }
   }
 
+  async function addProducts(marketingId: string, productIds: number[]) {
+    await marketingService.addProducts(marketingId, productIds);
+  }
+
   useEffect(() => {
     loadPosts();
   }, [loadPosts]);
@@ -90,5 +94,6 @@ export function useMarketingPosts() {
     deletingId,
     deletePost,
     createPost,
+    addProducts,
   };
 }

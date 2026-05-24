@@ -47,4 +47,10 @@ export const marketingService = {
   async delete(id: string): Promise<void> {
     await api.delete(`/admin/marketing/${id}/delete/`);
   },
+
+  async addProducts(marketingId: string, productIds: number[]): Promise<void> {
+    await api.post(`/admin/marketing/${marketingId}/add-products/`, {
+      products: productIds,
+    });
+  },
 };
