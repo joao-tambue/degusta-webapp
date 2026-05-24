@@ -59,7 +59,6 @@ export function PostList({
   if (!posts.length) {
   return (
     <div className="flex items-center justify-center min-h-[65vh] px-4">
-      <Card className="w-full max-w-md border border-gray-200 shadow-sm rounded-2xl">
         <div className="flex flex-col items-center text-center p-10">
           <div className="flex items-center justify-center w-20 h-20 rounded-full bg-orange-50 mb-6">
             <PackagePlus className="w-10 h-10 text-[#FF8901]" />
@@ -85,7 +84,6 @@ export function PostList({
             Criar Novo Marketing
           </Button>
         </div>
-      </Card>
     </div>
   );
 }

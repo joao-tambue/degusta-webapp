@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   fetchOrders,
   advanceOrder,
   rejectOrder,
 } from "@/services/orders.service";
 import { Order } from "@/components/order/types/recent-order";
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 import { useOrderSocket } from "./userOrderSocket";
 
 type UseRecentOrdersResult = {
@@ -27,7 +27,7 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  async function loadOrders() {
+  const loadOrders = useCallback(async () => {
     try {
       const data = await fetchOrders();
 
@@ -46,16 +46,16 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
 
       setOrders(sortedOrders);
     } catch (error) {
-      toast.error("Erro ao carregar pedidos");
+      notify.error("Erro ao carregar pedidos");
       console.error("Erro ao carregar pedidos:", error);
       setOrders([]);
     } finally {
       setLoading(false);
     }
-  }
+  }, [limit]);
 
   async function onAdvance(orderId: string | number) {
-    const toastId = toast.loading("A aceitar pedido...");
+    const toastId = notify.loading("A aceitar pedido...");
 
     try {
       const updatedOrder = await advanceOrder(orderId);
@@ -66,15 +66,15 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
         )
       );
 
-      toast.success("Pedido aceite com sucesso!", { id: toastId });
+      notify.success("Pedido aceite com sucesso!", { id: toastId });
     } catch (error) {
-      toast.error("Erro ao aceitar pedido", { id: toastId });
+      notify.error("Erro ao aceitar pedido", { id: toastId });
       console.error("Erro ao avançar pedido:", error);
     }
   }
 
   async function onReject(orderId: string | number) {
-    const toastId = toast.loading("A rejeitar pedido...");
+    const toastId = notify.loading("A rejeitar pedido...");
 
     try {
       const updatedOrder = await rejectOrder(orderId);
@@ -84,16 +84,16 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
           order.id === orderId ? updatedOrder : order
         )
       );
-    toast.success("Pedido rejeitado", { id: toastId });
+      notify.success("Pedido rejeitado", { id: toastId });
     } catch (error) {
-      toast.error("Erro ao rejeitar pedido", { id: toastId });
+      notify.error("Erro ao rejeitar pedido", { id: toastId });
       console.error("Erro ao rejeitar pedido:", error);
     }
   }
 
   useEffect(() => {
     loadOrders();
-  }, [limit]);
+  }, [loadOrders]);
 
   useOrderSocket({
     onCreate: (newOrder) => {

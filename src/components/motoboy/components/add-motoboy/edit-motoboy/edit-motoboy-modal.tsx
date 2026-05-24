@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import type { EditMotoboyModalProps } from "@/types/EditMotoboyModalProps"
+import { notify } from "@/lib/notification"
 import { api } from "@/lib/axions"
 
 export default function EditMotoboyModal({ motoboy, onClose, onSuccess }: EditMotoboyModalProps) {
@@ -19,11 +20,12 @@ export default function EditMotoboyModal({ motoboy, onClose, onSuccess }: EditMo
         phone_number: phone,
         license_plate: plate,
       })
+      notify.success("Motoboy atualizado com sucesso!")
       onSuccess()
       onClose()
     } catch (err) {
       console.error("Erro ao atualizar motoboy:", err)
-      alert("Erro ao atualizar motoboy")
+      notify.error(err)
     } finally {
       setLoading(false)
     }

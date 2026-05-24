@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import type { Product } from "@/components/products/types/product"
+import { notify } from "@/lib/notification"
 
 type Props = {
   product: Product
@@ -36,8 +37,8 @@ export default function EditProductModal({ product, onClose, onSubmit }: Props) 
         stock: parseInt(String(form.stock), 10),
       })
       onClose()
-    } catch {
-      alert("Erro ao atualizar produto. Tente novamente.")
+    } catch (error) {
+      notify.error(error)
     } finally {
       setLoading(false)
     }

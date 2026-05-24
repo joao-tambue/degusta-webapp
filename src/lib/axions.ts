@@ -36,9 +36,14 @@ api.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     const { useAuthStore } = await import("@/store/useAuthStore");
     const token = useAuthStore.getState().accessToken;
-    if (token) {
+
+    // console.log("store token:", token);
+    // console.log("request auth header:", config.headers.Authorization);
+
+    if (!config.headers.Authorization && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
   (error: AxiosError) => Promise.reject(error),

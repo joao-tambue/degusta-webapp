@@ -9,7 +9,7 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
   Dialog,
   DialogContent,
@@ -24,23 +24,25 @@ import { Campaign } from "@/components/marketing/types";
 import { CampaignList } from "@/components/marketing/components/CampaignList";
 import { PostList } from "@/components/marketing/components/PostList";
 import { CreatePost } from "@/components/marketing/components/CreatePost";
+import { AddProductsModal } from "@/components/marketing/components/AddProductsModal";
 
 export default function Marketing() {
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+  const [addProductsMarketingId, setAddProductsMarketingId] = useState<string | null>(null);
+
 
   const { posts, isLoading, error, createPost, deletingId, deletePost } =
     useMarketingPosts();
 
-
-    function handleAddProducts(marketingId: string) {
-  console.log("Adicionar produtos ao marketing:", marketingId);
-}
+  function handleAddProducts(marketingId: string) {
+   setAddProductsMarketingId(marketingId);
+  }
 
   return (
-    <SidebarInset className="bg-[#F8F8F8]">
-      <header className="flex h-14 shrink-0 items-center gap-2">
-        <div className="flex flex-1 items-center gap-2 px-3">
+    <>
+      <header className="flex h-14 shrink-0 items-center gap-2 px-3">
+        <div className="flex flex-1 items-center gap-2">
           <SidebarTrigger />
           <Separator
             orientation="vertical"
@@ -56,9 +58,8 @@ export default function Marketing() {
             </BreadcrumbList>
           </Breadcrumb>
         </div>
-        <div className="ml-auto px-3">
-          <NavActions />
-        </div>
+
+        <NavActions />
       </header>
 
       <div className="space-y-6 px-5 mb-5">
@@ -111,6 +112,13 @@ export default function Marketing() {
           />
         </DialogContent>
       </Dialog>
-    </SidebarInset>
+
+      <AddProductsModal
+        marketingId={addProductsMarketingId}
+        open={!!addProductsMarketingId}
+        onClose={() => setAddProductsMarketingId(null)}
+      />
+      
+    </>
   );
 }

@@ -6,7 +6,7 @@ import { Switch } from '../ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Button } from '../ui/button';
 import { Save, Globe, DollarSign, Bell, Shield, AlertTriangle } from 'lucide-react';
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 
 interface AppSettingsProps {
   config: AppConfig;
@@ -15,7 +15,7 @@ interface AppSettingsProps {
 
 export function AppSettings({ config, onUpdate }: AppSettingsProps) {
   const handleSave = () => {
-    toast.success('Configurações salvas com sucesso!');
+    notify.success('Configurações salvas com sucesso!');
   };
 
   return (

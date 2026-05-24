@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -22,38 +22,27 @@ export function useAuth(redirectTo?: string) {
   const clearSession = useAuthStore((s) => s.logout);
 
   const login = async (credentials: LoginFormData) => {
-    setLoading(true);
-    try {
-      const { access, refresh } = await authService.login(credentials);
-
-      useAuthStore.setState({ accessToken: access, refreshToken: refresh });
-
-      const user = await authService.getMe();
-
-      setSession(access, refresh, user);
-
-      toast.success("Login realizado com sucesso!");
-
-      if (redirectTo) {
-        router.push(redirectTo);
-      }
-    } catch (error: unknown) {
-      const err = error as {
-        response?: { data?: { detail?: string; message?: string } };
-      };
-
-      console.log("Login error:", err);
-
-      const message =
-        err?.response?.data?.detail ??
-        err?.response?.data?.message ??
-        "Credenciais inválidas. Tente novamente.";
-
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  clearSession();
+  try {
+    const { access, refresh } = await authService.login(credentials);
+    const user = await authService.getMe(access);
+    setSession(access, refresh, user);
+    notify.success("Login realizado com sucesso!");
+    if (redirectTo) router.push(redirectTo);
+  } catch (error: unknown) {
+    const err = error as {
+      response?: { data?: { detail?: string; message?: string } };
+    };
+    const message =
+      err?.response?.data?.detail ??
+      err?.response?.data?.message ??
+      "Credenciais inválidas. Tente novamente.";
+    notify.error(message);
+  } finally {
+    setLoading(false);
+  }
+};
 
 
   const logout = async () => {

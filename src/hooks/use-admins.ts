@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 import { adminService } from "@/services/admin.service";
 import { AddEmployeeFormData } from "@/schemas/employee.schema";
 
@@ -25,14 +25,14 @@ export function useAdmins() {
       adminService.register({ ...data, role: 2 }), // 2 = ADMIN por defeito
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ADMINS_KEY });
-      toast.success("Funcionário adicionado com sucesso!");
+      notify.success("Funcionário adicionado com sucesso!");
     },
     onError: (error: { response?: { data?: { detail?: string; message?: string } } }) => {
       const message =
         error?.response?.data?.detail ??
         error?.response?.data?.message ??
         "Erro ao adicionar funcionário.";
-      toast.error(message);
+      notify.error(message);
     },
   });
 
@@ -40,10 +40,10 @@ export function useAdmins() {
     mutationFn: (id: number) => adminService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ADMINS_KEY });
-      toast.success("Funcionário removido.");
+      notify.success("Funcionário removido.");
     },
     onError: () => {
-      toast.error("Erro ao remover funcionário.");
+      notify.error("Erro ao remover funcionário.");
     },
   });
 

@@ -4,8 +4,6 @@ import { useState } from "react";
 
 import Image from "next/image";
 
-import toast from "react-hot-toast";
-
 import {
   ImagePlus,
   Loader2,
@@ -80,8 +78,6 @@ export function CreatePost({
       };
 
       await onSubmit(payload);
-
-      toast.success("Marketing criado com sucesso");
 
       setTitle("");
       setCover(null);

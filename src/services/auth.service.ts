@@ -1,6 +1,7 @@
 import { api } from "@/lib/axions";
 import { LoginFormData } from "@/schemas/login.schema";
 import { User } from "@/store/useAuthStore";
+import { resolveRole } from "@/utils/permissions/roleMap";
 
 export interface LoginResponse {
   access: string;
@@ -14,17 +15,23 @@ export interface RefreshTokenResponse {
 
 export const authService = {
   login: async (credentials: LoginFormData): Promise<LoginResponse> => {
-    const { data } = await api.post<LoginResponse>(
-      "/auth/admin/login/",
-      credentials,
-    );
-    return data;
+    const { data } = await api.post<LoginResponse>("/auth/admin/login/", credentials);
+
+    return {
+      ...data,
+      role: resolveRole(data.role) as LoginResponse["role"],
+    };
   },
 
-  getMe: async (): Promise<User> => {
-    const { data } = await api.get<User>("/auth/me/");
-    console.log("User data fetched:", data);
-    return data;
+  getMe: async (token?: string): Promise<User> => {
+    const { data } = await api.get<User>("/auth/me/", {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    return {
+      ...data,
+      role: resolveRole(data.role) as User["role"],
+    };
   },
 
   logout: async (): Promise<void> => {

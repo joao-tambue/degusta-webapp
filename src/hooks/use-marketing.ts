@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 
-import toast from "react-hot-toast";
+import { notify } from "@/lib/notification";
 
 import {
   MarketingPost,
@@ -35,7 +35,7 @@ export function useMarketingPosts() {
 
       setError(new Error(message));
 
-      toast.error(message);
+      notify.error(message);
     } finally {
       setLoading(false);
     }
@@ -51,11 +51,11 @@ export function useMarketingPosts() {
         prev.filter((post) => post.id !== id),
       );
 
-      toast.success("Marketing excluído com sucesso");
+      notify.success("Marketing excluído com sucesso");
     } catch (err) {
       console.error("Erro ao excluir marketing:", err);
 
-      toast.error("Falha ao excluir marketing");
+      notify.error(err);
 
       throw err;
     } finally {
@@ -69,14 +69,18 @@ export function useMarketingPosts() {
 
       await loadPosts();
 
-      toast.success("Marketing criado com sucesso");
+      notify.success("Marketing criado com sucesso");
     } catch (err) {
       console.error("Erro ao criar marketing:", err);
 
-      toast.error("Falha ao criar marketing");
+      notify.error(err);
 
       throw err;
     }
+  }
+
+  async function addProducts(marketingId: string, productIds: number[]) {
+    await marketingService.addProducts(marketingId, productIds);
   }
 
   useEffect(() => {
@@ -90,5 +94,6 @@ export function useMarketingPosts() {
     deletingId,
     deletePost,
     createPost,
+    addProducts,
   };
 }
