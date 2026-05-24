@@ -13,9 +13,12 @@ import { SkeletonOrdersTable } from "@/components/skeletons/SkeletonOrdersTable"
 import { useRecentOrders } from "@/hooks/useRecentOrders";
 import { OrderActions } from "../../../../components/order/components/OrderActions";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
 export default function OrdersPage() {
   const [title] = useState("Dashboard / Pedidos");
+  const router = useRouter();
 
   const { orders, loading, onAdvance, onReject } =
     useRecentOrders(999);
@@ -25,10 +28,26 @@ export default function OrdersPage() {
       <header className="flex h-14 shrink-0 items-center gap-2">
         <div className="flex flex-1 items-center gap-2 px-3">
           <SidebarTrigger />
+
           <Separator
             orientation="vertical"
             className="mr-2 data-[orientation=vertical]:h-4"
           />
+
+          {/* BTN VOLTAR */}
+          <button
+            onClick={() => router.back()}
+            className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
+          >
+            <ArrowLeft size={18} />
+            Voltar
+          </button>
+
+          <Separator
+            orientation="vertical"
+            className="mx-2 data-[orientation=vertical]:h-4"
+          />
+
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
