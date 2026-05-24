@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-export type UserRole = 1 | 2;
+export type UserRole = "ADMIN" | "SUPERADMIN";
 
 export interface User {
   id: number;
@@ -33,13 +33,16 @@ export const useAuthStore = create<AuthState>()(
       setSession: (accessToken, refreshToken, user) =>
         set({ accessToken, refreshToken, user }),
 
-      logout: () =>
-        set({ accessToken: null, refreshToken: null, user: null }),
+      logout: () => {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("degusta:auth");
+  }
+  set({ accessToken: null, refreshToken: null, user: null });
+},
     }),
     {
       name: "degusta:auth",
       storage: createJSONStorage(() => localStorage),
-      // Only persist tokens and user — nothing else
       partialize: (state) => ({
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
