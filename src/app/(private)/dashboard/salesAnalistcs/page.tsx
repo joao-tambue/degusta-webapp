@@ -8,6 +8,7 @@ import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import { CardsStats } from '@/components/dashboard/components/cards-stats/cards-stats';
 import { ChartPieSources } from '../../../../components/sales-analistics/components/chart-pie-label';
+import { TopLikedProducts } from '@/components/sales-analistics/components/TopLikedProducts';
 
 export default function SalesAnalyticsPage() {
 
@@ -45,6 +46,8 @@ export default function SalesAnalyticsPage() {
             <ChartItem />
             <ChartPieSources />
           </div>
+
+          <TopLikedProducts />
           <div>
           </div>
        </section>
