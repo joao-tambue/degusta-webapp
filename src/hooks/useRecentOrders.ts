@@ -8,7 +8,7 @@ import {
 } from "@/services/orders.service";
 import { Order } from "@/components/order/types/recent-order";
 import { notify } from "@/lib/notification";
-import { useOrderSocket } from "./userOrderSocket";
+import { useOrderSSE } from "./useOrderSSE";
 
 type UseRecentOrdersResult = {
   orders: Order[];
@@ -95,7 +95,7 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
     loadOrders();
   }, [loadOrders]);
 
-  useOrderSocket({
+  useOrderSSE({
     onCreate: (newOrder) => {
       setOrders((prev) => {
         const updated = [newOrder, ...prev];

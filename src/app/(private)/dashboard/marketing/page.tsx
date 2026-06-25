@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -25,11 +26,14 @@ import { CampaignList } from "@/components/marketing/components/CampaignList";
 import { PostList } from "@/components/marketing/components/PostList";
 import { CreatePost } from "@/components/marketing/components/CreatePost";
 import { AddProductsModal } from "@/components/marketing/components/AddProductsModal";
+import { BulkSmsDialog } from "@/components/marketing/components/BulkSmsDialog";
+import { MessageCircle } from "lucide-react";
 
 export default function Marketing() {
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
   const [addProductsMarketingId, setAddProductsMarketingId] = useState<string | null>(null);
+  const [isBulkSmsOpen, setIsBulkSmsOpen] = useState(false);
 
 
   const { posts, isLoading, error, createPost, deletingId, deletePost } =
@@ -63,39 +67,51 @@ export default function Marketing() {
       </header>
 
       <div className="space-y-6 px-5 mb-5">
-        <Tabs defaultValue="posts" className="w-full">
-          <TabsList>
-            <TabsTrigger value="posts">Marketing & Promoções</TabsTrigger>
-            <TabsTrigger value="campaigns">Campanhas</TabsTrigger>
-          </TabsList>
+        <div className="flex items-center justify-between gap-4">
+          <Tabs defaultValue="posts" className="w-full">
+            <div className="flex items-center justify-between gap-4">
+              <TabsList>
+                <TabsTrigger value="posts">Marketing & Promoções</TabsTrigger>
+                <TabsTrigger value="campaigns">Campanhas</TabsTrigger>
+              </TabsList>
 
-          <TabsContent value="posts" className="space-y-4">
-            {error && (
-              <p className="text-sm text-red-500">
-                Erro ao carregar posts: {error.message}
-              </p>
-            )}
-            <PostList
-              posts={posts}
-              isLoading={isLoading}
-              deletingId={deletingId}
-              onDelete={deletePost}
-              onCreateNew={() => setIsCreatePostOpen(true)}
-              onAddProducts={handleAddProducts}
-            />
-          </TabsContent>
+              <Button
+                onClick={() => setIsBulkSmsOpen(true)}
+                className="gap-2 bg-[#FF8901] hover:bg-[#e67b00] shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Enviar SMS
+              </Button>
+            </div>
 
-          <TabsContent value="campaigns" className="space-y-4">
-            <CampaignList
-              campaigns={campaigns}
-              onUpdate={(id, updates) =>
-                setCampaigns((prev) =>
-                  prev.map((c) => (c.id === id ? { ...c, ...updates } : c)),
-                )
-              }
-            />
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="posts" className="space-y-4 mt-6">
+              {error && (
+                <p className="text-sm text-red-500">
+                  Erro ao carregar posts: {error.message}
+                </p>
+              )}
+              <PostList
+                posts={posts}
+                isLoading={isLoading}
+                deletingId={deletingId}
+                onDelete={deletePost}
+                onCreateNew={() => setIsCreatePostOpen(true)}
+                onAddProducts={handleAddProducts}
+              />
+            </TabsContent>
+
+            <TabsContent value="campaigns" className="space-y-4 mt-6">
+              <CampaignList
+                campaigns={campaigns}
+                onUpdate={(id, updates) =>
+                  setCampaigns((prev) =>
+                    prev.map((c) => (c.id === id ? { ...c, ...updates } : c)),
+                  )
+                }
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
       </div>
 
       <Dialog open={isCreatePostOpen} onOpenChange={setIsCreatePostOpen}>
@@ -117,6 +133,11 @@ export default function Marketing() {
         marketingId={addProductsMarketingId}
         open={!!addProductsMarketingId}
         onClose={() => setAddProductsMarketingId(null)}
+      />
+
+      <BulkSmsDialog
+        open={isBulkSmsOpen}
+        onClose={() => setIsBulkSmsOpen(false)}
       />
       
     </>
