@@ -3,7 +3,7 @@
 import { create } from "zustand"
 import { persist, createJSONStorage } from "zustand/middleware"
 
-export type ChartFilterValue = "weekly" | "monthly" | "annual"
+export type ChartFilterValue = "daily" | "weekly" | "monthly" | "annual"
 
 type ChartFilterState = {
   filter: ChartFilterValue

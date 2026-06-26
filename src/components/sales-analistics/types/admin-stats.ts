@@ -1,6 +1,8 @@
 export type CardStat = {
   value: number
-  label?: string
+  trend?: number
+  trend_type?: string
+  period?: string
 }
 
 export type StatsCards = {
@@ -8,6 +10,8 @@ export type StatsCards = {
   customers: CardStat
   month_orders?: CardStat
   year_orders?: CardStat
+  todays_orders?: CardStat
+  today_orders?: CardStat
   completion_rate: CardStat
 }
 
@@ -41,9 +45,25 @@ export type SourceStats = {
   total: number
 }
 
+/* Diários */
+export type DailyStatsResponse = {
+  cards: {
+    total_sales: CardStat
+    customers: CardStat
+    today_orders: CardStat
+    completion_rate: CardStat
+  }
+}
+
 export interface WeeklyStatsResponse {
+  cards: {
+    total_sales: CardStat
+    customers: CardStat
+    todays_orders: CardStat
+    completion_rate: CardStat
+  }
   daily_sales: {
-    day: string // ex: "Mon", "Tue" ou "2026-01-29"
+    day: string
     total: number
   }[]
 }

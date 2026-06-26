@@ -3,11 +3,19 @@ import {
   MonthlyStatsResponse,
   AnnualStatsResponse,
   WeeklyStatsResponse,
+  DailyStatsResponse,
   SourceStats,
 } from "@/components/sales-analistics/types/admin-stats"
 
 
 export const AdminStatsService = {
+  async getDaily() {
+    const { data } = await api.get<DailyStatsResponse>(
+      "/admin/stats/daily/"
+    )
+    return data
+  },
+
   async getWeekly() {
     const { data } = await api.get<WeeklyStatsResponse>(
       "/admin/stats/weekly/"

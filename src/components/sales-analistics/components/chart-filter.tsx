@@ -1,4 +1,4 @@
-type ChartFilterValue = "weekly" | "monthly" | "annual"
+export type ChartFilterValue = "daily" | "weekly" | "monthly" | "annual"
 
 type Props = {
   value: ChartFilterValue
@@ -30,7 +30,8 @@ export function ChartFilter({ value, onChange }: Props) {
         transition
       "
     >
-      <option value="weekly">Weekly</option>
+      <option value="daily">Diário</option>
+      <option value="weekly">Semanal</option>
       <option value="monthly">Mensal</option>
       <option value="annual">Anual</option>
     </select>

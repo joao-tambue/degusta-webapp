@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react"
 import { productsService } from "@/services/products.service"
+import { useAuthStore } from "@/store/useAuthStore"
+import { BASE_URL } from "@/constants/api"
 import type { Product } from "@/components/products/types/product"
 
-const WS_URL = "wss://degusta.onrender.com/ws/notifications/"
-const WS_RECONNECT_DELAY = 3000
 const PER_PAGE = 8
 
-type WsEvent = { event: string; id: number } & Partial<Product>
+type SseEvent = { event: string; id: number; name?: string; price?: string; stock?: number }
 
-function mergeWsData(existing: Product, incoming: WsEvent): Product {
+function mergeSseData(existing: Product, incoming: SseEvent): Product {
   const cleaned = Object.fromEntries(
     Object.entries(incoming).filter(([, v]) => v !== null && v !== undefined)
   )
@@ -23,8 +23,7 @@ export function useInventory() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [showModal, setShowModal] = useState(false)
 
-  const wsRef = useRef<WebSocket | null>(null)
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const sourceRef = useRef<EventSource | null>(null)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -43,22 +42,16 @@ export function useInventory() {
   }, [])
 
   useEffect(() => {
-    const connect = () => {
-      const ws = new WebSocket(WS_URL)
-      wsRef.current = ws
+    const token = useAuthStore.getState().accessToken
+    if (!token) return
 
-      ws.onopen = () => console.log("🟢 WS conectado")
+    const url = `${BASE_URL}/sse/notifications/?token=${token}`
+    const source = new EventSource(url)
+    sourceRef.current = source
 
-      ws.onclose = () => {
-        console.log("🔴 WS fechado, reconectando em 3s...")
-        reconnectTimeoutRef.current = setTimeout(connect, WS_RECONNECT_DELAY)
-      }
-
-      ws.onerror = (err) => console.error("WS erro:", err)
-
-      ws.onmessage = (e) => {
-        const data = JSON.parse(e.data) as WsEvent
-        console.log("📩 WS:", data)
+    source.onmessage = (e) => {
+      try {
+        const data = JSON.parse(e.data) as SseEvent
 
         if (data.event === "product_created") {
           productsService.getById(data.id).then((fullProduct) => {
@@ -72,26 +65,26 @@ export function useInventory() {
 
         if (data.event === "product_updated") {
           setItems((prev) =>
-            prev.map((p) => (p.id === data.id ? mergeWsData(p, data) : p))
+            prev.map((p) => (p.id === data.id ? mergeSseData(p, data) : p))
           )
         }
 
-        // Produto removido
         if (data.event === "product_deleted") {
           setItems((prev) => prev.filter((p) => p.id !== data.id))
         }
+      } catch {
+        console.warn("SSE: erro ao parsear evento de produto")
       }
     }
 
-    connect()
+    source.onerror = () => {}
 
     return () => {
-      wsRef.current?.close()
-      if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current)
+      source.close()
+      sourceRef.current = null
     }
   }, [])
 
-  // Lança o erro para o chamador poder reagir (ex: manter modal aberto)
   const updateProduct = async (id: number, data: Partial<Product>) => {
     const updated = await productsService.update(id, data)
     setItems((prev) => prev.map((item) => (item.id === id ? updated : item)))

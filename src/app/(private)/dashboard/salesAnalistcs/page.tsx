@@ -6,9 +6,10 @@ import { ChartItem } from '../../../../components/sales-analistics/components/ch
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
-import { CardsStats } from '@/components/dashboard/components/cards-stats/cards-stats';
+import { AnalyticsCardsStats } from '@/components/sales-analistics/components/analytics-cards-stats';
 import { ChartPieSources } from '../../../../components/sales-analistics/components/chart-pie-label';
 import { TopLikedProducts } from '@/components/sales-analistics/components/TopLikedProducts';
+import { ActiveUsers } from '@/components/sales-analistics/components/ActiveUsers';
 
 export default function SalesAnalyticsPage() {
 
@@ -41,15 +42,15 @@ export default function SalesAnalyticsPage() {
       <div className='px-6'>
         {/* the section of  cards with analitics and charts */}
        <section className='flex flex-col gap-5'>
-          <CardsStats />
+          <AnalyticsCardsStats />
           <div className="flex flex-col md:flex-row lg:flex-row gap-[16px]">
             <ChartItem />
             <ChartPieSources />
           </div>
 
           <TopLikedProducts />
-          <div>
-          </div>
+
+          <ActiveUsers />
        </section>
       </div>
     </SidebarInset>
