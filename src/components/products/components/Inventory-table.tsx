@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { Plus, Edit2, Trash2, Loader2 } from "lucide-react"
+import { Plus, Edit2, Trash2, Loader2, Download } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useInventory } from "@/hooks/useInventory"
 import AddProductModal from "./add-product-modal"
@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { exportService } from "@/services/export.service"
 
 export default function InventoryTable() {
   const {
@@ -69,12 +70,20 @@ export default function InventoryTable() {
                 </p>
               </div>
 
-              <button
-                onClick={handleOpenModal}
-                className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-2 text-xs sm:text-sm shadow hover:brightness-95"
-              >
-                <Plus size={16} /> Adicionar Produto
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={exportService.products}
+                  className="flex items-center gap-2 border border-gray-200 text-gray-700 rounded px-3 py-2 text-xs sm:text-sm hover:bg-gray-50"
+                >
+                  <Download size={14} /> Exportar CSV
+                </button>
+                <button
+                  onClick={handleOpenModal}
+                  className="flex items-center gap-2 bg-[#FF8901] text-white rounded px-3 py-2 text-xs sm:text-sm shadow hover:brightness-95"
+                >
+                  <Plus size={16} /> Adicionar Produto
+                </button>
+              </div>
             </div>
 
             {/* Tabela */}

@@ -14,8 +14,8 @@ import { useRecentOrders } from "@/hooks/useRecentOrders";
 import { OrderActions } from "../../../../components/order/components/OrderActions";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { ShieldAlert } from "lucide-react";
+import { exportService } from "@/services/export.service";
+import { ArrowLeft, ShieldAlert, Download } from "lucide-react";
 
 export default function OrdersPage() {
   const [title] = useState("Dashboard / Pedidos");
@@ -77,6 +77,12 @@ export default function OrdersPage() {
                   Visualize todos os pedidos realizados no sistema
                 </p>
               </div>
+              <button
+                onClick={exportService.orders}
+                className="flex items-center gap-2 border border-gray-200 text-gray-700 rounded px-3 py-2 text-xs sm:text-sm hover:bg-gray-50"
+              >
+                <Download size={14} /> Exportar CSV
+              </button>
             </div>
 
             {loading ? (
