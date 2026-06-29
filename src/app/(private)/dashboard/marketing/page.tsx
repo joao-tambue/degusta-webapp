@@ -25,19 +25,27 @@ import { CreatePost } from "@/components/marketing/components/CreatePost";
 import { AddProductsModal } from "@/components/marketing/components/AddProductsModal";
 import { BulkSmsDialog } from "@/components/marketing/components/BulkSmsDialog";
 import { CouponsManager } from "@/components/coupons/CouponsManager";
+import type { MarketingPost } from "@/components/marketing/types";
 import { MessageCircle } from "lucide-react";
 
 export default function Marketing() {
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+  const [isEditPostOpen, setIsEditPostOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<MarketingPost | null>(null);
   const [addProductsMarketingId, setAddProductsMarketingId] = useState<string | null>(null);
   const [isBulkSmsOpen, setIsBulkSmsOpen] = useState(false);
 
 
-  const { posts, isLoading, error, createPost, deletingId, deletePost } =
+  const { posts, isLoading, error, createPost, updatePost, deactivatePost, deletingId, deletePost } =
     useMarketingPosts();
 
   function handleAddProducts(marketingId: string) {
    setAddProductsMarketingId(marketingId);
+  }
+
+  function handleEdit(post: MarketingPost) {
+    setEditingPost(post);
+    setIsEditPostOpen(true);
   }
 
   return (
@@ -92,6 +100,8 @@ export default function Marketing() {
                 isLoading={isLoading}
                 deletingId={deletingId}
                 onDelete={deletePost}
+                onEdit={handleEdit}
+                onDeactivate={deactivatePost}
                 onCreateNew={() => setIsCreatePostOpen(true)}
                 onAddProducts={handleAddProducts}
               />
@@ -115,6 +125,31 @@ export default function Marketing() {
               setIsCreatePostOpen(false);
             }}
             onCancel={() => setIsCreatePostOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditPostOpen} onOpenChange={setIsEditPostOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Editar Marketing</DialogTitle>
+          </DialogHeader>
+          <CreatePost
+            initial={editingPost ? {
+              title: editingPost.title,
+              discount: editingPost.discount,
+              startDate: editingPost.startDate,
+              endDate: editingPost.endDate,
+              cover: editingPost.cover,
+            } : undefined}
+            onSubmit={async (data) => {
+              if (editingPost) {
+                await updatePost(editingPost.id, data);
+                setIsEditPostOpen(false);
+                setEditingPost(null);
+              }
+            }}
+            onCancel={() => { setIsEditPostOpen(false); setEditingPost(null); }}
           />
         </DialogContent>
       </Dialog>

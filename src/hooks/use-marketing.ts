@@ -83,6 +83,29 @@ export function useMarketingPosts() {
     await marketingService.addProducts(marketingId, productIds);
   }
 
+  async function updatePost(id: string, data: CreateMarketingPostDTO) {
+    try {
+      await marketingService.update(id, data);
+      await loadPosts();
+      notify.success("Marketing atualizado com sucesso");
+    } catch (err) {
+      console.error("Erro ao atualizar marketing:", err);
+      notify.error(err);
+      throw err;
+    }
+  }
+
+  async function deactivatePost(id: string) {
+    try {
+      await marketingService.deactivate(id);
+      notify.success("Marketing desativado com sucesso");
+    } catch (err) {
+      console.error("Erro ao desativar marketing:", err);
+      notify.error(err);
+      throw err;
+    }
+  }
+
   useEffect(() => {
     loadPosts();
   }, [loadPosts]);
@@ -94,6 +117,8 @@ export function useMarketingPosts() {
     deletingId,
     deletePost,
     createPost,
+    updatePost,
+    deactivatePost,
     addProducts,
   };
 }
