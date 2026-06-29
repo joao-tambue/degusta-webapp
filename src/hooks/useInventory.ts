@@ -50,33 +50,40 @@ export function useInventory() {
     const source = new EventSource(url)
     sourceRef.current = source
 
-    source.onmessage = (e) => {
+    source.addEventListener("product_created", (e) => {
       try {
         const data = JSON.parse(e.data) as SseEvent
-
-        if (data.event === "product_created") {
-          productsService.getById(data.id).then((fullProduct) => {
-            setItems((prev) => {
-              const exists = prev.some((p) => p.id === fullProduct.id)
-              if (exists) return prev
-              return [fullProduct, ...prev]
-            })
-          }).catch((err) => console.error("Erro ao buscar produto criado:", err))
-        }
-
-        if (data.event === "product_updated") {
-          setItems((prev) =>
-            prev.map((p) => (p.id === data.id ? mergeSseData(p, data) : p))
-          )
-        }
-
-        if (data.event === "product_deleted") {
-          setItems((prev) => prev.filter((p) => p.id !== data.id))
-        }
+        productsService.getById(data.id).then((fullProduct) => {
+          setItems((prev) => {
+            const exists = prev.some((p) => p.id === fullProduct.id)
+            if (exists) return prev
+            return [fullProduct, ...prev]
+          })
+        }).catch((err) => console.error("Erro ao buscar produto criado:", err))
       } catch {
-        console.warn("SSE: erro ao parsear evento de produto")
+        console.warn("SSE: erro ao parsear product_created")
       }
-    }
+    })
+
+    source.addEventListener("product_updated", (e) => {
+      try {
+        const data = JSON.parse(e.data) as SseEvent
+        setItems((prev) =>
+          prev.map((p) => (p.id === data.id ? mergeSseData(p, data) : p))
+        )
+      } catch {
+        console.warn("SSE: erro ao parsear product_updated")
+      }
+    })
+
+    source.addEventListener("product_deleted", (e) => {
+      try {
+        const data = JSON.parse(e.data) as SseEvent
+        setItems((prev) => prev.filter((p) => p.id !== data.id))
+      } catch {
+        console.warn("SSE: erro ao parsear product_deleted")
+      }
+    })
 
     source.onerror = () => {}
 
