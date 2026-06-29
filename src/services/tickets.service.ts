@@ -1,39 +1,55 @@
-import { api } from "@/lib/axions"
+import { api } from "@/lib/axions";
 
-export type Ticket = {
-  id: number
-  order: number
-  ticket_number: string
-  items_summary: string
-  printed: boolean
-  created_at: string
+export interface TicketOrderItem {
+  id: number;
+  product: number;
+  product_name?: string;
+  qty: number;
+  notes?: string;
+}
+
+export interface Ticket {
+  id: number;
+  order: number;
+  customer_name?: string;
+  status: string;
+  items: TicketOrderItem[];
+  printed: boolean;
+  created_at: string;
+}
+
+export interface TicketDetail extends Ticket {
+  delivery_address?: string;
+  payment_method?: string;
+  notes?: string;
 }
 
 export const ticketsService = {
-  async listUnprinted(): Promise<Ticket[]> {
-    const { data } = await api.get<Ticket[]>("/admin/tickets/")
-    return data
+  async getAll(): Promise<Ticket[]> {
+    const { data } = await api.get<Ticket[]>("/admin/tickets/");
+    return data;
   },
 
-  async getById(id: number): Promise<Ticket> {
-    const { data } = await api.get<Ticket>(`/admin/tickets/${id}/`)
-    return data
+  async getById(id: number): Promise<TicketDetail> {
+    const { data } = await api.get<TicketDetail>(`/admin/tickets/${id}/`);
+    return data;
   },
 
-  async getPreviewUrl(id: number): Promise<string> {
-    const { data } = await api.get(`/admin/tickets/${id}/preview/`, {
-      responseType: "text",
-    })
-    return data as unknown as string
+  async getPreview(id: number): Promise<Blob> {
+    const { data } = await api.get<Blob>(`/admin/tickets/${id}/preview/`, {
+      responseType: "blob",
+    });
+    return data;
   },
 
-  async printPdf(id: number): Promise<{ id: number; printed: boolean; pdf_url: string }> {
-    const { data } = await api.post(`/admin/tickets/${id}/print/`)
-    return data
+  async getPrint(id: number): Promise<Blob> {
+    const { data } = await api.get<Blob>(`/admin/tickets/${id}/print/`, {
+      responseType: "blob",
+    });
+    return data;
   },
 
-  async markPrinted(id: number): Promise<{ id: number; printed: boolean }> {
-    const { data } = await api.post(`/admin/tickets/${id}/mark-printed/`)
-    return data
+  async markPrinted(id: number): Promise<void> {
+    await api.post(`/admin/tickets/${id}/mark-printed/`);
   },
-}
+};

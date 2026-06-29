@@ -1,4 +1,4 @@
-export type PermissionKey = "DASHBOARD" | "PRODUCTS" | "MARKETING" | "MOTOBOYS" | "SETTINGS";
+export type PermissionKey = "DASHBOARD" | "PRODUCTS" | "MARKETING" | "MOTOBOYS" | "SETTINGS" | "TICKETS";
 
 /**
  * Maps role names to the sidebar features they can access.
@@ -10,6 +10,7 @@ export const ROLE_FEATURES: Record<PermissionKey, string[]> = {
   MARKETING: ["SUPERADMIN", "MARKETING"],
   MOTOBOYS: ["SUPERADMIN"],
   SETTINGS: ["SUPERADMIN"],
+  TICKETS: ["SUPERADMIN", "ADMIN", "MARKETING"],
 };
 
 /**

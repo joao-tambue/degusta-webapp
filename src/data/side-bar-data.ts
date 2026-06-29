@@ -2,6 +2,7 @@ import {
   GalleryVerticalEnd,
   Home,
   Layout,
+  Receipt,
   Settings2,
   ShoppingBag,
   TrendingUp,
@@ -42,6 +43,12 @@ export const navConfig = [
     url: "/dashboard/motoboys",
     icon: Users,
     permission: "MOTOBOYS",
+  },
+  {
+    title: "Tickets",
+    url: "/dashboard/tickets",
+    icon: Receipt,
+    permission: "TICKETS",
   },
   {
     title: "Marketing",
