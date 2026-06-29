@@ -23,7 +23,7 @@ export const addEmployeeSchema = z.object({
     .optional(),
 
   role_id: z
-    .number({ invalid_type_error: "Selecione um perfil" })
+    .number()
     .optional(),
 });
 

@@ -8,6 +8,7 @@ import {
 } from "@/services/orders.service";
 import { Order } from "@/components/order/types/recent-order";
 import { useOrderSSE } from "./useOrderSSE";
+import { notify } from "@/lib/notification";
 
 type UseRecentOrdersResult = {
   orders: Order[];

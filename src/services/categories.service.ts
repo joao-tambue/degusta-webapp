@@ -3,32 +3,29 @@ import { api } from "@/lib/axions"
 export type Category = {
   id: number
   name: string
-  slug: string
-  description?: string
 }
 
 export type CreateCategoryDTO = {
   name: string
-  slug?: string
-  description?: string
 }
 
 export const categoriesService = {
-  async getAll(): Promise<Category[]> {
-    const { data } = await api.get<Category[]>("/admin/categories/")
-    return data
+  getAll: async (): Promise<Category[]> => {
+    const response = await api.get("/categories/")
+    return response.data
   },
 
-  async create(payload: CreateCategoryDTO): Promise<Category> {
-    const { data } = await api.post<Category>("/admin/categories/create/", payload)
-    return data
+  create: async (payload: CreateCategoryDTO): Promise<Category> => {
+    const response = await api.post("/admin/categories/create/", payload)
+    return response.data
   },
 
-  async update(id: number, payload: Partial<CreateCategoryDTO>): Promise<void> {
-    await api.put(`/admin/categories/${id}/update/`, payload)
+  update: async (id: number, payload: CreateCategoryDTO): Promise<Category> => {
+    const response = await api.put(`/admin/categories/${id}/update/`, payload)
+    return response.data
   },
 
-  async delete(id: number): Promise<void> {
+  delete: async (id: number): Promise<void> => {
     await api.delete(`/admin/categories/${id}/delete/`)
   },
 }

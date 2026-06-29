@@ -179,7 +179,7 @@ export function RecentOrders() {
             ))}
 
             {orders.length === 0 && (
-              <tr>
+              <tr key="empty">
                 <td
                   colSpan={6}
                   className="py-6 text-center text-gray-500 text-sm"

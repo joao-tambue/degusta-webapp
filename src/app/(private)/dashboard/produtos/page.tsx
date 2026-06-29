@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react';
 import { NavActions } from '@/components/nav-actions';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
@@ -12,11 +11,11 @@ import { can } from '@/utils/permissions/rbac';
 
 export default function Produtos () {
     const user = useAuthStore((s) => s.user);
+    const title = "Produtos";
+
     if (!can(user?.role ?? null, "PRODUCTS")) {
       return <PermissionDenied feature="Produtos" />;
     }
-
-    const [title] = useState<string>("Produtos");
 
     return (
         <SidebarInset className="bg-[#F8F8F8]">

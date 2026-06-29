@@ -24,7 +24,7 @@ export function useAdmins() {
     mutationFn: (data: AddEmployeeFormData) => {
       const payload = { ...data, role: data.role_id ?? 2 };
       delete payload.role_id;
-      payload.cargo = payload.cargo || null;
+      payload.cargo = payload.cargo || undefined;
       return adminService.register(payload);
     },
     onSuccess: () => {

@@ -22,7 +22,7 @@ export function useCategories() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: Partial<CreateCategoryDTO> }) =>
+    mutationFn: ({ id, payload }: { id: number; payload: CreateCategoryDTO }) =>
       categoriesService.update(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })

@@ -1,5 +1,6 @@
 import { api } from "@/lib/axions";
 import { LoginFormData } from "@/schemas/login.schema";
+import { RegisterFormData } from "@/schemas/register.schema";
 import { User } from "@/store/useAuthStore";
 import { resolveRole } from "@/utils/permissions/roleMap";
 
@@ -14,6 +15,10 @@ export interface RefreshTokenResponse {
 }
 
 export const authService = {
+  register: async (data: RegisterFormData): Promise<void> => {
+    await api.post("/auth/admin/register/", data);
+  },
+
   login: async (credentials: LoginFormData): Promise<LoginResponse> => {
     const { data } = await api.post<LoginResponse>("/auth/admin/login/", credentials);
     return {
