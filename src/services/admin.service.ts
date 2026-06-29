@@ -22,6 +22,13 @@ export interface RegisterAdminResponse {
   is_superuser: boolean;
 }
 
+export type UpdateAdminData = {
+  email?: string;
+  name?: string;
+  phone?: string;
+  cargo?: string;
+};
+
 export const adminService = {
   /**
    * POST /auth/admin/register/
@@ -52,5 +59,13 @@ export const adminService = {
    */
   delete: async (id: number): Promise<void> => {
     await api.delete(`/admin/delete/${id}/`);
+  },
+
+  /**
+   * PUT /admin/update/{id}/
+   * Atualiza dados de um admin.
+   */
+  update: async (id: number, data: UpdateAdminData): Promise<void> => {
+    await api.put(`/admin/update/${id}/`, data);
   },
 };

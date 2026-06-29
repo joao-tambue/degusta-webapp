@@ -22,6 +22,7 @@ export function useInventory() {
   const [page, setPage] = useState(1)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [showModal, setShowModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const sourceRef = useRef<EventSource | null>(null)
 
@@ -90,6 +91,16 @@ export function useInventory() {
     setItems((prev) => prev.map((item) => (item.id === id ? updated : item)))
   }
 
+  const deleteProduct = async (id: number) => {
+    setDeletingId(id)
+    try {
+      await productsService.delete(id)
+      setItems((prev) => prev.filter((item) => item.id !== id))
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const handleEdit = (product: Product) => setEditingProduct(product)
   const handleCloseEdit = () => setEditingProduct(null)
   const handleOpenModal = () => setShowModal(true)
@@ -112,6 +123,8 @@ export function useInventory() {
     showModal,
     editingProduct,
     updateProduct,
+    deleteProduct,
+    deletingId,
     handleEdit,
     handleCloseEdit,
     handleOpenModal,

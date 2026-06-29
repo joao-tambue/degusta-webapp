@@ -44,4 +44,8 @@ export const productsService = {
     const response = await api.put(`/product/${id}/`, payload)
     return response.data
   },
+
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/admin/product/${id}/delete/`)
+  },
 }

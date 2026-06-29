@@ -1,12 +1,24 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
-import { Plus, Edit2, Trash2 } from "lucide-react"
+import { Plus, Edit2, Trash2, Loader2 } from "lucide-react"
 import { useInventory } from "@/hooks/useInventory"
 import AddProductModal from "./add-product-modal"
 import EditProductModal from "./edit-product-modal"
 import { SkeletonInventoryTable } from "./SkeletonInventoryTable"
 import { IconButton } from "./icon-button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function InventoryTable() {
   const {
@@ -20,6 +32,8 @@ export default function InventoryTable() {
     showModal,
     editingProduct,
     updateProduct,
+    deleteProduct,
+    deletingId,
     handleEdit,
     handleCloseEdit,
     handleOpenModal,
@@ -27,6 +41,8 @@ export default function InventoryTable() {
     goToPrevPage,
     goToNextPage,
   } = useInventory()
+
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null)
 
   if (loading) return <SkeletonInventoryTable />
   if (error) return <div className="p-6 text-red-500">{error}</div>
@@ -94,7 +110,50 @@ export default function InventoryTable() {
                   <td className="py-3 pr-3 sm:pr-4 text-right">
                     <div className="inline-flex items-center gap-1 sm:gap-2">
                       <IconButton title="Editar" Icon={Edit2} onClick={() => handleEdit(p)} />
-                      <IconButton title="Remover" Icon={Trash2} danger />
+                      <AlertDialog
+                        open={pendingDeleteId === p.id}
+                        onOpenChange={(open) => setPendingDeleteId(open ? p.id : null)}
+                      >
+                        <AlertDialogTrigger asChild>
+                          <button
+                            title="Remover"
+                            className={`w-8 h-8 rounded flex items-center justify-center border border-red-100 text-red-600 hover:bg-red-50 ${deletingId === p.id ? "opacity-50 pointer-events-none" : ""}`}
+                          >
+                            {deletingId === p.id ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
+                          </button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Remover Produto</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Tem certeza que deseja remover <span className="font-semibold">{p.name}</span>? Esta ação não pode ser desfeita.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel onClick={() => setPendingDeleteId(null)}>
+                              Cancelar
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={async () => {
+                                await deleteProduct(p.id)
+                                setPendingDeleteId(null)
+                              }}
+                              disabled={deletingId === p.id}
+                              className="bg-red-500 hover:bg-red-600"
+                            >
+                              {deletingId === p.id ? (
+                                <><Loader2 className="w-4 h-4 animate-spin" /> A remover...</>
+                              ) : (
+                                "Sim, remover"
+                              )}
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </td>
                 </tr>
