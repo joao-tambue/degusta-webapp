@@ -13,8 +13,11 @@ export function useMotoboys(orderId: number) {
       setLoading(true)
       const data = await MotoboysService.getAll()
       setMotoboys(data)
-    } catch {
-      setError("Falha ao carregar lista de motoboys")
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number } };
+      if (axiosErr?.response?.status !== 403) {
+        setError("Falha ao carregar lista de motoboys")
+      }
     } finally {
       setLoading(false)
     }

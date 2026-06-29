@@ -16,6 +16,9 @@ import { SkeletonMotoboysTable } from "@/components/motoboy/components/SkeletonM
 import { MotoboysHeader } from "@/components/motoboy/components/motoboys/motoboys-header";
 import { MotoboysTable } from "@/components/motoboy/components/motoboys/motoboys-table";
 import { useMotoboys } from "@/hooks/useMotoboys";
+import { PermissionDenied } from "@/components/permissions/PermissionDenied";
+import { useAuthStore } from "@/store/useAuthStore";
+import { can } from "@/utils/permissions/rbac";
 
 type Motoboy = {
   id: string;
@@ -25,6 +28,11 @@ type Motoboy = {
 };
 
 export default function Motoboys() {
+  const user = useAuthStore((s) => s.user);
+  if (!can(user?.role ?? null, "MOTOBOYS")) {
+    return <PermissionDenied feature="Motoboys" />;
+  }
+
   const [title] = useState<string>("Motoboys");
   const { motoboys, loading, error, deleteMotoboy, refetch, sendOrderToMotoboy } = useMotoboys(2)
 

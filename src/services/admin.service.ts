@@ -11,7 +11,7 @@ export interface Admin {
   data_joined: string;
   role: {
     id: number;
-    name: "ADMIN" | "SUPERADMIN";
+    name: string;
   } | null;
 }
 

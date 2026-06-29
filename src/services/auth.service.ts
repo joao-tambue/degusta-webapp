@@ -6,7 +6,7 @@ import { resolveRole } from "@/utils/permissions/roleMap";
 export interface LoginResponse {
   access: string;
   refresh: string;
-  role: "ADMIN" | "SUPERADMIN" | null;
+  role: string | null;
 }
 
 export interface RefreshTokenResponse {
@@ -16,7 +16,6 @@ export interface RefreshTokenResponse {
 export const authService = {
   login: async (credentials: LoginFormData): Promise<LoginResponse> => {
     const { data } = await api.post<LoginResponse>("/auth/admin/login/", credentials);
-
     return {
       ...data,
       role: resolveRole(data.role) as LoginResponse["role"],
@@ -27,7 +26,6 @@ export const authService = {
     const { data } = await api.get<User>("/auth/me/", {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
-
     return {
       ...data,
       role: resolveRole(data.role) as User["role"],

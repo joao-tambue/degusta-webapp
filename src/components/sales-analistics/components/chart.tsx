@@ -42,6 +42,14 @@ export function ChartItem() {
     return <ChartSkeleton />
   }
 
+  if (!data) {
+    return (
+      <div className="bg-white w-full max-w-full py-4 px-4 sm:py-5 rounded-lg flex items-center justify-center h-[300px]">
+        <p className="text-gray-400 text-sm">Nenhum dado disponível</p>
+      </div>
+    )
+  }
+
   return (
     <div className="bg-white w-full max-w-full py-4 px-4 sm:py-5 rounded-lg flex flex-col gap-4 sm:gap-5">      
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">

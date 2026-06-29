@@ -132,8 +132,7 @@ export function EmployeeManagement() {
                           }
                           className="text-xs mt-0.5"
                         >
-                          {/* {admin.role?.name ?? "—"} */}
-                          {admin.email}
+                          {admin.role?.name ?? "—"}
                         </Badge>
                       </div>
                     </div>

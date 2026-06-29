@@ -16,40 +16,17 @@ import {
 
 import { EmployeeManagement } from '@/components/settings/EmployeeManagement';
 import { AppSettings } from '@/components/settings/AppSettings';
+import { RolesManager } from '@/components/settings/RolesManager';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-import type { AppConfig, Employee } from "@/types/interfaces";
-import { initialEmployees } from "@/data/initialsEmployees";
-import { initialConfig } from "@/config/initialConfig";
+import { PermissionDenied } from '@/components/permissions/PermissionDenied';
+import { useAuthStore } from '@/store/useAuthStore';
+import { can } from '@/utils/permissions/rbac';
 
 export default function Setting () {
-    const [title] = useState<string>("Marketing");
-
-    const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
-    const [config, setConfig] = useState<AppConfig>(initialConfig);
-
-    const handleAddEmployee = (employee: Omit<Employee, 'id'>) => {
-        const newEmployee: Employee = {
-        ...employee,
-        id: Date.now().toString()
-        };
-        setEmployees([...employees, newEmployee]);
-    };
-
-    const handleUpdateEmployee = (id: string, updates: Partial<Employee>) => {
-        setEmployees(employees.map(emp => 
-        emp.id === id ? { ...emp, ...updates } : emp
-        ));
-    };
-
-    const handleDeleteEmployee = (id: string) => {
-        setEmployees(employees.filter(emp => emp.id !== id));
-    };
-
-    const handleUpdateConfig = (updates: Partial<AppConfig>) => {
-        setConfig({ ...config, ...updates });
-    };
-
+    const user = useAuthStore((s) => s.user);
+    if (!can(user?.role ?? null, "SETTINGS")) {
+      return <PermissionDenied feature="Configurações" />;
+    }
     return (
             <SidebarInset className="bg-[#F8F8F8]">
                 <header className="flex h-14 shrink-0 items-center gap-2">
@@ -63,7 +40,7 @@ export default function Setting () {
                             <BreadcrumbList>
                                 <BreadcrumbItem>
                                     <BreadcrumbPage className="line-clamp-1">
-                                        {title}
+                                        Definições
                                     </BreadcrumbPage>
                                 </BreadcrumbItem>
                             </BreadcrumbList>
@@ -79,23 +56,20 @@ export default function Setting () {
                     <Tabs defaultValue="employees" className="w-full">
                         <TabsList>
                             <TabsTrigger value="employees">Funcionários</TabsTrigger>
+                            <TabsTrigger value="roles">Permissões</TabsTrigger>
                             <TabsTrigger value="config">Configurações do App</TabsTrigger>
                         </TabsList>
 
                         <TabsContent value="employees" className="space-y-4">
-                        <EmployeeManagement
-                            employees={employees}
-                            onAdd={handleAddEmployee}
-                            onUpdate={handleUpdateEmployee}
-                            onDelete={handleDeleteEmployee}
-                        />
+                            <EmployeeManagement />
+                        </TabsContent>
+
+                        <TabsContent value="roles" className="space-y-4">
+                            <RolesManager />
                         </TabsContent>
 
                         <TabsContent value="config" className="space-y-4">
-                        <AppSettings
-                            config={config}
-                            onUpdate={handleUpdateConfig}
-                        />
+                            <AppSettings />
                         </TabsContent>
                     </Tabs>
                 </div>

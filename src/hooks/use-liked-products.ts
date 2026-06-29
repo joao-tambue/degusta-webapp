@@ -23,8 +23,11 @@ export function useLikedProducts() {
           }));
 
         setData(top);
-      } catch (err) {
-        setError(err instanceof Error ? err : new Error("Erro ao carregar produtos"));
+      } catch (err: unknown) {
+        const axiosErr = err as { response?: { status?: number } };
+        if (axiosErr?.response?.status !== 403) {
+          setError(err instanceof Error ? err : new Error("Erro ao carregar produtos"));
+        }
       } finally {
         setIsLoading(false);
       }

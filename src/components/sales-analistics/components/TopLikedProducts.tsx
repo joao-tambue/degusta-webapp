@@ -30,7 +30,7 @@ export function TopLikedProducts() {
     return (
       <div className="bg-white rounded-lg p-5 flex items-center justify-center h-40">
         <p className="text-sm text-gray-400">
-          {error ? "Erro ao carregar dados." : "Nenhum produto encontrado."}
+          {error ? "Não foi possível carregar os dados." : "Nenhum produto encontrado."}
         </p>
       </div>
     );

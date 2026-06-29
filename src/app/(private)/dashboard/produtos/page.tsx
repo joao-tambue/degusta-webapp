@@ -6,8 +6,15 @@ import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@radix-ui/react-separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import InventoryTable from '@/components/products/components/Inventory-table';
+import { PermissionDenied } from '@/components/permissions/PermissionDenied';
+import { useAuthStore } from '@/store/useAuthStore';
+import { can } from '@/utils/permissions/rbac';
 
 export default function Produtos () {
+    const user = useAuthStore((s) => s.user);
+    if (!can(user?.role ?? null, "PRODUCTS")) {
+      return <PermissionDenied feature="Produtos" />;
+    }
 
     const [title] = useState<string>("Produtos");
 

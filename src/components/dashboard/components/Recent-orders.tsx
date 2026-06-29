@@ -10,7 +10,7 @@ import { useState } from "react";
 import { OrderMotoboyDropdown } from "../../order/components/order-motoboy-dropdown";
 
 export function RecentOrders() {
-  const { orders, loading, onAdvance, onReject } = useRecentOrders(5);
+  const { orders, loading, forbidden, onAdvance, onReject } = useRecentOrders(5);
   const [openOrderId, setOpenOrderId] = useState<string | number | null>(null);
 
   const orderId = openOrderId ? Number(openOrderId) : 0;
@@ -22,6 +22,23 @@ export function RecentOrders() {
 
 
   if (loading) return <SkeletonRecentOrders />;
+
+  if (forbidden) {
+    return (
+      <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-4 border-b">
+          <div>
+            <h2 className="text-base sm:text-lg font-semibold">
+              Pedidos Recentes
+            </h2>
+          </div>
+        </div>
+        <div className="flex items-center justify-center h-32 text-gray-500">
+          <p>Não tens permissão para visualizar pedidos.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-100">

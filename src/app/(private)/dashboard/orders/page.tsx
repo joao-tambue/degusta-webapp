@@ -15,12 +15,13 @@ import { OrderActions } from "../../../../components/order/components/OrderActio
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 
 export default function OrdersPage() {
   const [title] = useState("Dashboard / Pedidos");
   const router = useRouter();
 
-  const { orders, loading, onAdvance, onReject } =
+  const { orders, loading, forbidden, onAdvance, onReject } =
     useRecentOrders(999);
 
   return (
@@ -80,6 +81,11 @@ export default function OrdersPage() {
 
             {loading ? (
               <SkeletonOrdersTable />
+            ) : forbidden ? (
+              <div className="flex flex-col items-center justify-center h-48 text-center">
+                <ShieldAlert className="h-10 w-10 text-amber-500 mb-3" />
+                <p className="text-gray-500">Não tens permissão para visualizar pedidos.</p>
+              </div>
             ) : (
               <div className="p-4 overflow-x-auto">
                 <table className="min-w-[980px] w-full text-sm">
