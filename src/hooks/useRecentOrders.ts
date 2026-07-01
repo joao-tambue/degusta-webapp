@@ -7,12 +7,13 @@ import {
   rejectOrder,
 } from "@/services/orders.service";
 import { Order } from "@/components/order/types/recent-order";
-import { notify } from "@/lib/notification";
 import { useOrderSSE } from "./useOrderSSE";
+import { notify } from "@/lib/notification";
 
 type UseRecentOrdersResult = {
   orders: Order[];
   loading: boolean;
+  forbidden: boolean;
   onAdvance: (orderId: string | number) => Promise<void>;
   onReject: (orderId: string | number) => Promise<void>;
 };
@@ -26,6 +27,7 @@ function toTimestamp(date?: string | number): number {
 export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [forbidden, setForbidden] = useState(false);
 
   const loadOrders = useCallback(async () => {
     try {
@@ -45,9 +47,13 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
         .slice(0, limit);
 
       setOrders(sortedOrders);
-    } catch (error) {
-      notify.error("Erro ao carregar pedidos");
-      console.error("Erro ao carregar pedidos:", error);
+    } catch (error: unknown) {
+      const err = error as { response?: { status?: number } };
+      if (err?.response?.status === 403) {
+        setForbidden(true);
+      } else {
+        console.error("Erro ao carregar pedidos:", error);
+      }
       setOrders([]);
     } finally {
       setLoading(false);
@@ -120,6 +126,7 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   return {
     orders,
     loading,
+    forbidden,
     onAdvance,
     onReject,
   };

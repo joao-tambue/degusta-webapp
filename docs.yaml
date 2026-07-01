@@ -1,0 +1,1683 @@
+openapi: "3.0.0"
+info:
+  title: Degusta API
+  description: |
+    Food Delivery Platform API.
+
+    ## Módulos
+    - **Público** - Endpoints sem autenticação
+    - **Cliente** - Endpoints para utilizadores autenticados
+    - **Admin** - Endpoints para administradores (staff)
+    - **SuperAdmin** - Endpoints exclusivos do SuperAdmin
+
+    ## Permissões Granulares (Roles)
+    A partir da v1.3.0, o SuperAdmin pode criar **roles personalizadas**
+    com permissões granulares usando POST /admin/create-role/ + permission_ids.
+
+    Para listar todas as permissões disponíveis: GET /admin/permissions/
+  version: "1.3.0"
+  contact:
+    name: Degusta Support
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://degusta.onrender.com/api
+    description: Production server
+  - url: http://localhost:8000/api
+    description: Development server
+
+tags:
+  - name: Autenticação (Público)
+    description: Endpoints de autenticação pública
+  - name: Cliente
+    description: Endpoints para utilizadores autenticados
+  - name: Admin - Produtos
+    description: Gestão de produtos
+  - name: Admin - Pedidos
+    description: Gestão de pedidos
+  - name: Admin - Categorias
+    description: Gestão de categorias
+  - name: Admin - Motoboys
+    description: Gestão de entregadores
+  - name: Admin - Marketing
+    description: Gestão de campanhas de marketing
+  - name: Admin - Cupons
+    description: Gestão de cupons de desconto
+  - name: Admin - Estatísticas
+    description: Dashboards e relatórios
+  - name: Admin - Exportação
+    description: Exportação de dados
+  - name: SuperAdmin
+    description: Gestão de admins, roles e SMS
+  - name: SSE (Tempo Real)
+    description: Server-Sent Events para notificações em tempo real
+
+paths:
+  # ============================================================================
+  # AUTENTICAÇÃO (PÚBLICO)
+  # ============================================================================
+  /auth/register/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: Registar cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, name, phone, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                name:
+                  type: string
+                  example: João Silva
+                phone:
+                  type: string
+                  description: "9 dígitos (formato Angola, sem +244)"
+                  example: "923000001"
+                password:
+                  type: string
+                  minLength: 8
+                  example: SecurePass123
+      responses:
+        "201":
+          description: Conta criada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  email: { type: string }
+                  name: { type: string }
+                  phone: { type: string }
+        "400":
+          description: Dados inválidos (email/telefone já existe)
+
+  /auth/token/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: Login de cliente (obter JWT)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone:
+                  type: string
+                  example: "923000001"
+                password:
+                  type: string
+                  example: SecurePass123
+      responses:
+        "200":
+          description: Tokens JWT
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access:
+                    type: string
+                    description: Access token (7 dias)
+                  refresh:
+                    type: string
+                    description: Refresh token (30 dias)
+        "401":
+          description: Credenciais inválidas
+
+  /auth/token/refresh/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: Renovar access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh]
+              properties:
+                refresh:
+                  type: string
+                  example: eyJ0eXAiOiJKV1QiLCJhbGc...
+      responses:
+        "200":
+          description: Novo access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access: { type: string }
+
+  /auth/admin/login/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: Login de admin (obter JWT com role)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone:
+                  type: string
+                  example: "923999999"
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Tokens JWT com role
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access: { type: string }
+                  refresh: { type: string }
+                  role:
+                    type: string
+                    description: Nome da role (SUPERADMIN, ADMIN, etc)
+
+  /admin/create-superadmin/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: Criar SuperAdmin inicial
+      description: Sem autenticação (apenas para setup inicial do sistema)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, name, phone, password]
+              properties:
+                email: { type: string, format: email }
+                name: { type: string }
+                phone: { type: string, description: "9 dígitos" }
+                password: { type: string }
+      responses:
+        "201":
+          description: SuperAdmin criado
+
+  /auth/password-reset-request-sms/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: "Passo 1: Solicitar reset de password via SMS"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  description: Telefone do utilizador
+      responses:
+        "200":
+          description: Código SMS enviado
+
+  /auth/password-reset-verify/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: "Passo 2: Verificar código SMS"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, token]
+              properties:
+                phone:
+                  type: string
+                token:
+                  type: string
+                  description: Código de 6 dígitos recebido por SMS
+      responses:
+        "200":
+          description: Código verificado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reset_token:
+                    type: string
+                    description: JWT (5min) para confirmar a troca
+
+  /auth/password-reset-confirm/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: "Passo 3: Confirmar nova password"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reset_token, new_password]
+              properties:
+                reset_token:
+                  type: string
+                  description: JWT obtido no passo de verificação
+                new_password:
+                  type: string
+                  minLength: 8
+      responses:
+        "200":
+          description: Password alterada com sucesso
+
+  /get-products/:
+    get:
+      tags: [Autenticação (Público)]
+      summary: Listar todos os produtos
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /search-products/:
+    get:
+      tags: [Autenticação (Público)]
+      summary: Pesquisar produtos por nome
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+          example: pizza
+      responses:
+        "200":
+          description: Resultados da pesquisa
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}/:
+    get:
+      tags: [Autenticação (Público)]
+      summary: Detalhe do produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Produto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Produto não encontrado
+
+  /admin/marketing/active:
+    get:
+      tags: [Autenticação (Público)]
+      summary: Listar campanhas de marketing ativas
+      responses:
+        "200":
+          description: Lista de campanhas ativas
+
+  /sources/:
+    post:
+      tags: [Autenticação (Público)]
+      summary: Registar evento de origem/referral
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source_name:
+                  type: string
+                  example: Google Ads
+                user_phone: { type: string }
+      responses:
+        "201":
+          description: Evento registado
+
+  /categories/:
+    get:
+      tags: [Autenticação (Público)]
+      summary: Listar categorias
+      responses:
+        "200":
+          description: Lista de categorias
+
+  /coupons/validate/:
+    get:
+      tags: [Autenticação (Público)]
+      summary: Validar cupão de desconto
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cupão válido
+
+  # ============================================================================
+  # CLIENTE
+  # ============================================================================
+  /auth/logout/:
+    post:
+      tags: [Cliente]
+      summary: Terminar sessão (blacklist refresh token)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh]
+              properties:
+                refresh:
+                  type: string
+      responses:
+        "205":
+          description: Logout efetuado
+
+  /auth/me/:
+    get:
+      tags: [Cliente]
+      summary: Obter perfil do utilizador autenticado
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Perfil do utilizador
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/user/update/{id}/:
+    put:
+      tags: [Cliente]
+      summary: Atualizar dados do utilizador
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                name: { type: string }
+                phone: { type: string }
+                password: { type: string }
+                cargo: { type: string }
+      responses:
+        "200":
+          description: Dados atualizados
+
+  /auth/user/delete/{id}/:
+    delete:
+      tags: [Cliente]
+      summary: Eliminar conta de utilizador
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Conta eliminada
+
+  /my-notifications/:
+    get:
+      tags: [Cliente]
+      summary: Listar notificações do utilizador
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: Lista de notificações
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count: { type: integer }
+                  next: { type: string, nullable: true }
+                  previous: { type: string, nullable: true }
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+
+  /mark-all-notifications-read/:
+    post:
+      tags: [Cliente]
+      summary: Marcar todas as notificações como lidas
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Notificações marcadas como lidas
+
+  /mark-notification-read/{id}/:
+    post:
+      tags: [Cliente]
+      summary: Marcar notificação específica como lida
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Notificação marcada como lida
+
+  /my-orders/:
+    get:
+      tags: [Cliente]
+      summary: Histórico de pedidos do utilizador
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /checkout/:
+    post:
+      tags: [Cliente]
+      summary: Criar novo pedido
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_method, delivery_address, items]
+              properties:
+                payment_method:
+                  type: string
+                  enum: [multicaixa_express, referencia, cartao_tpa, em_mao]
+                  example: multicaixa_express
+                delivery_address:
+                  type: string
+                  example: "Rua Exemplo 123, Luanda"
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product: { type: integer }
+                      qty: { type: integer }
+                coupon_code:
+                  type: string
+                  example: SUMMER10
+      responses:
+        "201":
+          description: Pedido criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}/:
+    get:
+      tags: [Cliente]
+      summary: Detalhe do pedido (com items e fatura)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Detalhe do pedido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDetail"
+
+  /my-addresses/:
+    get:
+      tags: [Cliente]
+      summary: Listar moradas do utilizador
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de moradas
+
+  /my-addresses/{id}/update/:
+    put:
+      tags: [Cliente]
+      summary: Atualizar morada
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /my-addresses/{id}/delete/:
+    delete:
+      tags: [Cliente]
+      summary: Eliminar morada
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  # ============================================================================
+  # ADMIN - PRODUTOS
+  # ============================================================================
+  /admin/product/:
+    post:
+      tags: [Admin - Produtos]
+      summary: Criar produto
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, price, stock]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                price: { type: number }
+                stock: { type: integer }
+                category: { type: integer }
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Produto criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /admin/product/{id}/:
+    put:
+      tags: [Admin - Produtos]
+      summary: Atualizar produto
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                price: { type: number }
+                stock: { type: integer }
+                category: { type: integer }
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Produto atualizado
+
+  /admin/product/{id}/delete/:
+    delete:
+      tags: [Admin - Produtos]
+      summary: Eliminar produto
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Produto eliminado
+
+  # ============================================================================
+  # ADMIN - PEDIDOS
+  # ============================================================================
+  /admin/orders/:
+    get:
+      tags: [Admin - Pedidos]
+      summary: Listar todos os pedidos
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, accepted, rejected, on_the_way, delivered, canceled]
+        - name: customer
+          in: query
+          schema: { type: integer }
+        - name: date_from
+          in: query
+          schema: { type: string, format: date }
+        - name: date_to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Lista de pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /admin/order/{id}/advance/:
+    post:
+      tags: [Admin - Pedidos]
+      summary: Avançar status do pedido
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Status avançado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  status: { type: string }
+                  message: { type: string }
+
+  /admin/order/{id}/reject/:
+    post:
+      tags: [Admin - Pedidos]
+      summary: Rejeitar pedido
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Pedido rejeitado
+
+  /orders/{order_id}/send-to-courier/:
+    post:
+      tags: [Admin - Pedidos]
+      summary: Atribuir pedido a motoboy
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courier_id]
+              properties:
+                courier_id: { type: integer }
+      responses:
+        "200":
+          description: Pedido enviado ao motoboy
+
+  # ============================================================================
+  # ADMIN - CATEGORIAS
+  # ============================================================================
+  /admin/categories/create/:
+    post:
+      tags: [Admin - Categorias]
+      summary: Criar categoria
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, example: Pizzas }
+      responses:
+        "201":
+          description: Categoria criada
+
+  /admin/categories/{id}/update/:
+    put:
+      tags: [Admin - Categorias]
+      summary: Atualizar categoria
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+      responses:
+        "200":
+          description: Categoria atualizada
+
+  /admin/categories/{id}/delete/:
+    delete:
+      tags: [Admin - Categorias]
+      summary: Eliminar categoria
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Categoria eliminada
+
+  # ============================================================================
+  # ADMIN - MOTOBOYS
+  # ============================================================================
+  /admin/motoboys/:
+    get:
+      tags: [Admin - Motoboys]
+      summary: Listar motoboys
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de motoboys
+    post:
+      tags: [Admin - Motoboys]
+      summary: Criar motoboy
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, name, phone, password]
+              properties:
+                email: { type: string }
+                name: { type: string }
+                phone: { type: string }
+                password: { type: string }
+      responses:
+        "201":
+          description: Motoboy criado
+
+  /admin/update-motoboy/{id}/:
+    put:
+      tags: [Admin - Motoboys]
+      summary: Atualizar motoboy
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/delete-motoboy/{id}/:
+    delete:
+      tags: [Admin - Motoboys]
+      summary: Eliminar motoboy
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Motoboy eliminado
+
+  # ============================================================================
+  # ADMIN - MARKETING
+  # ============================================================================
+  /admin/marketing/create/:
+    post:
+      tags: [Admin - Marketing]
+      summary: Criar campanha de marketing
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, discount_percentage, start_date, end_date]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                discount_percentage: { type: number }
+                start_date: { type: string, format: date }
+                end_date: { type: string, format: date }
+                is_active: { type: boolean, default: true }
+      responses:
+        "201":
+          description: Campanha criada
+
+  /admin/marketing/:
+    get:
+      tags: [Admin - Marketing]
+      summary: Listar todas as campanhas
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de campanhas
+
+  /admin/marketing/{id}/:
+    get:
+      tags: [Admin - Marketing]
+      summary: Detalhe da campanha
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/marketing/{id}/update/:
+    put:
+      tags: [Admin - Marketing]
+      summary: Atualizar campanha
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/marketing/{id}/delete/:
+    delete:
+      tags: [Admin - Marketing]
+      summary: Eliminar campanha
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Campanha eliminada
+
+  /admin/marketing/{id}/add-products/:
+    post:
+      tags: [Admin - Marketing]
+      summary: Adicionar produtos à campanha
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [products]
+              properties:
+                products:
+                  type: array
+                  items: { type: integer }
+                  example: [1, 2, 3]
+      responses:
+        "200":
+          description: Produtos adicionados
+
+  /admin/marketing/{id}/activate/:
+    post:
+      tags: [Admin - Marketing]
+      summary: Ativar campanha
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Campanha ativada
+
+  /admin/marketing/{id}/deactivate/:
+    post:
+      tags: [Admin - Marketing]
+      summary: Desativar campanha
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Campanha desativada
+
+  # ============================================================================
+  # ADMIN - CUPONS
+  # ============================================================================
+  /admin/coupons/:
+    get:
+      tags: [Admin - Cupons]
+      summary: Listar cupons
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de cupons
+
+  /admin/coupons/create/:
+    post:
+      tags: [Admin - Cupons]
+      summary: Criar cupão
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, discount_percent, expires_at]
+              properties:
+                code: { type: string, example: SUMMER10 }
+                discount_percent: { type: number }
+                max_uses: { type: integer, default: 100 }
+                expires_at: { type: string, format: date-time }
+                products:
+                  type: array
+                  items: { type: integer }
+      responses:
+        "201":
+          description: Cupão criado
+
+  /admin/coupons/{id}/update/:
+    put:
+      tags: [Admin - Cupons]
+      summary: Atualizar cupão
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/coupons/{id}/delete/:
+    delete:
+      tags: [Admin - Cupons]
+      summary: Eliminar cupão
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Cupão eliminado
+
+  # ============================================================================
+  # ADMIN - ESTATÍSTICAS
+  # ============================================================================
+  /admin/stats/weekly/:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Dashboard semanal
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Estatísticas semanais
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResponse"
+
+  /admin/stats/monthly/:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Dashboard mensal
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Estatísticas mensais
+
+  /admin/stats/annual/:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Dashboard anual
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Estatísticas anuais
+
+  /admin/stats/daily/:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Dashboard diário
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Estatísticas diárias
+
+  /admin/most-active-users:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Top 10 clientes mais ativos
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de clientes mais ativos
+
+  /admin/most-inactive-users:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Top 10 clientes menos ativos
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de clientes menos ativos
+
+  /admin/liked-products:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Produtos mais pedidos
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de produtos mais pedidos
+
+  # ============================================================================
+  # ADMIN - EXPORTAÇÃO
+  # ============================================================================
+  /admin/export/orders/:
+    get:
+      tags: [Admin - Exportação]
+      summary: Exportar pedidos (CSV)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Ficheiro CSV
+
+  /admin/export/products/:
+    get:
+      tags: [Admin - Exportação]
+      summary: Exportar produtos (CSV)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Ficheiro CSV
+
+  /admin/export/users/:
+    get:
+      tags: [Admin - Exportação]
+      summary: Exportar utilizadores (CSV)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Ficheiro CSV
+
+  # ============================================================================
+  # ADMIN - TICKETS DE COZINHA
+  # ============================================================================
+  /admin/tickets/:
+    get:
+      tags: [Admin - Pedidos]
+      summary: Listar tickets de cozinha
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de tickets
+
+  /admin/tickets/{id}/:
+    get:
+      tags: [Admin - Pedidos]
+      summary: Detalhe do ticket
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/tickets/{id}/preview/:
+    get:
+      tags: [Admin - Pedidos]
+      summary: Preview do ticket
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/tickets/{id}/print/:
+    get:
+      tags: [Admin - Pedidos]
+      summary: Versão para impressão do ticket
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+
+  /admin/tickets/{id}/mark-printed/:
+    post:
+      tags: [Admin - Pedidos]
+      summary: Marcar ticket como impresso
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Ticket marcado como impresso
+
+  /admin/sources/:
+    get:
+      tags: [Admin - Estatísticas]
+      summary: Estatísticas de fontes/referral
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Estatísticas agregadas por fonte
+
+  # ============================================================================
+  # SUPERADMIN
+  # ============================================================================
+  /auth/admin/register/:
+    post:
+      tags: [SuperAdmin]
+      summary: Criar novo admin
+      description: Se role não for fornecida, assume a role ADMIN
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, name, phone, password]
+              properties:
+                email: { type: string, format: email }
+                name: { type: string }
+                phone:
+                  type: string
+                  description: "9 dígitos (formato Angola)"
+                  example: "923000001"
+                cargo:
+                  type: string
+                  description: Cargo/função do admin
+                role:
+                  type: integer
+                  description: ID da role a atribuir
+                  example: 3
+                password:
+                  type: string
+                  writeOnly: true
+      responses:
+        "201":
+          description: Admin criado
+
+  /admin/list:
+    get:
+      tags: [SuperAdmin]
+      summary: Listar admins
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de admins
+
+  /admin/update/{id}/:
+    put:
+      tags: [SuperAdmin]
+      summary: Atualizar admin
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                name: { type: string }
+                phone: { type: string }
+                cargo: { type: string }
+      responses:
+        "200":
+          description: Admin atualizado
+
+  /admin/delete/{id}/:
+    delete:
+      tags: [SuperAdmin]
+      summary: Eliminar admin
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Admin eliminado
+
+  /admin/create-role/:
+    post:
+      tags: [SuperAdmin]
+      summary: Criar role com permissões
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: DELIVERY_MANAGER
+                permission_ids:
+                  type: array
+                  description: IDs das permissões a atribuir
+                  items: { type: integer }
+                  example: [1, 2, 3, 5, 6]
+      responses:
+        "201":
+          description: Role criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+
+  /admin/roles/:
+    get:
+      tags: [SuperAdmin]
+      summary: Listar todas as roles
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Role"
+
+  /admin/roles/{id}/:
+    put:
+      tags: [SuperAdmin]
+      summary: Atualizar role
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: SUPPORT_AGENT
+                permission_ids:
+                  type: array
+                  description: Substitui todas as permissões
+                  items: { type: integer }
+                  example: [1, 6, 12, 13]
+      responses:
+        "200":
+          description: Role atualizada
+
+  /admin/roles/{id}/delete/:
+    delete:
+      tags: [SuperAdmin]
+      summary: Eliminar role
+      description: "Cuidado: utilizadores com esta role ficam sem role atribuída"
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Role eliminada
+
+  /admin/permissions/:
+    get:
+      tags: [SuperAdmin]
+      summary: Listar todas as permissões disponíveis
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Lista de permissões
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Permission"
+
+  /admin/send-massive-sms:
+    post:
+      tags: [SuperAdmin]
+      summary: Enviar SMS em massa
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string }
+                target:
+                  type: string
+                  enum: [active, inactive, all]
+                  default: all
+                days:
+                  type: integer
+                  description: "Dias para considerar cliente ativo/inativo"
+                  default: 30
+      responses:
+        "201":
+          description: SMS enviados
+
+  # ============================================================================
+  # SSE - TEMPO REAL
+  # ============================================================================
+  /sse/ticket/:
+    post:
+      tags: [SSE (Tempo Real)]
+      summary: Gerar ticket SSE
+      description: Gera ticket de uso único (30s) para conectar ao stream SSE
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: channel
+          in: query
+          schema:
+            type: string
+            enum: [notifications, admin_stats]
+            default: notifications
+      responses:
+        "200":
+          description: Ticket gerado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ticket: { type: string }
+                  expires_in: { type: integer, example: 30 }
+
+  /sse/notifications/:
+    get:
+      tags: [SSE (Tempo Real)]
+      summary: Stream de notificações
+      description: "Conectar via EventSource com ?ticket=<TICKET> ou ?token=<JWT>"
+      parameters:
+        - name: ticket
+          in: query
+          schema: { type: string }
+        - name: token
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: SSE stream (text/event-stream)
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /sse/admin/stats/:
+    get:
+      tags: [SSE (Tempo Real)]
+      summary: Stream de estatísticas admin
+      description: "Apenas staff. Conectar via EventSource com ?ticket=<TICKET>"
+      parameters:
+        - name: ticket
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: SSE stream (text/event-stream)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "Token JWT obtido via /auth/admin/login/ ou /auth/token/"
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        name: { type: string }
+        phone: { type: string }
+        cargo: { type: string, nullable: true }
+        is_active: { type: boolean }
+        is_staff: { type: boolean }
+        data_joined: { type: string, format: date-time }
+        role:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            name: { type: string }
+
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string, nullable: true }
+        price: { type: string }
+        stock: { type: integer }
+        category: { type: integer, nullable: true }
+        image: { type: string, format: url, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        customer: { type: integer }
+        status:
+          type: string
+          enum: [pending, accepted, rejected, on_the_way, delivered, canceled]
+        total: { type: string }
+        delivery_address: { type: string }
+        payment_method: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    OrderDetail:
+      allOf:
+        - $ref: "#/components/schemas/Order"
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  product: { type: integer }
+                  qty: { type: integer }
+                  price: { type: string }
+            invoice:
+              type: object
+              nullable: true
+              properties:
+                id: { type: integer }
+                invoice_number: { type: string }
+                pdf_url: { type: string, format: url, nullable: true }
+
+    Notification:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        content: { type: string }
+        is_read: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    StatsResponse:
+      type: object
+      properties:
+        cards:
+          type: object
+          properties:
+            total_sales:
+              type: object
+              properties:
+                value: { type: number }
+                trend: { type: number }
+                trend_type: { type: string, enum: [up, down] }
+                period: { type: string }
+            customers:
+              type: object
+              properties:
+                value: { type: integer }
+                trend: { type: number }
+                trend_type: { type: string }
+                period: { type: string }
+            todays_orders:
+              type: object
+              properties:
+                value: { type: integer }
+                trend: { type: number }
+                trend_type: { type: string }
+                period: { type: string }
+            completion_rate:
+              type: object
+              properties:
+                value: { type: number }
+                period: { type: string }
+        daily_sales:
+          type: array
+          items:
+            type: object
+            properties:
+              day: { type: string }
+              total: { type: number }
+              count: { type: integer }
+
+    Role:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Permission"
+
+    Permission:
+      type: object
+      properties:
+        id: { type: integer }
+        codename:
+          type: string
+          description: Identificador único interno
+          example: view_weekly_stats
+        name:
+          type: string
+          description: Nome legível para exibição
+          example: Ver estatísticas semanais
+        description:
+          type: string
+          description: Descrição detalhada da permissão
+
+security:
+  - BearerAuth: []

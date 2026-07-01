@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
 import { TeamSwitcher } from "@/components/team-switcher";
@@ -36,10 +34,6 @@ export function AppSidebar(
   const allowedNavItems = navConfig.filter((item) =>
     can(userRole, item.permission as PermissionKey)
   );
-
-  console.log("ROLE:", userRole);
-  console.log("ALLOWED ITEMS:", allowedNavItems);
-  // console.log("USER:", user);
 
   return (
     <Sidebar collapsible="icon" {...props}>

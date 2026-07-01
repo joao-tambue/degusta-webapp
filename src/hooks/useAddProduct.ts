@@ -2,32 +2,26 @@ import { useRef, useState } from "react"
 import axios from "axios"
 import { productsService } from "@/services/products.service"
 import { notify } from "@/lib/notification"
+import type { ProductFormData } from "@/components/products/types/product"
 
-type FormData = {
-  name: string
-  description: string
-  price: string
-  stock: string
-  imagePreview: string
-}
-
-const INITIAL_FORM: FormData = {
+const INITIAL_FORM: ProductFormData = {
   name: "",
   description: "",
   price: "",
   stock: "",
+  category: "",
   imagePreview: "",
 }
 
 export function useAddProduct(onClose: () => void) {
-  const [formData, setFormData] = useState<FormData>(INITIAL_FORM)
+  const [formData, setFormData] = useState<ProductFormData>(INITIAL_FORM)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
@@ -46,7 +40,7 @@ export function useAddProduct(onClose: () => void) {
   }
 
   const handleSubmit = async () => {
-    const { name, description, price, stock } = formData
+    const { name, description, price, stock, category } = formData
 
     if (!name || !description || !price || !stock || !selectedFile) {
       notify.warning("Preencha todos os campos obrigatórios!")
@@ -55,7 +49,7 @@ export function useAddProduct(onClose: () => void) {
 
     setLoading(true)
     try {
-      await productsService.create({ name, description, price, stock, image: selectedFile })
+      await productsService.create({ name, description, price, stock, category, image: selectedFile })
       notify.success("Produto adicionado com sucesso!")
       onClose()
     } catch (error: unknown) {

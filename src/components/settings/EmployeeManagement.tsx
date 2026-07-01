@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Briefcase, Calendar, Trash2, Loader2 } from "lucide-react";
+import { Mail, Briefcase, Calendar, Trash2, Loader2, Download } from "lucide-react";
 
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
@@ -21,6 +21,7 @@ import {
 
 import { AddEmployeeDialog } from "./_components/AddEmployeeDialog";
 import { useAdmins } from "@/hooks/use-admins";
+import { exportService } from "@/services/export.service";
 
 function EmployeeCardSkeleton() {
   return (
@@ -97,7 +98,15 @@ export function EmployeeManagement() {
           <span className="font-medium text-black">{admins.length}</span>{" "}
           funcionários
         </p>
-        <AddEmployeeDialog />
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportService.users}
+            className="flex items-center gap-2 border border-gray-200 text-gray-700 rounded px-3 py-2 text-xs sm:text-sm hover:bg-gray-50"
+          >
+            <Download size={14} /> Exportar CSV
+          </button>
+          <AddEmployeeDialog />
+        </div>
       </div>
 
       {/* Grid */}
@@ -132,8 +141,7 @@ export function EmployeeManagement() {
                           }
                           className="text-xs mt-0.5"
                         >
-                          {/* {admin.role?.name ?? "—"} */}
-                          {admin.email}
+                          {admin.role?.name ?? "—"}
                         </Badge>
                       </div>
                     </div>

@@ -19,11 +19,20 @@ export interface CreateMarketingPostDTO {
   end_date?: string;
 }
 
+export interface UpdateMarketingPostDTO extends CreateMarketingPostDTO {
+  description?: string;
+}
+
 // Resposta bruta da API — isolada aqui para não vazar para fora do módulo
 export interface MarketingApiResponse {
   id: string;
   title: string;
   cover: string;
+  description?: string;
+  discount_percent?: number;
+  start_date?: string;
+  end_date?: string;
+  is_active?: boolean;
 }
 
 export interface Campaign {

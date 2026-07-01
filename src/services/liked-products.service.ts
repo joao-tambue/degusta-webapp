@@ -1,7 +1,8 @@
 import { api } from "@/lib/axions";
 
 export interface LikedProductRaw {
-  product: number;
+  product_id: number;
+  name: string;
   total: number;
 }
 
@@ -10,7 +11,7 @@ export interface LikedProductsResponse {
 }
 
 export interface LikedProduct {
-  product: number;
+  product_id: number;
   name: string;
   total: number;
 }

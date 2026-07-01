@@ -14,8 +14,10 @@ export const marketingService = {
       id: item.id,
       title: item.title,
       cover: item.cover,
-      startDate: new Date().toISOString(),
-      endDate: new Date().toISOString(),
+      description: item.description,
+      discount: item.discount_percent,
+      startDate: item.start_date ?? new Date().toISOString(),
+      endDate: item.end_date ?? new Date().toISOString(),
     }));
   },
 
@@ -46,6 +48,39 @@ export const marketingService = {
 
   async delete(id: string): Promise<void> {
     await api.delete(`/admin/marketing/${id}/delete/`);
+  },
+
+  async getById(id: string): Promise<MarketingPost> {
+    const { data } = await api.get<MarketingApiResponse>(`/admin/marketing/${id}/`);
+    return {
+      id: data.id,
+      title: data.title,
+      cover: data.cover,
+      description: data.description,
+      discount: data.discount_percent,
+      startDate: data.start_date ?? new Date().toISOString(),
+      endDate: data.end_date ?? new Date().toISOString(),
+    };
+  },
+
+  async update(id: string, data: CreateMarketingPostDTO): Promise<void> {
+    const formData = new FormData();
+    if (data.title) formData.append("title", data.title);
+    if (data.cover) formData.append("cover", data.cover);
+    if (data.start_date)
+      formData.append("start_date", formatDateToApi(data.start_date));
+    if (data.end_date)
+      formData.append("end_date", formatDateToApi(data.end_date));
+    if (data.discount_percent !== undefined)
+      formData.append("discount_percent", String(data.discount_percent));
+
+    await api.put(`/admin/marketing/${id}/update/`, formData, {
+      headers: { "Content-Type": undefined },
+    });
+  },
+
+  async deactivate(id: string): Promise<void> {
+    await api.post(`/admin/marketing/${id}/deactivate/`);
   },
 
   async addProducts(marketingId: string, productIds: number[]): Promise<void> {

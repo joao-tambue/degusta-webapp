@@ -29,7 +29,15 @@ export function ChartPieSources() {
     return <ChartPieSkeleton />
   }
 
-  const chartConfig: ChartConfig = data!.reduce(
+  if (!data) {
+    return (
+      <div className="bg-white w-full max-w-full py-4 px-4 sm:py-5 rounded-lg flex items-center justify-center h-[300px]">
+        <p className="text-gray-400 text-sm">Nenhum dado disponível</p>
+      </div>
+    )
+  }
+
+  const chartConfig: ChartConfig = data.reduce(
     (acc, item, index) => {
       acc[item.name] = {
         label: item.name,

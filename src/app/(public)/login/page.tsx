@@ -1,4 +1,15 @@
-import { LoginForm } from "@/components/LoginForm";
+import dynamic from "next/dynamic";
+
+const LoginForm = dynamic(
+  () => import("@/components/LoginForm").then((m) => ({ default: m.LoginForm })),
+  {
+    loading: () => (
+      <div className="flex min-h-svh items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-[#FF8901]" />
+      </div>
+    ),
+  }
+);
 
 export default function LoginPage() {
   return (

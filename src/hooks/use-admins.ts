@@ -21,17 +21,35 @@ export function useAdmins() {
   });
 
   const registerMutation = useMutation({
-    mutationFn: (data: AddEmployeeFormData) =>
-      adminService.register({ ...data, role: 2 }), // 2 = ADMIN por defeito
+    mutationFn: (data: AddEmployeeFormData) => {
+      const payload = { ...data, role: data.role_id ?? 2 };
+      delete payload.role_id;
+      payload.cargo = payload.cargo || undefined;
+      return adminService.register(payload);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ADMINS_KEY });
       notify.success("Funcionário adicionado com sucesso!");
     },
-    onError: (error: { response?: { data?: { detail?: string; message?: string } } }) => {
-      const message =
-        error?.response?.data?.detail ??
-        error?.response?.data?.message ??
-        "Erro ao adicionar funcionário.";
+    onError: (error: { response?: { data?: Record<string, unknown> } }) => {
+      const data = error?.response?.data;
+      let message = "Erro ao adicionar funcionário.";
+
+      if (typeof data === "object" && data !== null) {
+        if (typeof data.detail === "string") {
+          message = data.detail;
+        } else if (typeof data.message === "string") {
+          message = data.message;
+        } else {
+          const firstKey = Object.keys(data)[0];
+          const firstValue = data[firstKey];
+          if (Array.isArray(firstValue)) {
+            message = `${firstKey}: ${firstValue[0]}`;
+          }
+        }
+      }
+
+      console.error("Register admin error:", data);
       notify.error(message);
     },
   });

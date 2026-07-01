@@ -5,6 +5,16 @@ export type Product = {
   price: number
   stock: number
   image: string
+  category: number | null
+}
+
+export type ProductFormData = {
+  name: string
+  description: string
+  price: string
+  stock: string
+  category: string
+  imagePreview: string
 }
 
 export type WsProductEvent = {

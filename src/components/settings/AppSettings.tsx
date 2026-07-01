@@ -1,4 +1,4 @@
-import type { AppConfig } from '@/types/interfaces';
+import { useState } from 'react';
 import { Card } from '../ui/card';
 import { Label } from '../ui/label';
 import { Input } from '../ui/input';
@@ -7,13 +7,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Button } from '../ui/button';
 import { Save, Globe, DollarSign, Bell, Shield, AlertTriangle } from 'lucide-react';
 import { notify } from "@/lib/notification";
+import { initialConfig } from '@/config/initialConfig';
 
-interface AppSettingsProps {
-  config: AppConfig;
-  onUpdate: (updates: Partial<AppConfig>) => void;
-}
+export function AppSettings() {
+  const [config, setConfig] = useState(initialConfig);
 
-export function AppSettings({ config, onUpdate }: AppSettingsProps) {
+  function update(updates: Partial<typeof config>) {
+    setConfig((prev) => ({ ...prev, ...updates }));
+  }
+
   const handleSave = () => {
     notify.success('Configurações salvas com sucesso!');
   };
@@ -37,7 +39,7 @@ export function AppSettings({ config, onUpdate }: AppSettingsProps) {
               <Input
                 id="appName"
                 value={config.appName}
-                onChange={(e) => onUpdate({ appName: e.target.value })}
+                onChange={(e) => update({ appName: e.target.value })}
               />
             </div>
 
@@ -48,7 +50,7 @@ export function AppSettings({ config, onUpdate }: AppSettingsProps) {
               </Label>
               <Select
                 value={config.currency}
-                onValueChange={(value) => onUpdate({ currency: value })}
+                onValueChange={(value) => update({ currency: value })}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -82,7 +84,7 @@ export function AppSettings({ config, onUpdate }: AppSettingsProps) {
               <Switch
                 id="emailNotifications"
                 checked={config.emailNotifications}
-                onCheckedChange={(checked) => onUpdate({ emailNotifications: checked })}
+                onCheckedChange={(checked) => update({ emailNotifications: checked })}
               />
             </div>
 
@@ -99,7 +101,7 @@ export function AppSettings({ config, onUpdate }: AppSettingsProps) {
               <Switch
                 id="twoFactorAuth"
                 checked={config.twoFactorAuth}
-                onCheckedChange={(checked) => onUpdate({ twoFactorAuth: checked })}
+                onCheckedChange={(checked) => update({ twoFactorAuth: checked })}
               />
             </div>
           </div>
@@ -126,7 +128,7 @@ export function AppSettings({ config, onUpdate }: AppSettingsProps) {
               <Switch
                 id="maintenanceMode"
                 checked={config.maintenanceMode}
-                onCheckedChange={(checked) => onUpdate({ maintenanceMode: checked })}
+                onCheckedChange={(checked) => update({ maintenanceMode: checked })}
               />
             </div>
           </div>

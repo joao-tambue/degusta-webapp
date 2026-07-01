@@ -1,48 +1,42 @@
-export enum Role {
-  SUPERADMIN = "SUPERADMIN",
-  ADMIN = "ADMIN",
-}
+export type PermissionKey = "DASHBOARD" | "PRODUCTS" | "MARKETING" | "MOTOBOYS" | "SETTINGS" | "TICKETS";
 
 /**
- * Maps each feature key to the roles that are allowed to access it.
- * Add new features here — the rest of the app picks them up automatically.
+ * Maps role names to the sidebar features they can access.
+ * Add new roles here as you create them in the backend.
  */
-export const permissions = {
-  DASHBOARD: [Role.ADMIN, Role.SUPERADMIN],
-  PRODUCTS: [Role.ADMIN, Role.SUPERADMIN],
-  MARKETING: [Role.SUPERADMIN],
-  MOTOBOYS: [Role.SUPERADMIN],
-  SETTINGS: [Role.SUPERADMIN],
-} as const satisfies Record<string, Role[]>;
-
-export type PermissionKey = keyof typeof permissions;
+export const ROLE_FEATURES: Record<PermissionKey, string[]> = {
+  DASHBOARD: ["SUPERADMIN", "ADMIN", "MARKETING"],
+  PRODUCTS: ["SUPERADMIN", "ADMIN"],
+  MARKETING: ["SUPERADMIN", "MARKETING"],
+  MOTOBOYS: ["SUPERADMIN"],
+  SETTINGS: ["SUPERADMIN"],
+  TICKETS: ["SUPERADMIN", "ADMIN", "MARKETING"],
+};
 
 /**
  * Returns true if the given role is allowed to access the feature.
  *
  * @example
- *   can(Role.ADMIN, "MARKETING")   // false
- *   can(Role.SUPERADMIN, "SETTINGS") // true
+ *   can("ADMIN", "MARKETING")    // false
+ *   can("SUPERADMIN", "MARKETING") // true
+ *   can("MARKETING", "MARKETING")   // true
  */
 export function can(
-  userRole: Role | string | null | undefined,
+  userRole: string | null | undefined,
   feature: PermissionKey,
 ): boolean {
   if (!userRole) return false;
-  return (permissions[feature] as string[]).includes(userRole);
+  return ROLE_FEATURES[feature].includes(userRole);
 }
 
 /**
- * Returns all permission keys the given role has access to.
- *
- * @example
- *   getAllowed(Role.ADMIN) // ["DASHBOARD", "PRODUCTS"]
+ * Returns all feature keys the given role has access to.
  */
 export function getAllowed(
-  userRole: Role | string | null | undefined,
+  userRole: string | null | undefined,
 ): PermissionKey[] {
   if (!userRole) return [];
-  return (Object.keys(permissions) as PermissionKey[]).filter((key) =>
-    (permissions[key] as string[]).includes(userRole),
+  return (Object.keys(ROLE_FEATURES) as PermissionKey[]).filter((key) =>
+    ROLE_FEATURES[key].includes(userRole),
   );
 }

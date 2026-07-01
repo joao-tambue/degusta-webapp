@@ -22,6 +22,7 @@ export function useInventory() {
   const [page, setPage] = useState(1)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [showModal, setShowModal] = useState(false)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const sourceRef = useRef<EventSource | null>(null)
 
@@ -49,33 +50,40 @@ export function useInventory() {
     const source = new EventSource(url)
     sourceRef.current = source
 
-    source.onmessage = (e) => {
+    source.addEventListener("product_created", (e) => {
       try {
         const data = JSON.parse(e.data) as SseEvent
-
-        if (data.event === "product_created") {
-          productsService.getById(data.id).then((fullProduct) => {
-            setItems((prev) => {
-              const exists = prev.some((p) => p.id === fullProduct.id)
-              if (exists) return prev
-              return [fullProduct, ...prev]
-            })
-          }).catch((err) => console.error("Erro ao buscar produto criado:", err))
-        }
-
-        if (data.event === "product_updated") {
-          setItems((prev) =>
-            prev.map((p) => (p.id === data.id ? mergeSseData(p, data) : p))
-          )
-        }
-
-        if (data.event === "product_deleted") {
-          setItems((prev) => prev.filter((p) => p.id !== data.id))
-        }
+        productsService.getById(data.id).then((fullProduct) => {
+          setItems((prev) => {
+            const exists = prev.some((p) => p.id === fullProduct.id)
+            if (exists) return prev
+            return [fullProduct, ...prev]
+          })
+        }).catch((err) => console.error("Erro ao buscar produto criado:", err))
       } catch {
-        console.warn("SSE: erro ao parsear evento de produto")
+        console.warn("SSE: erro ao parsear product_created")
       }
-    }
+    })
+
+    source.addEventListener("product_updated", (e) => {
+      try {
+        const data = JSON.parse(e.data) as SseEvent
+        setItems((prev) =>
+          prev.map((p) => (p.id === data.id ? mergeSseData(p, data) : p))
+        )
+      } catch {
+        console.warn("SSE: erro ao parsear product_updated")
+      }
+    })
+
+    source.addEventListener("product_deleted", (e) => {
+      try {
+        const data = JSON.parse(e.data) as SseEvent
+        setItems((prev) => prev.filter((p) => p.id !== data.id))
+      } catch {
+        console.warn("SSE: erro ao parsear product_deleted")
+      }
+    })
 
     source.onerror = () => {}
 
@@ -88,6 +96,16 @@ export function useInventory() {
   const updateProduct = async (id: number, data: Partial<Product>) => {
     const updated = await productsService.update(id, data)
     setItems((prev) => prev.map((item) => (item.id === id ? updated : item)))
+  }
+
+  const deleteProduct = async (id: number) => {
+    setDeletingId(id)
+    try {
+      await productsService.delete(id)
+      setItems((prev) => prev.filter((item) => item.id !== id))
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   const handleEdit = (product: Product) => setEditingProduct(product)
@@ -112,6 +130,8 @@ export function useInventory() {
     showModal,
     editingProduct,
     updateProduct,
+    deleteProduct,
+    deletingId,
     handleEdit,
     handleCloseEdit,
     handleOpenModal,
