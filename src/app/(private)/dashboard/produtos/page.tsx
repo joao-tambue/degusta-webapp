@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@radix-ui/react-separator";
 import {
@@ -11,6 +10,9 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { SkeletonInventoryTable } from "@/components/products/components/SkeletonInventoryTable";
+import { PermissionDenied } from "@/components/permissions/PermissionDenied";
+import { useAuthStore } from "@/store/useAuthStore";
+import { can } from "@/utils/permissions/rbac";
 
 const NavActions = dynamic(
   () => import("@/components/nav-actions").then((m) => ({ default: m.NavActions })),
@@ -23,7 +25,11 @@ const InventoryTable = dynamic(
 );
 
 export default function Produtos() {
-  const [title] = useState<string>("Produtos");
+  const user = useAuthStore((s) => s.user);
+
+  if (!can(user?.role ?? null, "PRODUCTS")) {
+    return <PermissionDenied feature="Produtos" />;
+  }
 
   return (
     <SidebarInset className="bg-[#F8F8F8]">
@@ -38,7 +44,7 @@ export default function Produtos() {
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbPage className="line-clamp-1">
-                  {title}
+                  Produtos
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>

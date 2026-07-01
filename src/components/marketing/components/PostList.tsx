@@ -6,6 +6,8 @@ import {
   Percent,
   Trash2,
   PackagePlus,
+  Pencil,
+  Power,
   Loader2,
 } from "lucide-react";
 
@@ -33,6 +35,8 @@ interface PostListProps {
   deletingId: string | null;
   onCreateNew: () => void;
   onDelete: (id: string) => Promise<void>;
+  onEdit: (post: MarketingPost) => void;
+  onDeactivate: (id: string) => Promise<void>;
   onAddProducts: (marketingId: string) => void;
 }
 
@@ -42,6 +46,8 @@ export function PostList({
   deletingId,
   onCreateNew,
   onDelete,
+  onEdit,
+  onDeactivate,
   onAddProducts,
 }: PostListProps) {
   if (isLoading) {
@@ -160,8 +166,34 @@ export function PostList({
                   className="flex-1 gap-2 bg-[#FF8901] hover:bg-[#e67b00]"
                 >
                   <PackagePlus className="w-4 h-4" />
-                  Adicionar Produtos
+                  Produtos
                 </Button>
+
+                <Button variant="ghost" size="icon" onClick={() => onEdit(post)}>
+                  <Pencil className="w-4 h-4 text-gray-600" />
+                </Button>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" disabled={deletingId === post.id}>
+                      <Power className="w-4 h-4 text-yellow-600" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Desativar Marketing</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Tem certeza que deseja desativar este marketing?
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={deletingId === post.id}>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => onDeactivate(post.id)} className="bg-yellow-500 hover:bg-yellow-600">
+                        Desativar
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

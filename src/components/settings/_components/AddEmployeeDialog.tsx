@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Loader2 } from "lucide-react";
 
@@ -15,26 +15,35 @@ import {
 } from "../../ui/dialog";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../ui/select";
 
 import {
   addEmployeeSchema,
   AddEmployeeFormData,
 } from "@/schemas/employee.schema";
 import { useAdmins } from "@/hooks/use-admins";
-
-// ─── Component ────────────────────────────────────────────────────────────────
+import { useRoles } from "@/hooks/useRoles";
 
 export function AddEmployeeDialog() {
   const [open, setOpen] = useState(false);
   const { register: registerAdmin, isRegistering } = useAdmins();
+  const { roles, isLoading: rolesLoading } = useRoles();
 
   const {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors },
   } = useForm<AddEmployeeFormData>({
     resolver: zodResolver(addEmployeeSchema),
+    defaultValues: { role_id: undefined },
   });
 
   const onSubmit = async (data: AddEmployeeFormData) => {
@@ -100,12 +109,50 @@ export function AddEmployeeDialog() {
             )}
           </div>
 
+          {/* Cargo */}
+          <div className="space-y-2">
+            <Label>Cargo</Label>
+            <Input placeholder="Ex: Gestor de Marketing" {...register("cargo")} />
+            {errors.cargo && (
+              <p className="text-sm text-red-500">{errors.cargo.message}</p>
+            )}
+          </div>
+
           {/* Senha */}
           <div className="space-y-2">
             <Label>Senha *</Label>
             <Input type="password" placeholder="********" {...register("password")} />
             {errors.password && (
               <p className="text-sm text-red-500">{errors.password.message}</p>
+            )}
+          </div>
+
+          {/* Perfil */}
+          <div className="space-y-2">
+            <Label>Perfil</Label>
+            <Controller
+              name="role_id"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={field.value != null ? String(field.value) : undefined}
+                  onValueChange={(v) => field.onChange(Number(v))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={rolesLoading ? "A carregar..." : "Selecionar perfil"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roles.map((role) => (
+                      <SelectItem key={role.id} value={String(role.id)}>
+                        {role.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.role_id && (
+              <p className="text-sm text-red-500">{errors.role_id.message}</p>
             )}
           </div>
 

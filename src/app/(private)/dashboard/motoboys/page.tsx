@@ -12,6 +12,9 @@ import {
 } from "@/components/ui/breadcrumb";
 import { SkeletonMotoboysTable } from "@/components/motoboy/components/SkeletonMotoboysTable";
 import { useMotoboys } from "@/hooks/useMotoboys";
+import { PermissionDenied } from "@/components/permissions/PermissionDenied";
+import { useAuthStore } from "@/store/useAuthStore";
+import { can } from "@/utils/permissions/rbac";
 
 const NavActions = dynamic(
   () => import("@/components/nav-actions").then((m) => ({ default: m.NavActions })),
@@ -58,6 +61,11 @@ type Motoboy = {
 };
 
 export default function Motoboys() {
+  const user = useAuthStore((s) => s.user);
+  if (!can(user?.role ?? null, "MOTOBOYS")) {
+    return <PermissionDenied feature="Motoboys" />;
+  }
+
   const [title] = useState<string>("Motoboys");
   const {
     motoboys,

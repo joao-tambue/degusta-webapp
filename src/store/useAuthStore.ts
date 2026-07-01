@@ -1,8 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-export type UserRole = "ADMIN" | "SUPERADMIN";
-
 export interface User {
   id: number;
   email: string;
@@ -11,7 +9,7 @@ export interface User {
   cargo: string | null;
   is_active: boolean;
   data_joined: string;
-  role: UserRole | null;
+  role: string | null;
 }
 
 interface AuthState {

@@ -13,7 +13,8 @@ import { SkeletonOrdersTable } from "@/components/skeletons/SkeletonOrdersTable"
 import { useRecentOrders } from "@/hooks/useRecentOrders";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { exportService } from "@/services/export.service";
+import { ArrowLeft, ShieldAlert, Download } from "lucide-react";
 
 const NavActions = dynamic(
   () => import("@/components/nav-actions").then((m) => ({ default: m.NavActions })),
@@ -32,7 +33,7 @@ export default function OrdersPage() {
   const [title] = useState("Dashboard / Pedidos");
   const router = useRouter();
 
-  const { orders, loading, onAdvance, onReject } = useRecentOrders(999);
+  const { orders, loading, forbidden, onAdvance, onReject } = useRecentOrders(999);
 
   return (
     <SidebarInset className="bg-[#F8F8F8]">
@@ -84,10 +85,21 @@ export default function OrdersPage() {
                   Visualize todos os pedidos realizados no sistema
                 </p>
               </div>
+              <button
+                onClick={exportService.orders}
+                className="flex items-center gap-2 border border-gray-200 text-gray-700 rounded px-3 py-2 text-xs sm:text-sm hover:bg-gray-50"
+              >
+                <Download size={14} /> Exportar CSV
+              </button>
             </div>
 
             {loading ? (
               <SkeletonOrdersTable />
+            ) : forbidden ? (
+              <div className="flex flex-col items-center justify-center h-48 text-center">
+                <ShieldAlert className="h-10 w-10 text-amber-500 mb-3" />
+                <p className="text-gray-500">Não tens permissão para visualizar pedidos.</p>
+              </div>
             ) : (
               <div className="p-4 overflow-x-auto">
                 <table className="min-w-[980px] w-full text-sm">

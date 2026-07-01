@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import {
   Breadcrumb,
@@ -11,9 +11,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-import type { AppConfig } from "@/types/interfaces";
-import { initialConfig } from "@/config/initialConfig";
+import { PermissionDenied } from "@/components/permissions/PermissionDenied";
+import { useAuthStore } from "@/store/useAuthStore";
+import { can } from "@/utils/permissions/rbac";
 
 const NavActions = dynamic(
   () => import("@/components/nav-actions").then((m) => ({ default: m.NavActions })),
@@ -28,6 +28,14 @@ const EmployeeManagement = dynamic(
   { ssr: false }
 );
 
+const RolesManager = dynamic(
+  () =>
+    import("@/components/settings/RolesManager").then(
+      (m) => ({ default: m.RolesManager })
+    ),
+  { ssr: false }
+);
+
 const AppSettings = dynamic(
   () =>
     import("@/components/settings/AppSettings").then(
@@ -37,13 +45,11 @@ const AppSettings = dynamic(
 );
 
 export default function Setting() {
-  const [title] = useState<string>("Definições");
+  const user = useAuthStore((s) => s.user);
 
-  const [config, setConfig] = useState<AppConfig>(initialConfig);
-
-  const handleUpdateConfig = (updates: Partial<AppConfig>) => {
-    setConfig({ ...config, ...updates });
-  };
+  if (!can(user?.role ?? null, "SETTINGS")) {
+    return <PermissionDenied feature="Configurações" />;
+  }
 
   return (
     <SidebarInset className="bg-[#F8F8F8]">
@@ -58,7 +64,7 @@ export default function Setting() {
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbPage className="line-clamp-1">
-                  {title}
+                  Definições
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -74,31 +80,25 @@ export default function Setting() {
         <Tabs defaultValue="employees" className="w-full">
           <TabsList>
             <TabsTrigger value="employees">Funcionários</TabsTrigger>
-            <TabsTrigger value="config">
-              Configurações do App
-            </TabsTrigger>
+            <TabsTrigger value="roles">Permissões</TabsTrigger>
+            <TabsTrigger value="config">Configurações do App</TabsTrigger>
           </TabsList>
 
           <TabsContent value="employees" className="space-y-4">
-            <Suspense
-              fallback={
-                <div className="bg-white rounded-lg p-5 h-40 animate-pulse" />
-              }
-            >
+            <Suspense fallback={<div className="bg-white rounded-lg p-5 h-40 animate-pulse" />}>
               <EmployeeManagement />
             </Suspense>
           </TabsContent>
 
+          <TabsContent value="roles" className="space-y-4">
+            <Suspense fallback={<div className="bg-white rounded-lg p-5 h-40 animate-pulse" />}>
+              <RolesManager />
+            </Suspense>
+          </TabsContent>
+
           <TabsContent value="config" className="space-y-4">
-            <Suspense
-              fallback={
-                <div className="bg-white rounded-lg p-5 h-40 animate-pulse" />
-              }
-            >
-              <AppSettings
-                config={config}
-                onUpdate={handleUpdateConfig}
-              />
+            <Suspense fallback={<div className="bg-white rounded-lg p-5 h-40 animate-pulse" />}>
+              <AppSettings />
             </Suspense>
           </TabsContent>
         </Tabs>

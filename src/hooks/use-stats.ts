@@ -45,8 +45,11 @@ export function useStats() {
             completion_rate: normalizeCard(cards?.completion_rate),
           },
         });
-      } catch (error) {
-        console.error("Erro ao carregar estatísticas:", error);
+      } catch (error: unknown) {
+        const axiosErr = error as { response?: { status?: number } };
+        if (axiosErr?.response?.status !== 403) {
+          console.error("Erro ao carregar estatísticas:", error);
+        }
         setData(null);
       } finally {
         setLoading(false);

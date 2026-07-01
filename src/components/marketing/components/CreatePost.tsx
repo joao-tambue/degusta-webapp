@@ -21,27 +21,35 @@ import { CreateMarketingPostDTO } from "../types";
 interface CreatePostProps {
   onSubmit: (data: CreateMarketingPostDTO) => Promise<void>;
   onCancel: () => void;
+  initial?: {
+    title?: string;
+    discount?: number;
+    startDate?: string;
+    endDate?: string;
+    cover?: string;
+  };
 }
 
 export function CreatePost({
   onSubmit,
   onCancel,
+  initial,
 }: CreatePostProps) {
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initial?.title ?? "");
 
   const [cover, setCover] = useState<File | null>(null);
 
   const [preview, setPreview] = useState<string | null>(
-    null,
+    initial?.cover ?? null,
   );
 
   const [imageLoading, setImageLoading] = useState(false);
 
-  const [discount, setDiscount] = useState("");
+  const [discount, setDiscount] = useState(initial?.discount ? String(initial.discount) : "");
 
-  const [startDate, setStartDate] = useState("");
+  const [startDate, setStartDate] = useState(initial?.startDate?.slice(0, 10) ?? "");
 
-  const [endDate, setEndDate] = useState("");
+  const [endDate, setEndDate] = useState(initial?.endDate?.slice(0, 10) ?? "");
 
   const [loading, setLoading] = useState(false);
 

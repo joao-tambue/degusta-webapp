@@ -21,8 +21,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MessageCircle } from "lucide-react";
 
 import { useMarketingPosts } from "@/components/marketing";
-import { initialCampaigns } from "@/data/marketing-data";
-import type { Campaign } from "@/components/marketing/types";
+import type { MarketingPost } from "@/components/marketing/types";
+import { CouponsManager } from "@/components/coupons/CouponsManager";
 
 const NavActions = dynamic(
   () => import("@/components/nav-actions").then((m) => ({ default: m.NavActions })),
@@ -33,14 +33,6 @@ const PostList = dynamic(
   () =>
     import("@/components/marketing/components/PostList").then(
       (m) => ({ default: m.PostList })
-    ),
-  { ssr: false }
-);
-
-const CampaignList = dynamic(
-  () =>
-    import("@/components/marketing/components/CampaignList").then(
-      (m) => ({ default: m.CampaignList })
     ),
   { ssr: false }
 );
@@ -70,18 +62,22 @@ const BulkSmsDialog = dynamic(
 );
 
 export default function Marketing() {
-  const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
-  const [addProductsMarketingId, setAddProductsMarketingId] = useState<
-    string | null
-  >(null);
+  const [isEditPostOpen, setIsEditPostOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<MarketingPost | null>(null);
+  const [addProductsMarketingId, setAddProductsMarketingId] = useState<string | null>(null);
   const [isBulkSmsOpen, setIsBulkSmsOpen] = useState(false);
 
-  const { posts, isLoading, error, createPost, deletingId, deletePost } =
+  const { posts, isLoading, error, createPost, updatePost, deactivatePost, deletingId, deletePost } =
     useMarketingPosts();
 
   function handleAddProducts(marketingId: string) {
     setAddProductsMarketingId(marketingId);
+  }
+
+  function handleEdit(post: MarketingPost) {
+    setEditingPost(post);
+    setIsEditPostOpen(true);
   }
 
   return (
@@ -112,10 +108,8 @@ export default function Marketing() {
           <Tabs defaultValue="posts" className="w-full">
             <div className="flex items-center justify-between gap-4">
               <TabsList>
-                <TabsTrigger value="posts">
-                  Marketing & Promoções
-                </TabsTrigger>
-                <TabsTrigger value="campaigns">Campanhas</TabsTrigger>
+                <TabsTrigger value="posts">Marketing & Promoções</TabsTrigger>
+                <TabsTrigger value="coupons">Cupões</TabsTrigger>
               </TabsList>
 
               <Button
@@ -139,25 +133,16 @@ export default function Marketing() {
                   isLoading={isLoading}
                   deletingId={deletingId}
                   onDelete={deletePost}
+                  onEdit={handleEdit}
+                  onDeactivate={deactivatePost}
                   onCreateNew={() => setIsCreatePostOpen(true)}
                   onAddProducts={handleAddProducts}
                 />
               </Suspense>
             </TabsContent>
 
-            <TabsContent value="campaigns" className="space-y-4 mt-6">
-              <Suspense fallback={<div className="text-sm text-gray-500">A carregar campanhas...</div>}>
-                <CampaignList
-                  campaigns={campaigns}
-                  onUpdate={(id, updates) =>
-                    setCampaigns((prev) =>
-                      prev.map((c) =>
-                        c.id === id ? { ...c, ...updates } : c
-                      )
-                    )
-                  }
-                />
-              </Suspense>
+            <TabsContent value="coupons" className="space-y-4 mt-6">
+              <CouponsManager />
             </TabsContent>
           </Tabs>
         </div>
@@ -175,6 +160,33 @@ export default function Marketing() {
                 setIsCreatePostOpen(false);
               }}
               onCancel={() => setIsCreatePostOpen(false)}
+            />
+          </Suspense>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditPostOpen} onOpenChange={setIsEditPostOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Editar Marketing</DialogTitle>
+          </DialogHeader>
+          <Suspense fallback={null}>
+            <CreatePost
+              initial={editingPost ? {
+                title: editingPost.title,
+                discount: editingPost.discount,
+                startDate: editingPost.startDate,
+                endDate: editingPost.endDate,
+                cover: editingPost.cover,
+              } : undefined}
+              onSubmit={async (data) => {
+                if (editingPost) {
+                  await updatePost(editingPost.id, data);
+                  setIsEditPostOpen(false);
+                  setEditingPost(null);
+                }
+              }}
+              onCancel={() => { setIsEditPostOpen(false); setEditingPost(null); }}
             />
           </Suspense>
         </DialogContent>

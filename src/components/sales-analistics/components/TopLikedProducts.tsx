@@ -30,7 +30,7 @@ export function TopLikedProducts() {
     return (
       <div className="bg-white rounded-lg p-5 flex items-center justify-center h-40">
         <p className="text-sm text-gray-400">
-          {error ? "Erro ao carregar dados." : "Nenhum produto encontrado."}
+          {error ? "Não foi possível carregar os dados." : "Nenhum produto encontrado."}
         </p>
       </div>
     );
@@ -59,7 +59,7 @@ export function TopLikedProducts() {
           const isTop = index === 0;
 
           return (
-            <li key={item.product} className="flex flex-col gap-2">
+            <li key={item.product_id} className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2 min-w-0">
                   <span

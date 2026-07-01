@@ -5,6 +5,7 @@ import { X, Upload } from "lucide-react"
 import { Input } from "./input"
 import { ModalProps } from "@/types/interfaces"
 import { useAddProduct } from "@/hooks/useAddProduct"
+import { useCategories } from "@/hooks/useCategories"
 
 export default function AddProductModal({ onClose }: ModalProps) {
   const {
@@ -16,6 +17,7 @@ export default function AddProductModal({ onClose }: ModalProps) {
     handleImageChange,
     handleSubmit,
   } = useAddProduct(onClose)
+  const { categories } = useCategories()
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -101,6 +103,21 @@ export default function AddProductModal({ onClose }: ModalProps) {
               rows={2}
               placeholder="Descreva detalhes sobre o produto"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">Categoria</label>
+            <select
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+              className="w-full border rounded-md px-3 py-2 text-sm bg-white"
+            >
+              <option value="">Selecionar categoria</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
           </div>
         </div>
 

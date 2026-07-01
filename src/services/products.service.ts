@@ -6,6 +6,7 @@ export type CreateProductPayload = {
   description: string
   price: string
   stock: string
+  category: string
   image: File
 }
 
@@ -27,6 +28,7 @@ export const productsService = {
     formData.append("description", payload.description)
     formData.append("price", payload.price)
     formData.append("stock", payload.stock)
+    formData.append("category", payload.category)
     formData.append("image", payload.image)
 
     const response = await api.post("/admin/product/", formData, {
@@ -43,5 +45,9 @@ export const productsService = {
     }
     const response = await api.put(`/product/${id}/`, payload)
     return response.data
+  },
+
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/admin/product/${id}/delete/`)
   },
 }
