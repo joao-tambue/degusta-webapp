@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -19,8 +17,7 @@ export function RegisterForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const router = useRouter();
-  const { register: registerUser, loading, user } = useAuth();
+  const { register: registerUser, loading } = useAuth();
 
   const {
     register,
@@ -29,13 +26,6 @@ export function RegisterForm({
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   });
-
-  // Redireciona após registro bem-sucedido
-  useEffect(() => {
-    if (user) {
-      router.push("/dashboard");
-    }
-  }, [user, router]);
 
   const onSubmit = (data: RegisterFormData) => registerUser(data);
 

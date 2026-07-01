@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "@/api/api";
+import { AdminStatsService } from "@/services/admin-stats.service";
 
 interface DailySale {
   day: string;
@@ -14,11 +14,8 @@ export function useDailySales() {
   useEffect(() => {
     async function fetchDailySales() {
       try {
-        const response = await api.get<{ daily_sales?: DailySale[] }>(
-          "/admin/stats/daily/"
-        );
-
-        setData(response.data.daily_sales ?? []);
+        const response = await AdminStatsService.getDaily();
+        setData((response as unknown as { daily_sales?: DailySale[] }).daily_sales ?? []);
       } catch (error) {
         console.log("Erro ao carregar vendas diárias:", error);
         setData([]);

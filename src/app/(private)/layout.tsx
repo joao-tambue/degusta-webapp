@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Admin dashboard for Degusta application",
 };
 
-export default function RootLayout({
+export default function PrivateLayout({
   children,
 }: {
   children: React.ReactNode;

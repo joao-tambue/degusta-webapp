@@ -1,13 +1,12 @@
 import When from "@/components/When";
-import { useAuthStore } from "@/store/auth.store";
-import { can } from "@/utils/permissions/can";
-import { permissions } from "@/utils/permissions/rbac";
+import { useAuthStore } from "@/store/useAuthStore";
+import { can, permissions, type PermissionKey } from "@/utils/permissions/rbac";
 
-export function RequirePermission({ perm, children }: { perm: keyof typeof permissions; children: React.ReactNode }) {
-  const { user } = useAuthStore();
+export function RequirePermission({ perm, children }: { perm: PermissionKey; children: React.ReactNode }) {
+  const user = useAuthStore((s) => s.user);
 
   return (
-    <When expr={can(user?.role, permissions[perm])}>
+    <When expr={can(user?.role ?? null, perm)}>
       {children}
       <When.Else>
         <div className="p-10 text-red-500 font-bold">

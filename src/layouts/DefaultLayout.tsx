@@ -1,6 +1,12 @@
+"use client";
+
+import dynamic from "next/dynamic";
 import { Toaster } from "react-hot-toast";
-import NextTopLoader from "nextjs-toploader";
 import { QueryProvider } from "@/providers/react-query-provider";
+
+const NextTopLoader = dynamic(() => import("nextjs-toploader"), {
+  ssr: false,
+});
 
 interface DefaultLayoutProps {
   children: React.ReactNode;
@@ -14,11 +20,7 @@ export function DefaultLayout({ children }: DefaultLayoutProps) {
         reverseOrder={false}
         toastOptions={{
           duration: 5000,
-          style: {
-            borderRadius: "12px",
-            padding: "16px",
-            fontWeight: 500,
-          },
+          style: { borderRadius: "12px", padding: "16px", fontWeight: 500 },
           success: {
             style: { background: "#22c55e", color: "#fff" },
             iconTheme: { primary: "#fff", secondary: "#22c55e" },

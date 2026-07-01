@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -8,20 +9,30 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
-import { NavActions } from "@/components/nav-actions";
 import { SkeletonOrdersTable } from "@/components/skeletons/SkeletonOrdersTable";
 import { useRecentOrders } from "@/hooks/useRecentOrders";
-import { OrderActions } from "../../../../components/order/components/OrderActions";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+
+const NavActions = dynamic(
+  () => import("@/components/nav-actions").then((m) => ({ default: m.NavActions })),
+  { ssr: false }
+);
+
+const OrderActions = dynamic(
+  () =>
+    import("../../../../components/order/components/OrderActions").then(
+      (m) => ({ default: m.OrderActions })
+    ),
+  { ssr: false }
+);
 
 export default function OrdersPage() {
   const [title] = useState("Dashboard / Pedidos");
   const router = useRouter();
 
-  const { orders, loading, onAdvance, onReject } =
-    useRecentOrders(999);
+  const { orders, loading, onAdvance, onReject } = useRecentOrders(999);
 
   return (
     <SidebarInset className="bg-[#F8F8F8]">
@@ -34,7 +45,6 @@ export default function OrdersPage() {
             className="mr-2 data-[orientation=vertical]:h-4"
           />
 
-          {/* BTN VOLTAR */}
           <button
             onClick={() => router.back()}
             className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition"
@@ -69,9 +79,7 @@ export default function OrdersPage() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-100">
             <div className="flex items-center justify-between px-6 py-4 border-b">
               <div>
-                <h2 className="text-lg font-semibold">
-                  Lista de Pedidos
-                </h2>
+                <h2 className="text-lg font-semibold">Lista de Pedidos</h2>
                 <p className="text-sm text-gray-500">
                   Visualize todos os pedidos realizados no sistema
                 </p>
@@ -105,28 +113,20 @@ export default function OrdersPage() {
                         <td className="py-4 pl-4 font-medium">
                           {order.customer?.name}
                         </td>
-                        <td className="py-4">
-                          {order.customer?.email}
-                        </td>
-                        <td className="py-4">
-                          {order.customer?.phone}
-                        </td>
+                        <td className="py-4">{order.customer?.email}</td>
+                        <td className="py-4">{order.customer?.phone}</td>
                         <td className="py-4">
                           <span className="px-2 py-1 text-xs rounded bg-gray-100">
                             {order.status}
                           </span>
                         </td>
-                        <td className="py-4">
-                          Kz {order.total}
-                        </td>
+                        <td className="py-4">Kz {order.total}</td>
                         <td className="py-4 text-gray-600">
                           {order.delivery_address}
                         </td>
                         <td className="py-4">
                           {order.created_at &&
-                            new Date(
-                              order.created_at
-                            ).toLocaleDateString()}
+                            new Date(order.created_at).toLocaleDateString()}
                         </td>
                         <td className="py-4 pr-4 text-right">
                           <OrderActions

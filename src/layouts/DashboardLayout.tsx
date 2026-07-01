@@ -1,6 +1,15 @@
-import NextTopLoader from "nextjs-toploader";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+"use client";
+
+import dynamic from "next/dynamic";
 import { SidebarProvider } from "@/components/ui/sidebar";
+
+const AppSidebar = dynamic(
+  () =>
+    import("@/components/sidebar/app-sidebar").then((m) => ({
+      default: m.AppSidebar,
+    })),
+  { ssr: false }
+);
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -9,7 +18,6 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <SidebarProvider className="flex min-h-screen gap-1">
-      <NextTopLoader color="#FF8901" showSpinner={false} />
       <AppSidebar />
       <div className="flex-1 bg-gray-50 min-h-screen">{children}</div>
     </SidebarProvider>

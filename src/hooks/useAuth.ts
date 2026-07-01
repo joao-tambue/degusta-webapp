@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { notify } from "@/lib/notification";
 
 import { authService } from "@/services/auth.service";
+import { adminService } from "@/services/admin.service";
 import { useAuthStore } from "@/store/useAuthStore";
 import { LoginFormData } from "@/schemas/login.schema";
+import { RegisterFormData } from "@/schemas/register.schema";
 
 /**
  * @param redirectTo  Route to push after a successful login (optional).
@@ -57,5 +59,30 @@ export function useAuth(redirectTo?: string) {
     }
   };
 
-  return { login, logout, loading };
+  const register = async (data: RegisterFormData) => {
+    setLoading(true);
+    try {
+      await adminService.register({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        password: data.password,
+      });
+      notify.success("Conta criada com sucesso! Faça login.");
+      router.push("/login");
+    } catch (error: unknown) {
+      const err = error as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
+      const message =
+        err?.response?.data?.detail ??
+        err?.response?.data?.message ??
+        "Erro ao criar conta. Tente novamente.";
+      notify.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { login, register, logout, loading };
 }

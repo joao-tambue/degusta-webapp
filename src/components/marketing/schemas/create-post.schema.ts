@@ -2,12 +2,12 @@ import { z } from "zod";
 
 export const createPostSchema = z.object({
   title: z
-    .string({ required_error: "O título é obrigatório." })
+    .string()
     .min(1, "O título é obrigatório.")
     .max(255, "O título não pode ter mais de 255 caracteres."),
 
   cover: z
-    .instanceof(File, { message: "A imagem de capa é obrigatória." })
+    .instanceof(File)
     .refine(
       (file) => ["image/png", "image/jpeg", "image/webp"].includes(file.type),
       "Formato inválido. Use PNG, JPG ou WEBP.",
@@ -24,13 +24,12 @@ export const createPostSchema = z.object({
     .optional(),
 
   start_date: z
-    .string({ required_error: "A data de início é obrigatória." })
+    .string()
     .min(1, "A data de início é obrigatória."),
 
   end_date: z
     .string()
-    .optional()
-    .refine((val) => !val || val.length > 0, "Data de fim inválida."),
+    .optional(),
 }).refine(
   (data) => {
     if (!data.end_date) return true;
