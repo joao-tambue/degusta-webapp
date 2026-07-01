@@ -1,17 +1,12 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
-  // ─── Compressão ─────────────────────────────────────────────
   compress: true,
-
-  // ─── Segurança ──────────────────────────────────────────────
   poweredByHeader: false,
   reactStrictMode: true,
 
-  // ─── Geração de ETags para caching ──────────────────────────
   generateEtags: true,
 
-  // ─── Imagens ────────────────────────────────────────────────
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
@@ -34,10 +29,8 @@ const nextConfig = {
     ],
   },
 
-  // ─── Server Components ──────────────────────────────────────
   serverExternalPackages: [],
 
-  // ─── Headers HTTP para caching agressivo ────────────────────
   async headers() {
     return [
       {
