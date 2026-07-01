@@ -19,19 +19,41 @@ Implementada a arquitetura de testes baseada no guia `tests.md`, adaptada ao con
 tests/
 ├── unit/
 │   ├── hooks/
-│   │   ├── useAuth.test.ts         → 14 testes (login, register, logout, user state)
-│   │   ├── useCoupons.test.tsx     → 7 testes (list, create, update, delete)
-│   │   ├── useTickets.test.tsx     → 8 testes (list, detail, mark printed, print)
-│   │   └── useRoles.test.tsx       → 8 testes (list, create, update, delete)
+│   │   ├── useAuth.test.ts          → 14 testes (login, register, logout, user state)
+│   │   ├── useCoupons.test.tsx      → 7 testes (list, create, update, delete)
+│   │   ├── useTickets.test.tsx      → 8 testes (list, detail, mark printed, print)
+│   │   ├── useRoles.test.tsx        → 8 testes (list, create, update, delete)
+│   │   ├── useCategories.test.tsx   → 8 testes (list, create, update, delete)
+│   │   ├── useMotoboys.test.tsx     → 7 testes (list, delete, sendOrder)
+│   │   ├── useInventory.test.tsx    → 18 testes (CRUD, paginação, SSE, modais)
+│   │   ├── use-marketing.test.tsx   → 7 testes (list, create, update, delete)
+│   │   ├── useRecentOrders.test.tsx → 9 testes (list, advance, reject, SSE, 403)
+│   │   └── useOrderSSE.test.tsx     → 8 testes (EventSource, create, update)
 │   ├── components/
-│   │   ├── PermissionDenied.test.tsx → 3 testes (render, with/without feature)
-│   │   ├── Skeleton.test.tsx         → 3 testes (render, className, props)
-│   │   └── When.test.tsx             → 6 testes (true, false, Else, functions)
+│   │   ├── PermissionDenied.test.tsx  → 3 testes (render, with/without feature)
+│   │   ├── Skeleton.test.tsx          → 3 testes (render, className, props)
+│   │   ├── When.test.tsx              → 6 testes (true, false, Else, functions)
+│   │   ├── LoginForm.test.tsx         → 7 testes (render, validação, submit)
+│   │   ├── MotoboysTable.test.tsx     → 8 testes (list, loading, empty, delete)
+│   │   ├── AddProductModal.test.tsx   → 11 testes (modal, formulário, submit)
+│   │   ├── BulkSmsDialog.test.tsx     → 6 testes (dialog, form, send)
+│   │   ├── CouponsManager.test.tsx    → 12 testes (list, create, edit, delete)
+│   │   ├── RolesManager.test.tsx      → 14 testes (CRUD, permissões, loading)
+│   │   ├── TicketsPage.test.tsx       → 5 testes (render, stats, data)
+│   │   ├── CategoriesManager.test.tsx → 9 testes (skeleton, list, create, edit)
+│   │   ├── InventoryTable.test.tsx    → 8 testes (tabs, loading, error, table)
+│   │   ├── CreatePost.test.tsx        → 7 testes (form, validação, submit, upload)
+│   │   ├── EmployeeManagement.test.tsx→ 9 testes (loading, error, list, delete)
+│   │   ├── OrderActions.test.tsx      → 6 testes (pending, accepted, dropdown)
+│   │   └── order-motoboy-dropdown.test.tsx → 4 testes (list, select, empty)
 │   ├── utils/
 │   │   ├── rbac.test.ts              → 33 testes (can, getAllowed, ROLE_FEATURES)
 │   │   ├── date.test.ts              → 4 testes (formatDateToApi)
 │   │   ├── get-error-message.test.ts → 15 testes (vários tipos de erro)
 │   │   └── roleMap.test.ts           → 11 testes (resolveRole, ROLE_ID_MAP)
+│   ├── stores/
+│   │   ├── useAuthStore.test.ts      → 4 testes (login, logout, tokens)
+│   │   └── useChartFilterStore.test.ts → 5 testes (filter state)
 │   ├── schemas/
 │   │   ├── login.schema.test.ts      → 7 testes
 │   │   ├── register.schema.test.ts   → 7 testes
@@ -41,10 +63,16 @@ tests/
 │       ├── orders.service.test.ts    → 4 testes (list, advance, reject)
 │       ├── coupons.service.test.ts   → 5 testes (CRUD completo)
 │       ├── tickets.service.test.ts   → 6 testes (list, detail, preview, print, mark)
-│       └── roles.service.test.ts     → 6 testes (CRUD + permissions)
+│       ├── roles.service.test.ts     → 6 testes (CRUD + permissions)
+│       ├── categories.service.test.ts→ 5 testes (CRUD completo)
+│       ├── motoboys.service.test.ts  → 4 testes (CRUD)
+│       ├── marketing.service.test.ts → 5 testes (CRUD completo)
+│       └── auth.service.test.ts      → 8 testes (login, register, getMe, logout, refresh)
 ├── integration/
 │   └── api/
 │       └── auth.test.ts             → 3 testes (login, refresh, register)
+├── performance/
+│   └── dynamic-imports.test.ts      → 3 testes (dynamic, loading, config)
 ├── e2e/
 │   └── login.spec.ts               → 2 testes (Playwright)
 ├── fixtures/
@@ -79,10 +107,18 @@ npm run test:e2e:ui   # playwright test --ui
 ### Resultado actual
 
 ```
-Test Suites: 20 passed, 20 total
-Tests:       152 passed, 152 total
-Time:        4.9s
+Test Suites: 46 passed, 46 total
+Tests:       362 passed, 362 total
+Time:        14.0s
 ```
+
+**Evolução:**
+| Fase | Testes | Suites |
+|------|--------|--------|
+| 1ª (base: utils, schemas, services, auth) | 92 | 15 |
+| 2ª (hooks, componentes, pages, stores, performance) | 152 | 20 |
+| 3ª (categorias, motoboys, marketing, inventory, login) | 278 | 36 |
+| 4ª (auth.service, OrderActions, EmployeeManagement, SSE, recent orders) | 362 | 46 |
 
 ---
 
@@ -144,20 +180,25 @@ npm run dev
 
 #### c) Cobertura de testes — expandir conforme necessário
 
-Os 152 testes actuais cobrem:
+Os 362 testes actuais cobrem:
 
 - Utilitários puros (rbac, date, error message, roleMap) — **cobertura alta**
 - Schemas de validação Zod (login, register, employee) — **cobertura alta**
-- Services (products, orders, coupons, tickets, roles) — **cobertura alta**
-- Hooks (useAuth, useCoupons, useTickets, useRoles) — **cobertura alta**
-- Componentes React (PermissionDenied, Skeleton, When) — **cobertura boa**
+- Services (products, orders, coupons, tickets, roles, categories, motoboys, marketing, auth) — **cobertura alta**
+- Hooks (useAuth, useCoupons, useTickets, useRoles, useCategories, useMotoboys, useInventory, use-marketing, useRecentOrders, useOrderSSE) — **cobertura alta**
+- Componentes React (PermissionDenied, Skeleton, When, LoginForm, MotoboysTable, AddProductModal, BulkSmsDialog, CouponsManager, RolesManager, CategoriesManager, InventoryTable, CreatePost, EmployeeManagement, OrderActions, order-motoboy-dropdown) — **cobertura alta**
+- Páginas completas (TicketsPage) — **cobertura boa**
+- Stores (useAuthStore, useChartFilterStore) — **cobertura alta**
+- Performance (dynamic imports, loading.tsx, next.config) — **cobertura boa**
 
 **Próximos candidatos** (não implementados):
 
-1. **Componentes mais complexos** — `CouponsManager.tsx`, `RolesManager.tsx` (têm UI com dialog, alert-dialog, formulários)
-2. **Páginas completas** — `dashboard/tickets/page.tsx`, `dashboard/coupons/page.tsx`
-3. **Performance tests** — verificar que dynamic imports e Suspense funcionam como esperado
-4. **Store tests** — `useAuthStore`, `useChartFilterStore` com zustand (já mockadas indirectamente nos hooks)
+1. **useNotifications** — hook com SSE e side effects
+2. **export.service** — download CSV (blob, URL.createObjectURL)
+3. **admin.service** — register, list, delete (já testado indirectamente via EmployeeManagement)
+4. **Componentes de dashboard** — `RecentOrders.tsx`, `DashboardStats.tsx`
+5. **Páginas completas** — `dashboard/orders/page.tsx`, `dashboard/products/page.tsx`, `dashboard/marketing/page.tsx`
+6. **E2E adicionais** — fluxo completo de pedido (login → ver pedidos → aceitar)
 
 #### d) MSW para testes de integração mais realistas
 
