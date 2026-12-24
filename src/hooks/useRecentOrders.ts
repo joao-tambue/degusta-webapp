@@ -18,6 +18,11 @@ type UseRecentOrdersResult = {
   onReject: (orderId: string | number) => Promise<void>;
 };
 
+// O SSE pode enviar o id como número e a API REST como string (ou vice-versa).
+function sameId(a: string | number, b: string | number): boolean {
+  return String(a) === String(b);
+}
+
 function toTimestamp(date?: string | number): number {
   if (!date) return 0;
   return new Date(date).getTime();
@@ -103,22 +108,28 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
 
   useOrderSSE({
     onCreate: (newOrder) => {
-      setOrders((prev) => {
-        const updated = [newOrder, ...prev];
+      // Payload sem o pedido completo: recarregar é mais seguro do que inventar campos.
+      if (!newOrder) {
+        void loadOrders();
+        return;
+      }
 
-        return updated
-          .sort((a, b) => {
-              return toTimestamp(b.created_at) - toTimestamp(a.created_at);
-            })
+      setOrders((prev) => {
+        const withoutDuplicate = prev.filter((o) => !sameId(o.id, newOrder.id));
+
+        return [newOrder, ...withoutDuplicate]
+          .sort((a, b) => toTimestamp(b.created_at) - toTimestamp(a.created_at))
           .slice(0, limit);
       });
     },
 
-    onUpdate: (updatedOrder) => {
+    onUpdate: ({ orderId, status, order }) => {
       setOrders((prev) =>
-        prev.map((o) =>
-          o.id === updatedOrder.id ? updatedOrder : o
-        )
+        prev.map((o) => {
+          if (!sameId(o.id, orderId)) return o;
+          if (order) return { ...o, ...order };
+          return status ? { ...o, status: status as Order["status"] } : o;
+        })
       );
     },
   });

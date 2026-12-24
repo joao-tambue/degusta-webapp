@@ -1,22 +1,45 @@
-import { api } from "@/lib/axions"
-import { useAuthStore } from "@/store/useAuthStore"
-import { BASE_URL } from "@/constants/api"
+import { api } from "@/lib/axions";
+import { BASE_URL } from "@/constants/api";
+import {
+  createSharedSseStream,
+  type SseChannel,
+  type SseTicket,
+} from "@/lib/sse/sse-stream";
 
-interface SseTicketResponse {
-  ticket: string
-  expires_in: number
+/**
+ * Troca o JWT (enviado no header pelo interceptor do axios) por um ticket SSE.
+ * O ticket dura `expires_in` segundos: trate-o como credencial e não o registe.
+ */
+export async function createSseTicket(channel: SseChannel): Promise<SseTicket> {
+  const { data } = await api.post<SseTicket>("/sse/tickets/", { channel });
+  return data;
 }
 
-export async function getSseUrl(channel: "notifications" | "admin_stats" = "admin_stats"): Promise<string> {
-  try {
-    const res = await api.post<SseTicketResponse>("/sse/ticket/", null, {
-      params: { channel },
-    })
+export const ADMIN_STATS_EVENTS = [
+  "new_order",
+  "order_status_changed",
+  "user_created",
+  "stats_updated",
+  "product_created",
+] as const;
 
-    return `${BASE_URL}/sse/${channel}/?ticket=${res.data.ticket}`
-  } catch (err: any) {
-    console.warn("Ticket SSE falhou, a usar fallback token", err?.response?.status)
-    const token = useAuthStore.getState().accessToken
-    return `${BASE_URL}/sse/${channel}/?token=${token}`
-  }
-}
+export const NOTIFICATION_EVENTS = [
+  "order_created",
+  "order_updated",
+  "notification_created",
+] as const;
+
+export const sseStreams: Record<SseChannel, ReturnType<typeof createSharedSseStream>> = {
+  admin_stats: createSharedSseStream({
+    baseUrl: BASE_URL,
+    channel: "admin_stats",
+    events: ADMIN_STATS_EVENTS,
+    getTicket: createSseTicket,
+  }),
+  notifications: createSharedSseStream({
+    baseUrl: BASE_URL,
+    channel: "notifications",
+    events: NOTIFICATION_EVENTS,
+    getTicket: createSseTicket,
+  }),
+};

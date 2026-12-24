@@ -1,5 +1,6 @@
 import { api } from "@/lib/axions";
 import { useEffect, useState } from "react";
+import { useAdminRealtimeRefresh } from "./useAdminRealtimeRefresh";
 
 interface CardData {
   value: number;
@@ -20,6 +21,10 @@ interface StatsResponse {
 export function useStats() {
   const [data, setData] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  // Incrementado por eventos SSE para voltar a buscar os dados.
+  const [version, setVersion] = useState(0);
+
+  useAdminRealtimeRefresh(() => setVersion((v) => v + 1));
 
   function normalizeCard(card?: Partial<CardData>): CardData {
     return {
@@ -57,7 +62,7 @@ export function useStats() {
     }
 
     fetchStats();
-  }, []);
+  }, [version]);
 
   return { data, loading };
 }

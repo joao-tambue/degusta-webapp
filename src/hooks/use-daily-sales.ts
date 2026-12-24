@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAdminRealtimeRefresh } from "./useAdminRealtimeRefresh";
 import { AdminStatsService } from "@/services/admin-stats.service";
 
 interface DailySale {
@@ -10,6 +11,10 @@ interface DailySale {
 export function useDailySales() {
   const [data, setData] = useState<DailySale[]>([]);
   const [loading, setLoading] = useState(true);
+  // Incrementado por eventos SSE para voltar a buscar os dados.
+  const [version, setVersion] = useState(0);
+
+  useAdminRealtimeRefresh(() => setVersion((v) => v + 1));
 
   useEffect(() => {
     async function fetchDailySales() {
@@ -25,7 +30,7 @@ export function useDailySales() {
     }
 
     fetchDailySales();
-  }, []);
+  }, [version]);
 
   return { data, loading };
 }

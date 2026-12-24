@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import logo from "@/assets/Degusta.png";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -112,7 +113,7 @@ export function RegisterForm({
 
           <div className="bg-muted relative hidden md:block">
             <Image
-              src="/Degusta.png"
+              src={logo}
               alt="Logo"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />

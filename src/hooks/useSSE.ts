@@ -1,54 +1,42 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useAuthStore } from "@/store/useAuthStore";
-import { BASE_URL } from "@/constants/api";
+import type { SseChannel } from "@/lib/sse/sse-stream";
+import { sseStreams } from "@/services/sse.service";
+import { selectIsAuthenticated, useAuthStore } from "@/store/useAuthStore";
 
 type SSEOptions = {
-  channel: "notifications" | "admin/stats"
-  events?: string[]
-  onEvent?: (event: string, data: unknown) => void
-  onMessage?: (data: unknown) => void
-}
+  channel: SseChannel;
+  /** Filtra os eventos entregues; vazio entrega todos. */
+  events?: readonly string[];
+  onEvent: (event: string, data: unknown) => void;
+  enabled?: boolean;
+};
 
-export function useSSE({ channel, events = [], onEvent, onMessage }: SSEOptions) {
-  const sourceRef = useRef<EventSource | null>(null)
+/**
+ * Subscreve um canal SSE. Todos os componentes no mesmo canal partilham uma
+ * única ligação. O handler mais recente é sempre usado, por isso não é preciso
+ * memoizá-lo e mudá-lo não reabre a ligação. Só liga com sessão iniciada e
+ * desliga ao terminar sessão.
+ */
+export function useSSE({ channel, events, onEvent, enabled = true }: SSEOptions) {
+  const handlerRef = useRef(onEvent);
+  const eventsRef = useRef(events);
+  const isAuthenticated = useAuthStore(selectIsAuthenticated);
+  const active = enabled && isAuthenticated;
 
   useEffect(() => {
-    const token = useAuthStore.getState().accessToken
-    if (!token) return
+    handlerRef.current = onEvent;
+    eventsRef.current = events;
+  });
 
-    const url = `${BASE_URL}/sse/${channel}/?token=${token}`
-    const source = new EventSource(url)
-    sourceRef.current = source
+  useEffect(() => {
+    if (!active) return;
 
-    for (const eventName of events) {
-      source.addEventListener(eventName, (event) => {
-        try {
-          const data = JSON.parse(event.data)
-          onEvent?.(eventName, data)
-        } catch {
-          console.warn(`SSE: erro ao parsear evento ${eventName}:`, event.data)
-        }
-      })
-    }
-
-    source.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data)
-        onMessage?.(data)
-      } catch {
-        console.warn("SSE: erro ao parsear mensagem:", event.data)
-      }
-    }
-
-    source.onerror = () => {}
-
-    return () => {
-      source.close()
-      sourceRef.current = null
-    }
-  }, [channel, events.join(","), onEvent, onMessage])
-
-  return sourceRef
+    return sseStreams[channel].subscribe((event, data) => {
+      const filter = eventsRef.current;
+      if (filter && filter.length > 0 && !filter.includes(event)) return;
+      handlerRef.current(event, data);
+    });
+  }, [channel, active]);
 }

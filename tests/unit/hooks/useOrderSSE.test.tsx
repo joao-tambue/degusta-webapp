@@ -1,146 +1,134 @@
 import { renderHook } from "@testing-library/react";
 import { useOrderSSE } from "@/hooks/useOrderSSE";
 
-const mockOnCreate = jest.fn();
-const mockOnUpdate = jest.fn();
+type Listener = (event: string, data: unknown) => void;
 
-jest.mock("@/store/useAuthStore", () => ({
-  useAuthStore: {
-    getState: jest.fn(),
+const listeners = new Set<Listener>();
+const mockSubscribe = jest.fn((listener: Listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+});
+
+jest.mock("@/services/sse.service", () => ({
+  sseStreams: {
+    admin_stats: { subscribe: (l: Listener) => mockSubscribe(l) },
+    notifications: { subscribe: jest.fn(() => () => {}) },
   },
 }));
 
-jest.mock("@/constants/api", () => ({
-  BASE_URL: "http://test-api.com",
+let mockAuthenticated = true;
+jest.mock("@/store/useAuthStore", () => ({
+  selectIsAuthenticated: (s: { accessToken: string | null }) => !!s.accessToken,
+  useAuthStore: (selector: (s: { accessToken: string | null }) => unknown) =>
+    selector({ accessToken: mockAuthenticated ? "test-token" : null }),
 }));
 
-const { useAuthStore } = jest.requireMock("@/store/useAuthStore");
-
-class MockEventSource {
-  static instances: MockEventSource[] = [];
-  listeners: Record<string, ((e: { data: string }) => void)[]> = {};
-  onerror: (() => void) | null = null;
-
-  constructor(public url: string) {
-    MockEventSource.instances.push(this);
-  }
-
-  addEventListener(event: string, handler: (e: { data: string }) => void) {
-    if (!this.listeners[event]) this.listeners[event] = [];
-    this.listeners[event].push(handler);
-  }
-
-  dispatchEvent(event: string, data: unknown) {
-    const handlers = this.listeners[event] || [];
-    const dataStr = typeof data === "string" ? data : JSON.stringify(data);
-    handlers.forEach((h) => h({ data: dataStr }));
-  }
-
-  close() {
-    const idx = MockEventSource.instances.indexOf(this);
-    if (idx >= 0) MockEventSource.instances.splice(idx, 1);
-  }
+function emit(event: string, data: unknown) {
+  listeners.forEach((l) => l(event, data));
 }
 
-Object.defineProperty(globalThis, "EventSource", {
-  value: MockEventSource,
-  writable: true,
-});
+const onCreate = jest.fn();
+const onUpdate = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
-  MockEventSource.instances = [];
-  useAuthStore.getState.mockReturnValue({ accessToken: "test-token" });
+  listeners.clear();
+  mockAuthenticated = true;
 });
 
 describe("useOrderSSE", () => {
-  it("connects EventSource with token", () => {
-    renderHook(() => useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }));
-
-    expect(MockEventSource.instances).toHaveLength(1);
-    const es = MockEventSource.instances[0];
-    expect(es.url).toBe("http://test-api.com/sse/notifications/?token=test-token");
+  it("subscreve o canal admin_stats quando autenticado", () => {
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
+    expect(mockSubscribe).toHaveBeenCalledTimes(1);
   });
 
-  it("does not connect if no token", () => {
-    useAuthStore.getState.mockReturnValue({ accessToken: null });
-
-    renderHook(() => useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }));
-
-    expect(MockEventSource.instances).toHaveLength(0);
+  it("não liga sem sessão", () => {
+    mockAuthenticated = false;
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
+    expect(mockSubscribe).not.toHaveBeenCalled();
   });
 
-  it("calls onCreate on order_created event", () => {
-    const mockOrder = { id: 1, status: "pending" };
+  it("entrega o pedido completo de new_order", () => {
+    const order = { id: 7, status: "pending", delivery_address: "Rua A" };
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
 
-    renderHook(() => useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }));
+    emit("new_order", { order });
 
-    const es = MockEventSource.instances[0];
-    es.dispatchEvent("order_created", { order: mockOrder });
-
-    expect(mockOnCreate).toHaveBeenCalledWith(mockOrder);
+    expect(onCreate).toHaveBeenCalledWith(order);
   });
 
-  it("calls onUpdate on order_updated event", () => {
-    const mockOrder = { id: 1, status: "accepted" };
+  it("aceita new_order com o pedido na raiz do payload", () => {
+    const order = { id: 8, status: "pending", delivery_address: "Rua B" };
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
 
-    renderHook(() => useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }));
+    emit("new_order", order);
 
-    const es = MockEventSource.instances[0];
-    es.dispatchEvent("order_updated", { order: mockOrder });
-
-    expect(mockOnUpdate).toHaveBeenCalledWith(mockOrder);
+    expect(onCreate).toHaveBeenCalledWith(order);
   });
 
-  it("does not crash on malformed order_created event", () => {
-    renderHook(() => useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }));
+  it("pede recarregamento quando new_order não traz o pedido", () => {
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
 
-    const es = MockEventSource.instances[0];
-    es.dispatchEvent("order_created", "{invalid json}");
+    emit("new_order", { order_id: 9, status: "pending" });
 
-    expect(mockOnCreate).not.toHaveBeenCalled();
+    expect(onCreate).toHaveBeenCalledWith(null);
   });
 
-  it("does not crash on malformed order_updated event", () => {
-    renderHook(() => useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }));
+  it("normaliza order_status_changed com order_id e status", () => {
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
 
-    const es = MockEventSource.instances[0];
-    es.dispatchEvent("order_updated", "{invalid json}");
+    emit("order_status_changed", { order_id: 3, status: "accepted" });
 
-    expect(mockOnUpdate).not.toHaveBeenCalled();
+    expect(onUpdate).toHaveBeenCalledWith({ orderId: 3, status: "accepted", order: undefined });
   });
 
-  it("closes EventSource on unmount", () => {
-    const closeSpy = jest.spyOn(MockEventSource.prototype, "close");
+  it("inclui o pedido completo em order_status_changed quando enviado", () => {
+    const order = { id: 4, status: "delivered", delivery_address: "Rua C" };
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
 
-    const { unmount } = renderHook(() =>
-      useOrderSSE({ onCreate: mockOnCreate, onUpdate: mockOnUpdate }),
+    emit("order_status_changed", { order });
+
+    expect(onUpdate).toHaveBeenCalledWith({ orderId: 4, status: "delivered", order });
+  });
+
+  it("ignora order_status_changed sem identificador", () => {
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
+
+    emit("order_status_changed", { status: "accepted" });
+
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("ignora eventos de outros tipos", () => {
+    renderHook(() => useOrderSSE({ onCreate, onUpdate }));
+
+    emit("user_created", { id: 1 });
+
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("usa sempre os handlers mais recentes sem voltar a subscrever", () => {
+    const { rerender } = renderHook(
+      ({ create }: { create: jest.Mock }) => useOrderSSE({ onCreate: create, onUpdate }),
+      { initialProps: { create: onCreate } },
     );
 
-    expect(MockEventSource.instances).toHaveLength(1);
+    const newCreate = jest.fn();
+    rerender({ create: newCreate });
+    emit("new_order", { order: { id: 1 } });
+
+    expect(mockSubscribe).toHaveBeenCalledTimes(1);
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(newCreate).toHaveBeenCalledWith({ id: 1 });
+  });
+
+  it("cancela a subscrição ao desmontar", () => {
+    const { unmount } = renderHook(() => useOrderSSE({ onCreate, onUpdate }));
+    expect(listeners.size).toBe(1);
 
     unmount();
 
-    expect(closeSpy).toHaveBeenCalled();
-    expect(MockEventSource.instances).toHaveLength(0);
-  });
-
-  it("reconnects when handlers change", () => {
-    const { rerender } = renderHook(
-      ({ onCreate, onUpdate }: { onCreate: jest.Mock; onUpdate: jest.Mock }) =>
-        useOrderSSE({ onCreate, onUpdate }),
-      {
-        initialProps: { onCreate: mockOnCreate, onUpdate: mockOnUpdate },
-      },
-    );
-
-    expect(MockEventSource.instances).toHaveLength(1);
-
-    const newOnCreate = jest.fn();
-    const newOnUpdate = jest.fn();
-
-    rerender({ onCreate: newOnCreate, onUpdate: newOnUpdate });
-
-    expect(MockEventSource.instances).toHaveLength(1);
+    expect(listeners.size).toBe(0);
   });
 });

@@ -1,49 +1,55 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Order } from "@/components/order/types/recent-order";
-import { useAuthStore } from "@/store/useAuthStore";
-import { BASE_URL } from "@/constants/api";
+import { useSSE } from "./useSSE";
 
-type Props = {
-  onCreate: (order: Order) => void;
-  onUpdate: (order: Order) => void;
+export type OrderStatusChange = {
+  orderId: string | number;
+  status?: string;
+  /** Pedido completo, quando o backend o envia. */
+  order?: Order;
 };
 
+type Props = {
+  /** Recebe o pedido completo, ou `null` se o payload não o trouxer (deve recarregar). */
+  onCreate: (order: Order | null) => void;
+  onUpdate: (change: OrderStatusChange) => void;
+};
+
+type RawOrderEvent = {
+  order?: Partial<Order>;
+  order_id?: string | number;
+  id?: string | number;
+  status?: string;
+};
+
+function extractOrder(data: RawOrderEvent): Order | null {
+  const candidate = data.order ?? data;
+  return candidate && candidate.id !== undefined && candidate.id !== null
+    ? (candidate as Order)
+    : null;
+}
+
+const ORDER_EVENTS = ["new_order", "order_status_changed"] as const;
+
+/** Pedidos em tempo real no canal admin_stats (exige is_staff). */
 export function useOrderSSE({ onCreate, onUpdate }: Props) {
-  const sourceRef = useRef<EventSource | null>(null);
+  useSSE({
+    channel: "admin_stats",
+    events: ORDER_EVENTS,
+    onEvent: (event, payload) => {
+      const data = (payload ?? {}) as RawOrderEvent;
 
-  useEffect(() => {
-    const token = useAuthStore.getState().accessToken;
-    if (!token) return;
-
-    const url = `${BASE_URL}/sse/notifications/?token=${token}`;
-    const source = new EventSource(url);
-    sourceRef.current = source;
-
-    source.addEventListener("order_created", (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        onCreate(data.order);
-      } catch {
-        console.warn("SSE: erro ao parsear order_created");
+      if (event === "new_order") {
+        onCreate(extractOrder(data));
+        return;
       }
-    });
 
-    source.addEventListener("order_updated", (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        onUpdate(data.order);
-      } catch {
-        console.warn("SSE: erro ao parsear order_updated");
-      }
-    });
+      const order = data.order && data.order.id !== undefined ? (data.order as Order) : undefined;
+      const orderId = data.order_id ?? order?.id ?? data.id;
+      if (orderId === undefined || orderId === null) return;
 
-    source.onerror = () => {};
-
-    return () => {
-      source.close();
-      sourceRef.current = null;
-    };
-  }, [onCreate, onUpdate]);
+      onUpdate({ orderId, status: data.status ?? order?.status, order });
+    },
+  });
 }
