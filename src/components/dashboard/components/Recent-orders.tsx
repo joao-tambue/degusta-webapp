@@ -152,7 +152,6 @@ export function RecentOrders() {
                             motoboys={motoboys}
                             onSelect={(motoboyId) =>
                               sendOrderToMotoboy(motoboyId, () => {
-                                onAdvance(order.id)
                                 setOpenOrderId(null)
                               })
                             }

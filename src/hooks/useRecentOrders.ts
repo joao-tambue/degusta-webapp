@@ -6,7 +6,7 @@ import {
   advanceOrder,
   rejectOrder,
 } from "@/services/orders.service";
-import { Order } from "@/components/order/types/recent-order";
+import { Order, OrderStatus } from "@/components/order/types/recent-order";
 import { useOrderSSE } from "./useOrderSSE";
 import { notify } from "@/lib/notification";
 
@@ -66,7 +66,11 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   }, [limit]);
 
   async function onAdvance(orderId: string | number) {
-    const toastId = notify.loading("A aceitar pedido...");
+    const delivering =
+      orders.find((o) => sameId(o.id, orderId))?.status === OrderStatus.OnTheWay;
+    const toastId = notify.loading(
+      delivering ? "A marcar como entregue..." : "A aceitar pedido...",
+    );
 
     try {
       const updatedOrder = await advanceOrder(orderId);
@@ -77,9 +81,15 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
         )
       );
 
-      notify.success("Pedido aceite com sucesso!", { id: toastId });
+      notify.success(
+        delivering ? "Pedido entregue com sucesso!" : "Pedido aceite com sucesso!",
+        { id: toastId },
+      );
     } catch (error) {
-      notify.error("Erro ao aceitar pedido", { id: toastId });
+      notify.error(
+        delivering ? "Erro ao marcar como entregue" : "Erro ao aceitar pedido",
+        { id: toastId },
+      );
       console.error("Erro ao avançar pedido:", error);
     }
   }
@@ -107,6 +117,9 @@ export function useRecentOrders(limit = 5): UseRecentOrdersResult {
   }, [loadOrders]);
 
   useOrderSSE({
+    // pedidos feitos antes de o stream abrir não chegam por evento
+    onReady: () => void loadOrders(),
+
     onCreate: (newOrder) => {
       // Payload sem o pedido completo: recarregar é mais seguro do que inventar campos.
       if (!newOrder) {

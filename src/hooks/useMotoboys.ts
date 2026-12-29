@@ -35,7 +35,7 @@ export function useMotoboys(orderId: number) {
       await OrdersService.sendToCourier(orderId, motoboyId)
       notify.success("Pedido enviado ao motoboy com sucesso 🚀")
 
-      onSuccess?.() // 👈 chama advance depois
+      onSuccess?.()
     } catch (error) {
       notify.error(error)
     }

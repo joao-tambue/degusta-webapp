@@ -47,6 +47,8 @@ export interface SseStreamOptions {
 
 const EVENT_SOURCE_CLOSED = 2;
 
+export const SSE_READY_EVENT = "ready";
+
 /** Eventos sem nome SSE podem trazer o tipo em data.event (ex.: stats_updated). */
 function resolveEventName(name: string, data: unknown): string {
   if (name !== "message") return name;
@@ -144,7 +146,7 @@ export class SseStream {
       }
     };
 
-    for (const name of ["message", ...events]) {
+    for (const name of ["message", SSE_READY_EVENT, ...events]) {
       source.addEventListener(name, (event) => {
         if (!this.isCurrent(generation)) return;
         if (event.lastEventId) this.lastEventId = event.lastEventId;

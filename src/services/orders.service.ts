@@ -7,16 +7,18 @@ export async function fetchOrders(): Promise<Order[]> {
   return Array.isArray(response.data) ? response.data : [];
 }
 
-export async function advanceOrder(orderId: string | number): Promise<Order> {
-  const response = await api.post<Order>(
-    `/admin/order/${orderId}/advance/`
-  );
+// advance e reject só devolvem { detail }
+async function fetchOrder(orderId: string | number): Promise<Order> {
+  const response = await api.get<Order>(`/orders/${orderId}/`);
   return response.data;
 }
 
+export async function advanceOrder(orderId: string | number): Promise<Order> {
+  await api.post(`/admin/order/${orderId}/advance/`);
+  return fetchOrder(orderId);
+}
+
 export async function rejectOrder(orderId: string | number): Promise<Order> {
-  const response = await api.post<Order>(
-    `/admin/order/${orderId}/reject/`
-  );
-  return response.data;
+  await api.post(`/admin/order/${orderId}/reject/`);
+  return fetchOrder(orderId);
 }

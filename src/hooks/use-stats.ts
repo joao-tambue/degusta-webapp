@@ -9,17 +9,20 @@ interface CardData {
   period: string;
 }
 
-interface StatsResponse {
-  cards: {
-    total_sales: CardData;
-    customers: CardData;
-    todays_orders: CardData;
-    completion_rate: CardData;
-  };
+interface StatsCards {
+  total_sales: CardData;
+  customers: CardData;
+  todays_orders: CardData;
+  completion_rate: CardData;
+}
+
+// aqui é today_orders, no semanal é todays_orders
+interface DailyStatsResponse {
+  cards: Omit<StatsCards, "todays_orders"> & { today_orders: CardData };
 }
 
 export function useStats() {
-  const [data, setData] = useState<StatsResponse | null>(null);
+  const [data, setData] = useState<{ cards: StatsCards } | null>(null);
   const [loading, setLoading] = useState(true);
   // Incrementado por eventos SSE para voltar a buscar os dados.
   const [version, setVersion] = useState(0);
@@ -38,7 +41,7 @@ export function useStats() {
   useEffect(() => {
     async function fetchStats() {
       try {
-        const response = await api.get<StatsResponse>("/admin/stats/daily/");
+        const response = await api.get<DailyStatsResponse>("/admin/stats/daily/");
 
         const cards = response.data?.cards;
 
@@ -46,7 +49,7 @@ export function useStats() {
           cards: {
             total_sales: normalizeCard(cards?.total_sales),
             customers: normalizeCard(cards?.customers),
-            todays_orders: normalizeCard(cards?.todays_orders),
+            todays_orders: normalizeCard(cards?.today_orders),
             completion_rate: normalizeCard(cards?.completion_rate),
           },
         });

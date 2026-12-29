@@ -16,6 +16,7 @@ jest.mock("@/lib/notification", () => ({
 type Handlers = {
   onCreate: (order: unknown) => void;
   onUpdate: (change: OrderStatusChange) => void;
+  onReady: () => void;
 };
 let handlers: Handlers;
 
@@ -68,6 +69,14 @@ describe("useRecentOrders em tempo real", () => {
     expect(ordersService.fetchOrders).toHaveBeenCalledTimes(1);
 
     await act(async () => handlers.onCreate(null));
+
+    expect(ordersService.fetchOrders).toHaveBeenCalledTimes(2);
+  });
+
+  it("recarrega a lista quando a ligação abre", async () => {
+    await renderLoaded();
+
+    await act(async () => handlers.onReady());
 
     expect(ordersService.fetchOrders).toHaveBeenCalledTimes(2);
   });

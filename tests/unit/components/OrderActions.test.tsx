@@ -83,6 +83,21 @@ describe("OrderActions", () => {
     });
   });
 
+  describe("on the way status", () => {
+    it("marks the order as delivered", () => {
+      render(
+        <OrderActions
+          order={{ ...baseOrder, status: OrderStatus.OnTheWay }}
+          onAdvance={mockOnAdvance}
+          onReject={mockOnReject}
+        />,
+      );
+
+      fireEvent.click(screen.getByTitle("Marcar como entregue"));
+      expect(mockOnAdvance).toHaveBeenCalledWith(1);
+    });
+  });
+
   describe("accepted status", () => {
     const acceptedOrder: Order = { ...baseOrder, status: OrderStatus.Accepted };
 

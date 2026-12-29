@@ -37,9 +37,11 @@ describe("Orders Service", () => {
   describe("advanceOrder", () => {
     it("advances an order by id", async () => {
       const mockOrder = { id: 1, client: "Teste", status: "preparing", total: "1500.00" };
-      mockedApi.post.mockResolvedValue({ data: mockOrder });
+      mockedApi.post.mockResolvedValue({ data: { detail: "ok" } });
+      mockedApi.get.mockResolvedValue({ data: mockOrder });
 
       const result = await advanceOrder(1);
+      expect(mockedApi.get).toHaveBeenCalledWith("/orders/1/");
       expect(result).toEqual(mockOrder);
       expect(mockedApi.post).toHaveBeenCalledWith("/admin/order/1/advance/");
     });
@@ -48,9 +50,11 @@ describe("Orders Service", () => {
   describe("rejectOrder", () => {
     it("rejects an order by id", async () => {
       const mockOrder = { id: 1, client: "Teste", status: "rejected", total: "1500.00" };
-      mockedApi.post.mockResolvedValue({ data: mockOrder });
+      mockedApi.post.mockResolvedValue({ data: { detail: "ok" } });
+      mockedApi.get.mockResolvedValue({ data: mockOrder });
 
       const result = await rejectOrder(1);
+      expect(mockedApi.get).toHaveBeenCalledWith("/orders/1/");
       expect(result).toEqual(mockOrder);
       expect(mockedApi.post).toHaveBeenCalledWith("/admin/order/1/reject/");
     });

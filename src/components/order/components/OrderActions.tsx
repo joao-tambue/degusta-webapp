@@ -67,6 +67,17 @@ export function OrderActions({ order, onAdvance, onReject }: Props) {
           )}
         </div>
       )}
+
+      {/* A CAMINHO */}
+      {order.status === OrderStatus.OnTheWay && (
+        <button
+          title="Marcar como entregue"
+          onClick={() => onAdvance(order.id)}
+          className="p-2 rounded hover:bg-green-100 text-green-600"
+        >
+          <Check size={16} />
+        </button>
+      )}
     </div>
   );
 }
