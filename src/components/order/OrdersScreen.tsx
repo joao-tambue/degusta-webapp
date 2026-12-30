@@ -7,6 +7,7 @@ import {
   ConnectionNotice,
   FilterPill,
   FilterPills,
+  Icon,
   NoAccess,
   PanelButton,
   PanelHeader,
@@ -30,6 +31,7 @@ import {
   ongoingSummary,
   type StageKey,
 } from "@/utils/orders";
+import { formatPhone, parsePhone } from "@/utils/phone";
 import { OrdersBoard } from "./OrdersBoard";
 import { OrdersTable, OrderTile } from "./OrderPieces";
 import { OrdersBodySkeleton } from "./OrdersSkeleton";
@@ -57,7 +59,8 @@ export function OrdersScreen() {
   );
   const [stage, setStage] = useState<StageKey | "all">("all");
   const [mobileStage, setMobileStage] = useState<StageKey>("pending");
-  const [search, setSearch] = useState("");
+  const [customerId] = useState(() => params.get("cliente"));
+  const [typed, setSearch] = useState<string | null>(null);
   const [payment, setPayment] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [exporting, setExporting] = useState(false);
@@ -76,6 +79,10 @@ export function OrdersScreen() {
     refreshing,
   } = useOrders();
   const desk = useOrderWindows(orders);
+  const customer = orders.find(
+    (order) => customerId && String(order.customer?.id) === customerId,
+  )?.customer;
+  const search = typed ?? formatPhone(parsePhone(customer?.phone ?? ""));
 
   const matching = orders.filter(
     (order) =>
@@ -95,7 +102,8 @@ export function OrdersScreen() {
         ((key !== "delivered" && key !== "rejected") ||
           isToday(order.created_at, now)),
     );
-  const mobileList = mobileOrders(mobileStage);
+  const onlyCustomer = !desktop && search ? customer : undefined;
+  const mobileList = onlyCustomer ? matching : mobileOrders(mobileStage);
 
   function clearSearch() {
     setSearch("");
@@ -192,23 +200,37 @@ export function OrdersScreen() {
 
       {!loading && !failed && !desktop && (
         <div className="flex min-w-0 flex-col gap-4">
-          <FilterPills aria-label="Estado dos pedidos">
-            {listStages.map(({ stage: key, label }) => {
-              const count = mobileOrders(key).length;
-              const name =
-                key === "delivered" || key === "rejected"
-                  ? `${label} hoje`
-                  : label;
-              return (
-                <FilterPill
-                  key={key}
-                  active={mobileStage === key}
-                  onClick={() => setMobileStage(key)}
-                >
-                  {count > 0 ? `${name}, ${count}` : name}
-                </FilterPill>
-              );
-            })}
+          <FilterPills
+            aria-label={onlyCustomer ? "Cliente" : "Estado dos pedidos"}
+          >
+            {onlyCustomer && (
+              <FilterPill
+                active
+                aria-label={`Deixar de ver só ${onlyCustomer.name}`}
+                className="gap-2"
+                onClick={clearSearch}
+              >
+                {onlyCustomer.name}
+                <Icon name="fechar" size={16} />
+              </FilterPill>
+            )}
+            {!onlyCustomer &&
+              listStages.map(({ stage: key, label }) => {
+                const count = mobileOrders(key).length;
+                const name =
+                  key === "delivered" || key === "rejected"
+                    ? `${label} hoje`
+                    : label;
+                return (
+                  <FilterPill
+                    key={key}
+                    active={mobileStage === key}
+                    onClick={() => setMobileStage(key)}
+                  >
+                    {count > 0 ? `${name}, ${count}` : name}
+                  </FilterPill>
+                );
+              })}
           </FilterPills>
           {mobileList.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2">
@@ -226,8 +248,8 @@ export function OrdersScreen() {
             <StateMessage
               icon="pedidos"
               title={
-                listStages.find((item) => item.stage === mobileStage)
-                  ?.empty ?? ""
+                listStages.find((item) => item.stage === mobileStage)?.empty ??
+                ""
               }
               text="Os pedidos novos aparecem aqui sozinhos."
               className="pt-6"
@@ -260,7 +282,11 @@ export function OrdersScreen() {
             </StateMessage>
           ) : (
             <>
-              <Tabs.Content value="quadro" tabIndex={-1} className="outline-none">
+              <Tabs.Content
+                value="quadro"
+                tabIndex={-1}
+                className="outline-none"
+              >
                 <OrdersBoard
                   orders={matching}
                   desk={desk}
@@ -306,8 +332,8 @@ export function OrdersScreen() {
                   <StateMessage
                     icon="pedidos"
                     title={
-                      listStages.find((item) => item.stage === stage)
-                        ?.empty ?? "Ainda não há pedidos"
+                      listStages.find((item) => item.stage === stage)?.empty ??
+                      "Ainda não há pedidos"
                     }
                     text="Os pedidos novos aparecem aqui sozinhos."
                   />

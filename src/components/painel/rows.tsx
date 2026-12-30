@@ -32,28 +32,42 @@ function Row({ className, children }: RowProps) {
 function Actions({ className, children }: RowProps) {
   return (
     <div
-      className={cn("relative flex shrink-0 items-center justify-end gap-2", className)}
+      className={cn(
+        "relative flex shrink-0 items-center justify-end gap-2",
+        className,
+      )}
     >
       {children}
     </div>
   );
 }
 
-type EditProps = { onEdit: () => void; onDelete: () => void };
+type EditProps = {
+  onEdit: () => void;
+  onDelete: () => void;
+  locked?: boolean;
+};
 
 function EditActions({
   name,
   onEdit,
   onDelete,
+  locked = false,
 }: EditProps & { name: string }) {
   return (
     <>
-      <RowAction icon="editar" label={`Editar ${name}`} onClick={onEdit} />
+      <RowAction
+        icon="editar"
+        label={`Editar ${name}`}
+        onClick={onEdit}
+        disabled={locked}
+      />
       <RowAction
         icon="apagar"
         label={`Remover ${name}`}
         danger
         onClick={onDelete}
+        disabled={locked}
       />
     </>
   );
@@ -339,7 +353,7 @@ export function CourierRow({
 type RoleRowProps = EditProps & {
   name: string;
   access: string;
-  peopleCount: number;
+  peopleCount?: number;
 };
 
 export function RoleRow({
@@ -355,7 +369,7 @@ export function RoleRow({
         {access}
       </p>
       <p className="estilo-corpo w-[120px] shrink-0 text-texto-secundario">
-        {formatCount(peopleCount, "pessoa")}
+        {peopleCount !== undefined && formatCount(peopleCount, "pessoa")}
       </p>
       <Actions className="w-[120px]">
         <EditActions name={name} {...actions} />
@@ -369,7 +383,7 @@ type CustomerRowProps = {
   phone: string;
   orderCount: number;
   lastOrder: string;
-  spent: number | string;
+  spent?: number | string;
   tone?: Tone;
   onView: () => void;
 };
@@ -397,7 +411,7 @@ export function CustomerRow({
         {lastOrder}
       </p>
       <p className="estilo-corpo-forte w-[130px] shrink-0 text-right">
-        {formatPrice(spent)}
+        {spent === undefined ? "–" : formatPrice(spent)}
       </p>
       <Actions className="w-[100px]">
         <PanelButton

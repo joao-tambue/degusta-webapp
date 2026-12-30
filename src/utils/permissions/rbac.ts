@@ -1,14 +1,11 @@
-export type PermissionKey = "DASHBOARD" | "PRODUCTS" | "MARKETING" | "MOTOBOYS" | "SETTINGS" | "TICKETS";
+export type PermissionKey = "DASHBOARD" | "PRODUCTS" | "MARKETING" | "MOTOBOYS" | "CUSTOMERS" | "SETTINGS" | "TICKETS";
 
-/**
- * Maps role names to the sidebar features they can access.
- * Add new roles here as you create them in the backend.
- */
 export const ROLE_FEATURES: Record<PermissionKey, string[]> = {
   DASHBOARD: ["SUPERADMIN", "ADMIN", "MARKETING"],
   PRODUCTS: ["SUPERADMIN", "ADMIN"],
   MARKETING: ["SUPERADMIN", "MARKETING"],
   MOTOBOYS: ["SUPERADMIN"],
+  CUSTOMERS: ["SUPERADMIN"],
   SETTINGS: ["SUPERADMIN"],
   TICKETS: ["SUPERADMIN", "ADMIN", "MARKETING"],
 };

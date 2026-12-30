@@ -30,18 +30,25 @@ export const clock = (value: string | number | Date): string => {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-const startOfDay = (value: string | number | Date): number =>
+export const startOfDay = (value: string | number | Date): number =>
   new Date(value).setHours(0, 0, 0, 0);
 
 export const isToday = (value: Order["created_at"], now: number): boolean =>
   value !== undefined && startOfDay(value) === startOfDay(now);
 
+export function dayName(
+  value: string | number | Date,
+  now: number,
+): "Hoje" | "Ontem" | undefined {
+  const days = Math.round((startOfDay(now) - startOfDay(value)) / 86_400_000);
+  return days === 0 ? "Hoje" : days === 1 ? "Ontem" : undefined;
+}
+
 export function orderDate(value: Order["created_at"], now: number): string {
   if (!value) return "";
   const date = new Date(value);
-  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  if (days === 0) return `Hoje, ${clock(date)}`;
-  if (days === 1) return `Ontem, ${clock(date)}`;
+  const near = dayName(date, now);
+  if (near) return `${near}, ${clock(date)}`;
   const day = `${date.getDate()} ${months[date.getMonth()]}`;
   return date.getFullYear() === new Date(now).getFullYear()
     ? `${day}, ${clock(date)}`
@@ -67,7 +74,8 @@ export function elapsed(
     return `há ${minutes} minuto${minutes === 1 ? "" : "s"}`;
   }
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return long ? `há ${hours} hora${hours === 1 ? "" : "s"}` : `há ${hours} h`;
+  if (hours < 24)
+    return long ? `há ${hours} hora${hours === 1 ? "" : "s"}` : `há ${hours} h`;
   return long ? "" : orderDate(value, now);
 }
 
@@ -153,11 +161,7 @@ export const toastText = (order: Order): string =>
   `${customerName(order)}, ${formatPrice(order.total ?? 0)}`;
 
 export type StageKey =
-  | "pending"
-  | "accepted"
-  | "on_the_way"
-  | "delivered"
-  | "rejected";
+  "pending" | "accepted" | "on_the_way" | "delivered" | "rejected";
 
 export const inStage = (order: Order, stage: StageKey): boolean =>
   stage === "rejected"

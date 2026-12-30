@@ -45,7 +45,7 @@ export function PanelHeader({
         className={cn(
           "flex min-w-0 flex-col gap-1",
           !backOnDesktop && "lg:self-start",
-          back && (backOnDesktop ? "flex-1" : "max-lg:flex-1"),
+          back && (backOnDesktop ? "flex-1" : "max-lg:flex-1 max-lg:gap-0"),
         )}
       >
         <h1

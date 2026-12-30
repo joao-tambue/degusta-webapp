@@ -18,7 +18,7 @@ export interface LikedProduct {
 
 export const likedProductsService = {
   async getAll(): Promise<LikedProductRaw[]> {
-    const { data } = await api.get<LikedProductsResponse>("/admin/liked-products");
+    const { data } = await api.get<LikedProductsResponse>("/admin/liked-products/");
     return data.products;
   },
 };

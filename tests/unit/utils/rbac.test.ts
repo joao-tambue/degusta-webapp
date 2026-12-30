@@ -49,8 +49,9 @@ describe("getAllowed()", () => {
     expect(features).toContain("MARKETING");
     expect(features).toContain("MOTOBOYS");
     expect(features).toContain("SETTINGS");
+    expect(features).toContain("CUSTOMERS");
     expect(features).toContain("TICKETS");
-    expect(features).toHaveLength(6);
+    expect(features).toHaveLength(7);
   });
 
   it("returns dashboard, products and tickets for ADMIN", () => {

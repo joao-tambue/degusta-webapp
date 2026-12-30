@@ -31,6 +31,13 @@ export function parseDay(value?: string | null): Day | null {
 
 const parts = (day: Day) => day.split("-").map(Number);
 
+export const monthName = (month: number): string => longMonths[month];
+
+export function monthYear(day: Day): string {
+  const [year, month] = parts(day);
+  return `${longMonths[month - 1]} de ${year}`;
+}
+
 export function shortDay(day: Day): string {
   const [year, month, date] = parts(day);
   return `${date} ${longMonths[month - 1].slice(0, 3)} ${year}`;

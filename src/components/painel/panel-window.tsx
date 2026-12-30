@@ -56,12 +56,15 @@ function Frame({
   );
 }
 
-type HeaderProps = { title: string; subtitle?: string };
+type HeaderProps = { title: string; subtitle?: string; leading?: ReactNode };
 
-function WindowHeader({ title, subtitle }: HeaderProps) {
+function WindowHeader({ title, subtitle, leading }: HeaderProps) {
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <div
+      className={cn("flex shrink-0 items-center", leading ? "gap-4" : "gap-2")}
+    >
+      {leading}
+      <div className={cn("flex min-w-0 flex-1 flex-col", !leading && "gap-1")}>
         <DialogPrimitive.Title className="estilo-titulo-1 break-words">
           {title}
         </DialogPrimitive.Title>
@@ -172,8 +175,9 @@ export function PanelDrawer({
   actions,
   children,
   dense = false,
+  compact = false,
   ...header
-}: WindowProps & { dense?: boolean }) {
+}: WindowProps & { dense?: boolean; compact?: boolean }) {
   return (
     <Frame
       open={open}
@@ -185,6 +189,7 @@ export function PanelDrawer({
         className={cn(
           "-m-1 flex min-h-0 flex-1 flex-col overflow-y-auto p-1",
           dense ? "gap-4" : "gap-5",
+          compact && "lg:flex-initial",
         )}
       >
         <WindowHeader {...header} />

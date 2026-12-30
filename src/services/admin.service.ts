@@ -1,5 +1,4 @@
 import { api } from "@/lib/axions";
-import { AddEmployeeFormData } from "@/schemas/employee.schema";
 
 export interface Admin {
   id: number;
@@ -14,6 +13,15 @@ export interface Admin {
     name: string;
   } | null;
 }
+
+export type RegisterAdminData = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  cargo?: string;
+  role?: number;
+};
 
 export interface RegisterAdminResponse {
   id: number;
@@ -35,7 +43,7 @@ export const adminService = {
    * Cria um novo admin. role é opcional (default: ADMIN = 2).
    */
   register: async (
-    data: AddEmployeeFormData & { role?: number },
+    data: RegisterAdminData,
   ): Promise<RegisterAdminResponse> => {
     const { data: response } = await api.post<RegisterAdminResponse>(
       "/auth/admin/register/",

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-export function useViewParam(param: string, value: string, fallback: string) {
+export function useViews(names: Record<string, string>, fallback: string) {
   const params = useSearchParams();
-  const [view, setView] = useState(() =>
-    params.get("vista") === param ? value : fallback,
+  const [view, setView] = useState(
+    () =>
+      Object.keys(names).find((key) => names[key] === params.get("vista")) ??
+      fallback,
   );
 
   return [
@@ -16,10 +18,13 @@ export function useViewParam(param: string, value: string, fallback: string) {
       window.history.replaceState(
         null,
         "",
-        next === value
-          ? `${window.location.pathname}?vista=${param}`
+        names[next]
+          ? `${window.location.pathname}?vista=${names[next]}`
           : window.location.pathname,
       );
     },
   ] as const;
 }
+
+export const useViewParam = (param: string, value: string, fallback: string) =>
+  useViews({ [value]: param }, fallback);

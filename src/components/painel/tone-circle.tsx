@@ -39,7 +39,8 @@ export function PersonAvatar({ name, size = 44, tone }: AvatarProps) {
         className={cn(
           size < 44 && "estilo-legenda",
           size >= 44 && size < 56 && "estilo-corpo-forte",
-          size >= 56 && "estilo-titulo-3",
+          size >= 56 && size < 72 && "estilo-titulo-3",
+          size >= 72 && "estilo-titulo-2",
         )}
       >
         {initials(name)}
@@ -82,13 +83,22 @@ export function DishPhoto({ src, size, alt = "", className }: PhotoProps) {
       height={size}
       unoptimized={/^https?:/.test(src)}
       onError={() => setFailedSrc(src)}
-      className={cn("shrink-0 rounded-full object-cover shadow-prato", className)}
+      className={cn(
+        "shrink-0 rounded-full object-cover shadow-prato",
+        className,
+      )}
       style={{ width: size, height: size }}
     />
   );
 }
 
-export function CategoryPicture({ name, size }: { name: string; size: number }) {
+export function CategoryPicture({
+  name,
+  size,
+}: {
+  name: string;
+  size: number;
+}) {
   const src = categoryImage(name);
   if (!src) return <Icon name="produtos" size={Math.round(size / 2)} />;
 

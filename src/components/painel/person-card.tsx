@@ -12,7 +12,7 @@ type Props = {
   role?: string;
   hasAccess: boolean;
   tone?: Tone;
-  onDelete: () => void;
+  onDelete?: () => void;
   className?: string;
 };
 
@@ -44,12 +44,14 @@ export function PersonCard({
             </p>
           )}
         </div>
-        <RowAction
-          icon="apagar"
-          label={`Remover ${name}`}
-          danger
-          onClick={onDelete}
-        />
+        {onDelete && (
+          <RowAction
+            icon="apagar"
+            label={`Remover ${name}`}
+            danger
+            onClick={onDelete}
+          />
+        )}
       </div>
       <p className="flex items-center gap-2 text-texto-secundario">
         <Icon name="email" size={18} />

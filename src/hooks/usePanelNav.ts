@@ -12,15 +12,10 @@ import {
 } from "@/data/side-bar-data";
 import { useAuthStore } from "@/store/useAuthStore";
 import { can } from "@/utils/permissions/rbac";
+import { roleLabel } from "@/utils/permissions/roles";
 import { inStage } from "@/utils/orders";
 import { useOrders } from "./useOrders";
 import { useKitchenSlips } from "./useKitchen";
-
-const roleNames: Record<string, string> = {
-  SUPERADMIN: "Acesso total",
-  ADMIN: "Administração",
-  MARKETING: "Marketing",
-};
 
 export function usePanelNav() {
   const pathname = usePathname();
@@ -60,7 +55,7 @@ export function usePanelNav() {
     moreItems: items.filter(({ href }) => !isMobileArea(href)),
     user: {
       name: user?.name || "Utilizador",
-      role: (role && (roleNames[role] ?? role)) || "Equipa Degusta",
+      role: role ? roleLabel(role) : "Equipa Degusta",
     },
   };
 }

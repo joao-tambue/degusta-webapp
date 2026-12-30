@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { AnalyticsLayout } from "@/layouts/AnalyticsLayout";
 
 export const metadata: Metadata = {
-  title: "Analise de vendas",
-  description: "Painel de analise de vendas",
+  title: "Vendas - Degusta",
+  description: "Vendas e pedidos por período",
 };
 
-export default function RootLayout({
+export default function SalesRouteLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-  return <AnalyticsLayout>{children}</AnalyticsLayout>;
+}) {
+  return children;
 }

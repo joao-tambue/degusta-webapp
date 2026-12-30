@@ -7,7 +7,10 @@ export const ORDERS_HREF = "/dashboard/orders";
 export const KITCHEN_HREF = "/dashboard/tickets";
 export const DISHES_HREF = "/dashboard/produtos";
 export const PROMOTIONS_HREF = "/dashboard/marketing";
+export const COURIERS_HREF = "/dashboard/motoboys";
+export const CUSTOMERS_HREF = "/dashboard/clientes";
 export const SALES_HREF = "/dashboard/salesAnalistcs";
+export const SETTINGS_HREF = "/dashboard/settings";
 export const MORE_HREF = "/dashboard/mais";
 
 export const navConfig: PanelArea[] = [
@@ -43,9 +46,15 @@ export const navConfig: PanelArea[] = [
   },
   {
     label: "Estafetas",
-    href: "/dashboard/motoboys",
+    href: COURIERS_HREF,
     icon: "estafeta",
     permission: "MOTOBOYS",
+  },
+  {
+    label: "Clientes",
+    href: CUSTOMERS_HREF,
+    icon: "perfil",
+    permission: "CUSTOMERS",
   },
   {
     label: "Vendas",
@@ -55,7 +64,7 @@ export const navConfig: PanelArea[] = [
   },
   {
     label: "Definições",
-    href: "/dashboard/settings",
+    href: SETTINGS_HREF,
     icon: "definicoes",
     permission: "SETTINGS",
   },
