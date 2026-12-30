@@ -299,6 +299,7 @@ describe("funções", () => {
     "view_tickets",
     "manage_tickets",
     "view_reviews",
+    "permissao_nova",
     "view_users",
   ].map((codename, index) => ({
     id: index + 1,
@@ -338,7 +339,7 @@ describe("funções", () => {
       "manage_products",
       "export_data",
       "view_tickets",
-      "view_reviews",
+      "permissao_nova",
     );
     expect(openAreas(current)).toEqual(["Pratos", "Cozinha"]);
     expect(
@@ -347,10 +348,19 @@ describe("funções", () => {
       "manage_products",
       "export_data",
       "view_tickets",
-      "view_reviews",
+      "permissao_nova",
     ]);
     expect(saved(permissionIds(permissions, ["Cozinha"], current))).toEqual([
       "view_tickets",
+      "permissao_nova",
+    ]);
+  });
+
+  it("dá as avaliações a quem gere os pratos", () => {
+    expect(saved(permissionIds(permissions, ["Pratos"]))).toEqual([
+      "manage_products",
+      "manage_categories",
+      "export_data",
       "view_reviews",
     ]);
   });

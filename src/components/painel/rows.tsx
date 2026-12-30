@@ -17,7 +17,7 @@ import type { Tone } from "./tones";
 
 type RowProps = { className?: string; children: ReactNode };
 
-function Row({ className, children }: RowProps) {
+export function Row({ className, children }: RowProps) {
   return (
     <div
       className={cn(
