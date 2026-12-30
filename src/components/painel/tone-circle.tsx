@@ -1,0 +1,100 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { initials } from "./format";
+import { Icon } from "./icon";
+import { categoryImage, type Tone } from "./tones";
+
+type CircleProps = {
+  size: number;
+  tone?: Tone;
+  children: ReactNode;
+  className?: string;
+};
+
+export function ToneCircle({ size, tone, children, className }: CircleProps) {
+  return (
+    <span
+      data-tom={tone}
+      className={cn(
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-tom-fundo text-texto-principal",
+        className,
+      )}
+      style={{ width: size, height: size }}
+    >
+      {children}
+    </span>
+  );
+}
+
+type AvatarProps = { name: string; size?: number; tone?: Tone };
+
+export function PersonAvatar({ name, size = 44, tone }: AvatarProps) {
+  return (
+    <ToneCircle size={size} tone={tone}>
+      <span
+        aria-hidden
+        className={size < 44 ? "estilo-legenda" : "estilo-corpo-forte"}
+      >
+        {initials(name)}
+      </span>
+    </ToneCircle>
+  );
+}
+
+type PhotoProps = {
+  src?: string | null;
+  size: number;
+  alt?: string;
+  className?: string;
+};
+
+export function DishPhoto({ src, size, alt = "", className }: PhotoProps) {
+  const [failedSrc, setFailedSrc] = useState<string>();
+
+  if (!src || src === failedSrc) {
+    return (
+      <span
+        role={alt ? "img" : undefined}
+        aria-label={alt || undefined}
+        className={cn(
+          "flex shrink-0 items-center justify-center rounded-full bg-tom-fundo text-texto-principal",
+          className,
+        )}
+        style={{ width: size, height: size }}
+      >
+        <Icon name="produtos" size={Math.round(size / 2)} />
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={size}
+      height={size}
+      onError={() => setFailedSrc(src)}
+      className={cn("shrink-0 rounded-full object-cover shadow-prato", className)}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+export function CategoryPicture({ name, size }: { name: string; size: number }) {
+  const src = categoryImage(name);
+  if (!src) return <Icon name="produtos" size={Math.round(size / 2)} />;
+
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      className="shrink-0 object-contain"
+      style={{ width: size, height: size }}
+    />
+  );
+}

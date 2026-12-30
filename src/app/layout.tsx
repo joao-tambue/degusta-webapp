@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { DefaultLayout } from "@/layouts/DefaultLayout";
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument-sans",
+});
 
 export const metadata: Metadata = {
   title: "Formulario de login - Degusta",
@@ -22,7 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html
+      lang="pt-BR"
+      className={instrumentSans.variable}
+      suppressHydrationWarning
+    >
       <body className="antialiased">
         <DefaultLayout>{children}</DefaultLayout>
       </body>

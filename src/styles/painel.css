@@ -1,0 +1,113 @@
+@theme {
+  --font-instrument: var(--font-instrument-sans), ui-sans-serif, system-ui,
+    sans-serif;
+
+  --color-fundo-ecra: #f7f6f8;
+  --color-fundo-superficie: #ffffff;
+  --color-fundo-suave: #efedf0;
+  --color-fundo-inverso: #39100e;
+  --color-fundo-veu: #39100e8c;
+
+  --color-acao-principal: #e10613;
+  --color-acao-pressionado: #b8040f;
+
+  --color-texto-principal: #39100e;
+  --color-texto-secundario: #7d6562;
+  --color-texto-apagado: #b9aaa8;
+  --color-texto-inverso: #ffffff;
+
+  --color-linha-normal: #e3dfe2;
+  --color-linha-forte: #39100e;
+  --color-linha-foco: #e10613;
+
+  --color-sucesso-fundo: #ddf7ce;
+  --color-sucesso-texto: #1f6b2e;
+  --color-espera-fundo: #ffedb8;
+  --color-espera-texto: #7a4b00;
+  --color-info-fundo: #d8eafc;
+  --color-info-texto: #17508a;
+  --color-erro-fundo: #ffe1dc;
+  --color-erro-texto: #b8040f;
+
+  --radius-12: 12px;
+  --radius-20: 20px;
+  --radius-28: 28px;
+  --radius-36: 36px;
+
+  --shadow-prato: 0 10px 22px -2px #380f0d38;
+  --shadow-flutuante: 0 8px 28px 0 #380f0d1f;
+}
+
+@theme inline {
+  --color-tom-fundo: var(--tom-fundo);
+  --color-tom-chama: var(--tom-chama);
+}
+
+:root,
+[data-tom="brasa"] {
+  --tom-fundo: #ffcdc6;
+  --tom-chama: #ffe1dc;
+}
+[data-tom="manga"] {
+  --tom-fundo: #ffdf85;
+  --tom-chama: #ffedb8;
+}
+[data-tom="folha"] {
+  --tom-fundo: #c6efaf;
+  --tom-chama: #ddf7ce;
+}
+[data-tom="mar"] {
+  --tom-fundo: #bcdbf8;
+  --tom-chama: #d8eafc;
+}
+[data-tom="uva"] {
+  --tom-fundo: #d9c8fa;
+  --tom-chama: #e9defd;
+}
+[data-tom="lagoa"] {
+  --tom-fundo: #b4e8de;
+  --tom-chama: #d3f3ed;
+}
+
+@utility estilo-destaque {
+  font: 500 36px / 40px var(--font-instrument);
+  letter-spacing: -0.03em;
+}
+@utility estilo-titulo-2 {
+  font: 500 22px / 27px var(--font-instrument);
+  letter-spacing: -0.015em;
+}
+@utility estilo-titulo-3 {
+  font: 600 17px / 22px var(--font-instrument);
+  letter-spacing: -0.008em;
+}
+@utility estilo-preco {
+  font: 600 20px / 24px var(--font-instrument);
+  letter-spacing: -0.015em;
+}
+@utility estilo-corpo-forte {
+  font: 500 15px / 20px var(--font-instrument);
+  letter-spacing: -0.003em;
+}
+@utility estilo-corpo {
+  font: 400 15px / 22px var(--font-instrument);
+}
+@utility estilo-legenda {
+  font: 500 13px / 18px var(--font-instrument);
+}
+@utility estilo-micro {
+  font: 500 11px / 14px var(--font-instrument);
+  letter-spacing: 0.002em;
+}
+
+@utility fio-baixo {
+  box-shadow: inset 0 -1px 0 var(--color-linha-normal);
+}
+
+@utility foco-visivel {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--color-linha-foco);
+    outline-offset: 2px;
+  }
+}
