@@ -149,6 +149,7 @@ describe("avisos", () => {
       now,
     );
     expect(list[0].icon).toBe("estrela");
+    expect(list[0].href).toBe("/dashboard/produtos?vista=avaliacoes");
     expect(
       groupNotices(list, now).map(({ title, items }) => [
         title,

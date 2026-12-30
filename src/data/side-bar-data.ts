@@ -7,6 +7,7 @@ export const HOME_HREF = "/dashboard";
 export const ORDERS_HREF = "/dashboard/orders";
 export const KITCHEN_HREF = "/dashboard/tickets";
 export const DISHES_HREF = "/dashboard/produtos";
+export const REVIEWS_HREF = `${DISHES_HREF}?vista=avaliacoes`;
 export const PROMOTIONS_HREF = "/dashboard/marketing";
 export const COURIERS_HREF = "/dashboard/motoboys";
 export const CUSTOMERS_HREF = "/dashboard/clientes";

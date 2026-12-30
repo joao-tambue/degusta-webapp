@@ -4,12 +4,15 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 export function useViews(names: Record<string, string>, fallback: string) {
-  const params = useSearchParams();
-  const [view, setView] = useState(
-    () =>
-      Object.keys(names).find((key) => names[key] === params.get("vista")) ??
-      fallback,
-  );
+  const param = useSearchParams().get("vista");
+  const linked =
+    Object.keys(names).find((key) => names[key] === param) ?? fallback;
+  const [view, setView] = useState(linked);
+  const [seen, setSeen] = useState(param);
+  if (param !== seen) {
+    setSeen(param);
+    setView(linked);
+  }
 
   return [
     view,

@@ -43,8 +43,14 @@ export const accessAreas: Area[] = [
   {
     title: "Pratos",
     menu: ["Pratos"],
-    description: "Criar, editar e remover pratos",
-    codenames: ["manage_products", "manage_categories", "export_data"],
+    description: "Pratos, categorias e avaliações",
+    codenames: [
+      "manage_products",
+      "manage_categories",
+      "view_reviews",
+      "moderate_reviews",
+      "export_data",
+    ],
   },
   {
     title: "Cozinha",

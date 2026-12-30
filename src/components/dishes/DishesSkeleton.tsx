@@ -11,7 +11,7 @@ export function DishesSkeleton() {
       <PanelHeader title="Pratos" back={MORE_HREF}>
         <Placeholder className="h-11 w-[96px] rounded-full lg:h-12 lg:w-[538px]" />
       </PanelHeader>
-      <Placeholder className="h-12 w-[209px] rounded-full" />
+      <Placeholder className="h-12 w-[323px] rounded-full" />
       <TablePlaceholder rows={7} />
     </>
   );

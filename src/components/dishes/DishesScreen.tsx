@@ -13,6 +13,8 @@ import {
   DishRow,
   dishTone,
   FilterMenu,
+  FilterPill,
+  FilterPills,
   formatCount,
   formatPrice,
   MobileRow,
@@ -31,11 +33,14 @@ import {
 import { DISHES_HREF, MORE_HREF } from "@/data/side-bar-data";
 import { useDishCategories, useDishes } from "@/hooks/useDishes";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useNow } from "@/hooks/useNow";
+import { useReviews } from "@/hooks/useReviews";
 import { useTask } from "@/hooks/useTask";
-import { useViewParam } from "@/hooks/useViewParam";
+import { useViews } from "@/hooks/useViewParam";
 import { useWindow } from "@/hooks/useWindow";
 import type { Category } from "@/services/categories.service";
 import { exportService } from "@/services/export.service";
+import type { Review } from "@/services/reviews.service";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
   categoryName,
@@ -44,9 +49,14 @@ import {
   stockWarning,
 } from "@/utils/dishes";
 import { can } from "@/utils/permissions/rbac";
+import { reviewFilters, reviewsText } from "@/utils/reviews";
 import { CategoryWindow } from "./CategoryWindow";
+import { HideReviewWindow } from "./HideReviewWindow";
 import { NewDishDrawer } from "./NewDishDrawer";
+import { ReviewDrawer } from "./ReviewDrawer";
+import { ReviewsView } from "./ReviewsView";
 
+const views = { categories: "categorias", reviews: "avaliacoes" };
 const PAGE_SIZE = 7;
 const MOBILE_PAGE_SIZE = 30;
 
@@ -70,7 +80,8 @@ export function DishesScreen() {
 function Dishes() {
   const router = useRouter();
   const desktop = useIsDesktop();
-  const [view, setView] = useViewParam("categorias", "categories", "dishes");
+  const now = useNow();
+  const [view, setView] = useViews(views, "dishes");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(0);
@@ -78,6 +89,8 @@ function Dishes() {
   const drawer = useWindow();
   const categoryWindow = useWindow<Category>();
   const removal = useWindow<Removal>();
+  const openedReview = useWindow<Review>();
+  const hiding = useWindow<Review>();
   const exporting = useTask();
 
   const dishes = useDishes();
@@ -85,6 +98,17 @@ function Dishes() {
   const { categories } = dishCategories;
 
   const onDishes = view === "dishes";
+  const onReviews = view === "reviews";
+  const reviewList = useReviews(desktop, onReviews);
+  const reviewsReady =
+    !reviewList.loading && !reviewList.failed && !reviewList.forbidden;
+  const noReviews =
+    reviewsReady && reviewList.total === 0 && !reviewList.filtered;
+  const reviewTools =
+    onReviews &&
+    !noReviews &&
+    !reviewList.forbidden &&
+    !(reviewList.failed && !reviewList.filtered);
   const source = onDishes ? dishes : dishCategories;
   const withCategories = knowsCategories(dishes.dishes);
   const matching = dishes.dishes.filter(
@@ -114,13 +138,26 @@ function Dishes() {
   const removedId = removal.item?.item.id ?? 0;
 
   const ready = !dishes.loading && !dishCategories.loading;
-  const subtitle =
+  const dishesSubtitle =
     ready && !dishes.failed && !dishCategories.failed
       ? `${formatCount(dishes.dishes.length, "prato")} em ${categoriesText(categories.length)}`
       : undefined;
+  const reviewsSubtitle =
+    reviewsReady && reviewList.total > 0
+      ? `${reviewsText(reviewList.total)} dos clientes`
+      : undefined;
 
-  const searchField = (
+  const searchField = onReviews ? (
     <SearchField
+      key="avaliacoes"
+      label="Prato ou cliente"
+      value={reviewList.search}
+      onChange={reviewList.setSearch}
+      className={desktop ? undefined : "h-[60px] w-full"}
+    />
+  ) : (
+    <SearchField
+      key="pratos"
       label="Procurar pratos"
       value={search}
       onChange={changeSearch}
@@ -151,6 +188,20 @@ function Dishes() {
     <PanelButton variant="dark" icon="adicionar" onClick={openNew}>
       {desktop ? newLabel : onDishes ? "Novo" : "Nova"}
     </PanelButton>
+  );
+
+  const reviewPills = (
+    <FilterPills aria-label="Que avaliações ver">
+      {reviewFilters.map(({ value, label }) => (
+        <FilterPill
+          key={value}
+          active={value === reviewList.filter}
+          onClick={() => reviewList.setFilter(value)}
+        >
+          {label}
+        </FilterPill>
+      ))}
+    </FilterPills>
   );
 
   function renderDishes() {
@@ -343,7 +394,12 @@ function Dishes() {
       onValueChange={setView}
       className="flex min-w-0 flex-col gap-4 lg:gap-5"
     >
-      <PanelHeader title="Pratos" subtitle={subtitle} back={MORE_HREF}>
+      <PanelHeader
+        title="Pratos"
+        subtitle={onReviews ? reviewsSubtitle : dishesSubtitle}
+        back={MORE_HREF}
+      >
+        {desktop && reviewTools && searchField}
         {desktop && onDishes && (
           <>
             {searchField}
@@ -361,20 +417,32 @@ function Dishes() {
             </PanelButton>
           </>
         )}
-        {newButton}
+        {!onReviews && newButton}
       </PanelHeader>
-      <Segments aria-label="Pratos e categorias">
-        <Segment value="dishes">Pratos</Segment>
-        <Segment value="categories">Categorias</Segment>
-      </Segments>
-      {!desktop && onDishes && searchField}
+      <div className="flex min-h-12 items-center justify-between gap-3 lg:flex-wrap">
+        <Segments aria-label="Pratos, categorias e avaliações">
+          <Segment value="dishes">Pratos</Segment>
+          <Segment value="categories">Categorias</Segment>
+          <Segment value="reviews">Avaliações</Segment>
+        </Segments>
+        {desktop && reviewTools && reviewPills}
+      </div>
+      {!desktop && (onDishes || reviewTools) && searchField}
+      {!desktop && reviewTools && reviewPills}
 
       <Tabs.Content
         value={view}
         tabIndex={-1}
         className="flex min-w-0 flex-col gap-4 outline-none lg:gap-5"
       >
-        {source.loading ? (
+        {onReviews ? (
+          <ReviewsView
+            list={reviewList}
+            categories={categories}
+            now={now}
+            onOpen={openedReview.show}
+          />
+        ) : source.loading ? (
           <div aria-busy>
             <TablePlaceholder rows={desktop ? 7 : 5} />
           </div>
@@ -418,6 +486,28 @@ function Dishes() {
         onRemove={(item) => {
           categoryWindow.close();
           removal.show({ kind: "category", item });
+        }}
+      />
+      <ReviewDrawer
+        key={`avaliacao-${openedReview.key}`}
+        open={openedReview.open}
+        review={openedReview.item}
+        categories={categories}
+        now={now}
+        onClose={openedReview.close}
+        onHide={(review) => {
+          openedReview.close();
+          hiding.show(review);
+        }}
+        onShow={(review) => reviewList.setVisible(review, true)}
+      />
+      <HideReviewWindow
+        key={`ocultar-${hiding.key}`}
+        open={hiding.open}
+        onClose={hiding.close}
+        onHide={async (reason) => {
+          if (hiding.item)
+            await reviewList.setVisible(hiding.item, false, reason);
         }}
       />
       {removal.item && (

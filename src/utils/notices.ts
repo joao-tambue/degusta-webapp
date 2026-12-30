@@ -6,6 +6,7 @@ import {
   DISHES_HREF,
   ORDERS_HREF,
   PROMOTIONS_HREF,
+  REVIEWS_HREF,
 } from "@/data/side-bar-data";
 import type { ServerNotice } from "@/services/notices.service";
 import type { Promotion } from "@/services/promotions.service";
@@ -186,6 +187,7 @@ export const serverNotices = (items: ServerNotice[], now: number): Notice[] =>
       time: noticeTime(at, now),
       unread: !is_read,
       serverId: id,
+      ...(review && { href: REVIEWS_HREF }),
     };
   });
 
