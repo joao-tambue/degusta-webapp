@@ -30,11 +30,13 @@ const nav: NavItem[] = [
 describe("navegação", () => {
   it("marca a área aberta na barra lateral e deixa sair", () => {
     const onLogout = jest.fn();
+    const onProfile = jest.fn();
     render(
       <PanelSidebar
         items={nav}
         activeHref="/dashboard/orders"
         user={{ name: "Carla Neto", role: "Acesso total" }}
+        onProfile={onProfile}
         onLogout={onLogout}
       />,
     );
@@ -47,6 +49,8 @@ describe("navegação", () => {
     );
     fireEvent.click(button("Sair"));
     expect(onLogout).toHaveBeenCalledTimes(1);
+    fireEvent.click(button("Os meus dados, Carla Neto"));
+    expect(onProfile).toHaveBeenCalledTimes(1);
   });
 
   it("diz o nome e a contagem das áreas que só mostram o ícone", () => {

@@ -1,4 +1,9 @@
-import { can, getAllowed, ROLE_FEATURES } from "@/utils/permissions/rbac";
+import {
+  can,
+  getAllowed,
+  type PermissionKey,
+  ROLE_FEATURES,
+} from "@/utils/permissions/rbac";
 
 describe("can()", () => {
   it.each([
@@ -21,7 +26,7 @@ describe("can()", () => {
     ["MARKETING", "SETTINGS", false],
     ["MARKETING", "TICKETS", true],
   ])("can('%s', '%s') returns %s", (role, feature, expected) => {
-    expect(can(role, feature)).toBe(expected);
+    expect(can(role, feature as PermissionKey)).toBe(expected);
   });
 
   it("returns false when role is null", () => {

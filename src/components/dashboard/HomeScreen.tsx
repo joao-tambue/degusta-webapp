@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { NoticesDrawer } from "@/components/notices/NoticesDrawer";
 import { OrdersTable, OrderTile } from "@/components/order/OrderPieces";
 import { OrderWindows } from "@/components/order/OrderWindows";
 import {
@@ -20,6 +21,7 @@ import type { CardStat } from "@/components/sales-analistics/types/admin-stats";
 import { ORDERS_HREF, SALES_HREF } from "@/data/side-bar-data";
 import { useDishPhotos } from "@/hooks/useDishPhotos";
 import { useHomeStats } from "@/hooks/useHomeStats";
+import { useNotices } from "@/hooks/useNotices";
 import { useNow } from "@/hooks/useNow";
 import { useOrders } from "@/hooks/useOrders";
 import { useOrderWindows } from "@/hooks/useOrderWindows";
@@ -87,6 +89,8 @@ export function HomeScreen() {
   const now = useNow();
   const photos = useDishPhotos();
   const stats = useHomeStats();
+  const notices = useNotices(now);
+  const [readingNotices, setReadingNotices] = useState(false);
   const {
     orders,
     loading,
@@ -116,17 +120,10 @@ export function HomeScreen() {
         <PanelButton asChild variant="outline" className="max-lg:hidden">
           <Link href={SALES_HREF}>Ver vendas</Link>
         </PanelButton>
-        {!forbidden && (
-          <NoticeButton
-            href={ORDERS_HREF}
-            count={pending.length}
-            label={
-              pending.length
-                ? `Pedidos por aceitar, ${pending.length}`
-                : "Pedidos por aceitar"
-            }
-          />
-        )}
+        <NoticeButton
+          count={notices.unread}
+          onOpen={() => setReadingNotices(true)}
+        />
       </PanelHeader>
 
       {connection.since !== null && (
@@ -284,6 +281,12 @@ export function HomeScreen() {
         )}
       </div>
 
+      <NoticesDrawer
+        open={readingNotices}
+        onClose={() => setReadingNotices(false)}
+        list={notices}
+        now={now}
+      />
       <OrderWindows desk={desk} orders={orders} />
     </>
   );

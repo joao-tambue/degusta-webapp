@@ -1,14 +1,15 @@
-import Link from "next/link";
 import { Icon } from "./icon";
 
-type Props = { href: string; count: number; label: string };
+type Props = { count: number; onOpen: () => void };
 
-export function NoticeButton({ href, count, label }: Props) {
+export function NoticeButton({ count, onOpen }: Props) {
   return (
-    <Link
-      href={href}
-      aria-label={label}
-      className="foco-visivel relative flex size-12 shrink-0 items-center justify-center rounded-full bg-fundo-superficie text-texto-principal inset-ring inset-ring-linha-normal transition-colors hover:bg-fundo-suave"
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={count > 0 ? `Avisos, ${count} por ler` : "Avisos"}
+      onClick={onOpen}
+      className="foco-visivel relative flex cursor-pointer size-12 shrink-0 items-center justify-center rounded-full bg-fundo-superficie text-texto-principal inset-ring inset-ring-linha-normal transition-colors hover:bg-fundo-suave"
     >
       <Icon name="avisos" size={22} />
       {count > 0 && (
@@ -16,6 +17,6 @@ export function NoticeButton({ href, count, label }: Props) {
           {count}
         </span>
       )}
-    </Link>
+    </button>
   );
 }

@@ -8,25 +8,35 @@ import {
   PanelHeader,
   PersonAvatar,
 } from "@/components/painel";
+import { ProfileDrawer } from "@/components/profile/ProfileDrawer";
 import { usePanelNav } from "@/hooks/usePanelNav";
+import { useWindow } from "@/hooks/useWindow";
 import { LogoutWindow } from "./logout-window";
 
 export function MoreScreen() {
   const { moreItems, user } = usePanelNav();
   const [leaving, setLeaving] = useState(false);
+  const profile = useWindow();
 
   return (
     <div className="flex max-w-[480px] flex-col gap-4">
       <PanelHeader title="Mais" />
-      <div className="flex items-center gap-4 rounded-28 bg-fundo-superficie px-5 py-4 text-texto-principal">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`Os meus dados, ${user.name}`}
+        onClick={() => profile.show()}
+        className="foco-visivel flex w-full cursor-pointer items-center gap-4 rounded-28 bg-fundo-superficie px-5 py-4 text-left text-texto-principal"
+      >
         <PersonAvatar name={user.name} size={56} />
-        <div className="min-w-0 flex-1">
-          <p className="estilo-titulo-3 truncate">{user.name}</p>
-          <p className="estilo-corpo truncate text-texto-secundario">
+        <span className="min-w-0 flex-1">
+          <span className="estilo-titulo-3 block truncate">{user.name}</span>
+          <span className="estilo-corpo block truncate text-texto-secundario">
             {user.role}
-          </p>
-        </div>
-      </div>
+          </span>
+        </span>
+        <Icon name="avancar" size={16} className="text-texto-secundario" />
+      </button>
       {moreItems.length > 0 && (
         <nav aria-label="Outras áreas">
           <ul className="overflow-hidden rounded-28 bg-fundo-superficie">
@@ -66,6 +76,11 @@ export function MoreScreen() {
       >
         Sair do painel
       </PanelButton>
+      <ProfileDrawer
+        key={profile.key}
+        open={profile.open}
+        onClose={profile.close}
+      />
       <LogoutWindow open={leaving} onClose={() => setLeaving(false)} />
     </div>
   );

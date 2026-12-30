@@ -56,9 +56,14 @@ function Frame({
   );
 }
 
-type HeaderProps = { title: string; subtitle?: string; leading?: ReactNode };
+type HeaderProps = {
+  title: string;
+  subtitle?: string;
+  leading?: ReactNode;
+  headerAction?: ReactNode;
+};
 
-function WindowHeader({ title, subtitle, leading }: HeaderProps) {
+function WindowHeader({ title, subtitle, leading, headerAction }: HeaderProps) {
   return (
     <div
       className={cn("flex shrink-0 items-center", leading ? "gap-4" : "gap-2")}
@@ -74,6 +79,7 @@ function WindowHeader({ title, subtitle, leading }: HeaderProps) {
           </DialogPrimitive.Description>
         )}
       </div>
+      {headerAction}
       <DialogPrimitive.Close asChild>
         <RowAction icon="fechar" label="Fechar" />
       </DialogPrimitive.Close>
@@ -177,7 +183,11 @@ export function PanelDrawer({
   dense = false,
   compact = false,
   ...header
-}: WindowProps & { dense?: boolean; compact?: boolean }) {
+}: Omit<WindowProps, "actions"> & {
+  actions?: ReactNode;
+  dense?: boolean;
+  compact?: boolean;
+}) {
   return (
     <Frame
       open={open}
@@ -195,7 +205,7 @@ export function PanelDrawer({
         <WindowHeader {...header} />
         {children}
       </div>
-      <WindowActions>{actions}</WindowActions>
+      {actions && <WindowActions>{actions}</WindowActions>}
     </Frame>
   );
 }

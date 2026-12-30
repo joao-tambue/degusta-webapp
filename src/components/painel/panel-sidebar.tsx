@@ -8,6 +8,7 @@ type Props = {
   items: NavItem[];
   activeHref: string;
   user: { name: string; role: string };
+  onProfile: () => void;
   onLogout: () => void;
   className?: string;
 };
@@ -16,6 +17,7 @@ export function PanelSidebar({
   items,
   activeHref,
   user,
+  onProfile,
   onLogout,
   className,
 }: Props) {
@@ -52,15 +54,24 @@ export function PanelSidebar({
       </div>
 
       <div className="flex h-14 shrink-0 items-center gap-3 rounded-full bg-fundo-suave pr-1 pl-2">
-        <PersonAvatar name={user.name} size={40} />
-        <div className="min-w-0 flex-1">
-          <p className="estilo-corpo-forte truncate text-texto-principal">
-            {user.name}
-          </p>
-          <p className="estilo-legenda truncate text-texto-secundario">
-            {user.role}
-          </p>
-        </div>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`Os meus dados, ${user.name}`}
+          title="Os meus dados"
+          onClick={onProfile}
+          className="foco-visivel group flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full text-left"
+        >
+          <PersonAvatar name={user.name} size={40} />
+          <span className="min-w-0 flex-1">
+            <span className="estilo-corpo-forte block truncate text-texto-principal underline-offset-2 group-hover:underline">
+              {user.name}
+            </span>
+            <span className="estilo-legenda block truncate text-texto-secundario">
+              {user.role}
+            </span>
+          </span>
+        </button>
         <button
           type="button"
           aria-label="Sair"

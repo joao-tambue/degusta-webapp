@@ -18,12 +18,17 @@ const COUPONS_KEY = ["coupons"] as const;
 const retry = (count: number, error: unknown) =>
   count < 2 && httpStatus(error) !== 403;
 
-function useList<T>(queryKey: readonly string[], load: () => Promise<T[]>) {
+function useList<T>(
+  queryKey: readonly string[],
+  load: () => Promise<T[]>,
+  enabled = true,
+) {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey,
     queryFn: load,
     staleTime: 30_000,
+    enabled,
     retry,
   });
 
@@ -47,10 +52,11 @@ function useList<T>(queryKey: readonly string[], load: () => Promise<T[]>) {
   };
 }
 
-export function usePromotions() {
+export function usePromotions(enabled = true) {
   const { items, state, andReload } = useList(
     PROMOTIONS_KEY,
     promotionsService.getAll,
+    enabled,
   );
 
   return {

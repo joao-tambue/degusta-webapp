@@ -10,6 +10,13 @@ export interface LoginResponse {
   role: string | null;
 }
 
+export type ProfileChange = {
+  name?: string;
+  email?: string;
+  phone?: string;
+  password?: string;
+};
+
 export interface RefreshTokenResponse {
   access: string;
 }
@@ -35,6 +42,14 @@ export const authService = {
       ...data,
       role: resolveRole(data.role) as User["role"],
     };
+  },
+
+  updateMe: async (
+    id: number,
+    change: ProfileChange,
+  ): Promise<Pick<User, "name" | "email" | "phone">> => {
+    const { data } = await api.patch<User>(`/auth/user/update/${id}/`, change);
+    return { name: data.name, email: data.email, phone: data.phone };
   },
 
   logout: async (): Promise<void> => {

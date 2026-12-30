@@ -10,7 +10,7 @@ type Props = {
   time: string;
   unread: boolean;
   tone?: Tone;
-  onOpen: () => void;
+  onOpen?: () => void;
   className?: string;
 };
 
@@ -24,12 +24,14 @@ export function NoticeRow({
   onOpen,
   className,
 }: Props) {
+  const Row = onOpen ? "button" : "div";
+
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <Row
+      {...(onOpen && { type: "button" as const, onClick: onOpen })}
       className={cn(
-        "foco-visivel flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-20 bg-fundo-superficie px-4 py-3 text-left",
+        "flex w-full min-w-0 items-start gap-3 rounded-20 bg-fundo-superficie px-4 py-3 text-left",
+        onOpen && "foco-visivel cursor-pointer",
         className,
       )}
     >
@@ -37,8 +39,12 @@ export function NoticeRow({
         <Icon name={icon} size={20} />
       </ToneCircle>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="estilo-corpo-forte text-texto-principal">{title}</span>
-        <span className="estilo-corpo text-texto-secundario">{text}</span>
+        <span className="estilo-corpo-forte break-words text-texto-principal">
+          {title}
+        </span>
+        <span className="estilo-corpo break-words text-texto-secundario">
+          {text}
+        </span>
       </span>
       <span className="estilo-legenda flex shrink-0 items-center gap-2 text-texto-secundario">
         {time}
@@ -50,6 +56,6 @@ export function NoticeRow({
           />
         )}
       </span>
-    </button>
+    </Row>
   );
 }

@@ -44,15 +44,23 @@ export function dayName(
   return days === 0 ? "Hoje" : days === 1 ? "Ontem" : undefined;
 }
 
+export function shortDate(value: string | number | Date, now: number): string {
+  const date = new Date(value);
+  const day = `${date.getDate()} ${months[date.getMonth()]}`;
+  return date.getFullYear() === new Date(now).getFullYear()
+    ? day
+    : `${day} ${date.getFullYear()}`;
+}
+
 export function orderDate(value: Order["created_at"], now: number): string {
   if (!value) return "";
   const date = new Date(value);
   const near = dayName(date, now);
   if (near) return `${near}, ${clock(date)}`;
-  const day = `${date.getDate()} ${months[date.getMonth()]}`;
+  const day = shortDate(date, now);
   return date.getFullYear() === new Date(now).getFullYear()
     ? `${day}, ${clock(date)}`
-    : `${day} ${date.getFullYear()}`;
+    : day;
 }
 
 export function receiptDate(value: Order["created_at"]): string {

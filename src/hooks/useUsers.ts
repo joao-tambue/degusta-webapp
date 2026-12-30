@@ -6,11 +6,12 @@ import { httpStatus } from "@/utils/http";
 
 export const USERS_KEY = ["users"] as const;
 
-export function useUsers() {
+export function useUsers(enabled = true) {
   const query = useQuery({
     queryKey: [...USERS_KEY, "all"],
     queryFn: usersService.getAll,
     staleTime: 60_000,
+    enabled,
     retry: (count, error) => count < 2 && httpStatus(error) !== 403,
   });
 

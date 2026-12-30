@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ORDERS_HREF } from "@/data/side-bar-data";
 import { useAdminRealtimeRefresh } from "@/hooks/useAdminRealtimeRefresh";
 import { DISHES_KEY } from "@/hooks/useDishes";
+import { NOTICES_KEY, useDeliveryLog } from "@/hooks/useNotices";
 import { ORDERS_KEY, patchOrder, saveOrder } from "@/hooks/useOrders";
 import { useOrderSSE } from "@/hooks/useOrderSSE";
 import type { Order } from "@/components/order/types/recent-order";
@@ -58,6 +59,13 @@ export function AdminRealtime() {
     },
   );
 
+  useAdminRealtimeRefresh(
+    () => void queryClient.invalidateQueries({ queryKey: NOTICES_KEY }),
+    { channel: "notifications", events: ["notification_created"] },
+  );
+
+  useDeliveryLog();
+
   function openOrder(order: Order | null) {
     const href = order ? `${ORDERS_HREF}?pedido=${order.id}` : ORDERS_HREF;
     if (order && pathname === ORDERS_HREF) {
@@ -72,6 +80,7 @@ export function AdminRealtime() {
     onCreate: (order) => {
       if (order?.items) saveOrder(queryClient, order);
       else reloadOrders();
+      void queryClient.invalidateQueries({ queryKey: DISHES_KEY });
       panelToast.order(
         "Pedido novo",
         order?.customer ? toastText(order) : undefined,

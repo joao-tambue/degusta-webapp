@@ -18,6 +18,7 @@ interface AuthState {
   user: User | null;
 
   setSession: (accessToken: string, refreshToken: string, user: User) => void;
+  updateUser: (change: Partial<User>) => void;
   logout: () => void;
 }
 
@@ -30,6 +31,9 @@ export const useAuthStore = create<AuthState>()(
 
       setSession: (accessToken, refreshToken, user) =>
         set({ accessToken, refreshToken, user }),
+
+      updateUser: (change) =>
+        set(({ user }) => ({ user: user && { ...user, ...change } })),
 
       logout: () => {
   if (typeof window !== "undefined") {
