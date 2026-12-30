@@ -154,7 +154,7 @@ describe("Promoções", () => {
     );
   });
 
-  it("junta pratos sem repetir os que já lá estão", async () => {
+  it("junta e tira pratos da promoção", async () => {
     show();
     await screen.findByText("A decorrer");
     fireEvent.click(
@@ -165,14 +165,27 @@ describe("Promoções", () => {
     });
     const boxes = await within(drawer).findAllByRole("checkbox");
     expect(boxes[0]).toBeChecked();
-    expect(boxes[0]).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Juntar pratos" }),
+    ).toBeDisabled();
+    fireEvent.click(boxes[0]);
+    expect(screen.getByRole("button", { name: "Tirar 1 prato" })).toBeEnabled();
     fireEvent.click(boxes[1]);
-    click("Juntar 1 prato");
+    click("Guardar pratos");
     await waitFor(() =>
       expect(mocked.post).toHaveBeenCalledWith(
         "/admin/marketing/2/add-products/",
         { products: [2] },
       ),
+    );
+    await waitFor(() =>
+      expect(mocked.post).toHaveBeenCalledWith(
+        "/admin/marketing/2/remove-products/",
+        { products: [1] },
+      ),
+    );
+    await waitFor(() =>
+      expect(panelToast.success).toHaveBeenCalledWith("1 prato na promoção"),
     );
   });
 

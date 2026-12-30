@@ -17,16 +17,7 @@ export function useDishExtras(dishId: number) {
 
   const query = useQuery({
     queryKey,
-    queryFn: async () => {
-      const known = queryClient.getQueryData<DishExtra[]>(queryKey) ?? [];
-      const extras = await extrasService.getAll(dishId);
-      const missing = known.filter(
-        (item) =>
-          !item.is_active && !extras.some((extra) => extra.id === item.id),
-      );
-      return [...extras, ...missing];
-    },
-    gcTime: Infinity,
+    queryFn: () => extrasService.getAll(dishId),
   });
 
   return {

@@ -7,6 +7,7 @@ import {
 } from "@/services/coupons.service";
 import {
   promotionsService,
+  type DishChange,
   type PromotionPayload,
 } from "@/services/promotions.service";
 import { httpStatus } from "@/utils/http";
@@ -36,7 +37,10 @@ function useList<T>(queryKey: readonly string[], load: () => Promise<T[]>) {
       refreshing: query.isFetching,
     },
     andReload: async <R>(change: Promise<R>): Promise<R> => {
-      const result = await change;
+      const result = await change.catch((error: unknown) => {
+        void queryClient.invalidateQueries({ queryKey });
+        throw error;
+      });
       await queryClient.invalidateQueries({ queryKey });
       return result;
     },
@@ -58,8 +62,8 @@ export function usePromotions() {
       andReload(promotionsService.update(id, payload)),
     setEnabled: (id: number, enabled: boolean) =>
       andReload(promotionsService.setEnabled(id, enabled)),
-    addDishes: (id: number, dishes: number[]) =>
-      andReload(promotionsService.addDishes(id, dishes)),
+    changeDishes: (id: number, change: DishChange) =>
+      andReload(promotionsService.changeDishes(id, change)),
     remove: (id: number) => andReload(promotionsService.delete(id)),
   };
 }

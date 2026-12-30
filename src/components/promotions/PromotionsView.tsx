@@ -125,7 +125,7 @@ export function PromotionsView({ list, now, editing }: Props) {
           open={picking.open}
           promotion={picking.item}
           onClose={picking.close}
-          onAdd={(dishes) => list.addDishes(picking.item?.id ?? 0, dishes)}
+          onSave={(change) => list.changeDishes(picking.item?.id ?? 0, change)}
         />
       )}
       <RemoveWindow

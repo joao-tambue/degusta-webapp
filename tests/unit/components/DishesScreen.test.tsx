@@ -89,6 +89,7 @@ beforeEach(() => {
       return {
         data: [
           { id: 5, name: "Camarão extra", price: "800.00", is_active: true },
+          { id: 6, name: "Limão", price: "100.00", is_active: false },
         ],
       };
     }
@@ -215,6 +216,16 @@ describe("Editar prato", () => {
     );
     expect(mocked.put).toHaveBeenCalledWith("/admin/product/2/", {
       price: 7200.5,
+    });
+  });
+
+  it("mostra também os extras desligados", async () => {
+    show(<EditDishScreen />);
+    expect(
+      await screen.findByRole("switch", { name: "Limão disponível" }),
+    ).not.toBeChecked();
+    expect(mocked.get).toHaveBeenCalledWith("/products/2/extras/", {
+      params: { include_inactive: true },
     });
   });
 

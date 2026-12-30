@@ -15,7 +15,9 @@ export type DishExtraPayload = {
 
 export const extrasService = {
   async getAll(dishId: number): Promise<DishExtra[]> {
-    const { data } = await api.get<DishExtra[]>(`/products/${dishId}/extras/`);
+    const { data } = await api.get<DishExtra[]>(`/products/${dishId}/extras/`, {
+      params: { include_inactive: true },
+    });
     return data;
   },
 

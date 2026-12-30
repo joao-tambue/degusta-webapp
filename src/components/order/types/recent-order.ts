@@ -8,7 +8,7 @@ type Customer = {
 
 export type OrderItem = {
     id: number;
-    product: number;
+    product: number | null;
     product_name: string;
     qty: number;
     price: number | string;

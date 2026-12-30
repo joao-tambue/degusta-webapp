@@ -15,26 +15,33 @@ import {
 import { useDishCategories, useDishes } from "@/hooks/useDishes";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useTask } from "@/hooks/useTask";
-import type { Promotion } from "@/services/promotions.service";
+import type { DishChange, Promotion } from "@/services/promotions.service";
 import { knowsCategories, matchesDish } from "@/utils/dishes";
 
 type Props = {
   open: boolean;
   promotion: Promotion;
   onClose: () => void;
-  onAdd: (dishes: number[]) => Promise<unknown>;
+  onSave: (change: DishChange) => Promise<unknown>;
 };
 
-export function PickDishesDrawer({ open, promotion, onClose, onAdd }: Props) {
+export function PickDishesDrawer({ open, promotion, onClose, onSave }: Props) {
   const desktop = useIsDesktop();
   const { dishes, loading, failed, refresh } = useDishes();
   const { categories } = useDishCategories();
   const { busy, run } = useTask();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [chosen, setChosen] = useState<number[]>([]);
+  const [chosen, setChosen] = useState(() =>
+    promotion.dishes.map(({ id }) => id),
+  );
 
   const joined = new Set(promotion.dishes.map(({ id }) => id));
+  const change: DishChange = {
+    added: chosen.filter((id) => !joined.has(id)),
+    removed: [...joined].filter((id) => !chosen.includes(id)),
+  };
+  const changed = change.added.length + change.removed.length > 0;
   const matching = dishes
     .filter(
       (dish) =>
@@ -43,23 +50,27 @@ export function PickDishesDrawer({ open, promotion, onClose, onAdd }: Props) {
     )
     .sort((a, b) => Number(joined.has(b.id)) - Number(joined.has(a.id)));
 
-  async function add() {
-    const added = await run(() => onAdd(chosen), {
+  async function save() {
+    const saved = await run(() => onSave(change), {
       done:
-        chosen.length === 1
-          ? "1 prato na promoção"
-          : `${chosen.length} pratos na promoção`,
-      failed: "Não deu para juntar os pratos",
+        chosen.length === 0
+          ? "Promoção sem pratos"
+          : `${formatCount(chosen.length, "prato")} na promoção`,
+      failed: "Não deu para guardar os pratos",
     });
-    if (added) onClose();
+    if (saved) onClose();
   }
 
-  const label =
-    chosen.length === 0
-      ? "Juntar pratos"
-      : desktop
-        ? `Juntar ${formatCount(chosen.length, "prato")}`
-        : `Juntar ${chosen.length}`;
+  const countLabel = (verb: string, count: number) =>
+    `${verb} ${desktop ? formatCount(count, "prato") : count}`;
+
+  const label = !changed
+    ? "Juntar pratos"
+    : change.removed.length === 0
+      ? countLabel("Juntar", change.added.length)
+      : change.added.length === 0
+        ? countLabel("Tirar", change.removed.length)
+        : "Guardar pratos";
 
   return (
     <PanelDrawer
@@ -74,11 +85,8 @@ export function PickDishesDrawer({ open, promotion, onClose, onAdd }: Props) {
           <PanelButton variant="outline" onClick={onClose} disabled={busy}>
             Cancelar
           </PanelButton>
-          <PanelButton
-            onClick={() => void add()}
-            disabled={busy || chosen.length === 0}
-          >
-            {busy ? "A juntar…" : label}
+          <PanelButton onClick={() => void save()} disabled={busy || !changed}>
+            {busy ? "A guardar…" : label}
           </PanelButton>
         </>
       }
@@ -104,11 +112,6 @@ export function PickDishesDrawer({ open, promotion, onClose, onAdd }: Props) {
           />
         )}
       </SearchField>
-      {joined.size > 0 && (
-        <p className="estilo-legenda text-texto-secundario">
-          Os pratos que já estão na promoção não se podem tirar daqui.
-        </p>
-      )}
       <div className="flex flex-col gap-2" aria-busy={loading}>
         {loading &&
           [0, 1, 2, 3, 4].map((index) => (
@@ -138,8 +141,8 @@ export function PickDishesDrawer({ open, promotion, onClose, onAdd }: Props) {
             price={dish.price}
             image={dish.image}
             tone={dishTone(dish, categories)}
-            checked={joined.has(dish.id) || chosen.includes(dish.id)}
-            disabled={joined.has(dish.id) || busy}
+            checked={chosen.includes(dish.id)}
+            disabled={busy}
             onCheckedChange={(checked) =>
               setChosen((ids) =>
                 checked

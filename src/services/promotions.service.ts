@@ -32,6 +32,8 @@ export type PromotionPayload = {
   cover?: File;
 };
 
+export type DishChange = { added: number[]; removed: number[] };
+
 const readPromotion = (
   item: ApiPromotion,
   activeIds?: Set<number>,
@@ -104,8 +106,17 @@ export const promotionsService = {
     );
   },
 
-  async addDishes(id: number, products: number[]): Promise<void> {
-    await api.post(`/admin/marketing/${id}/add-products/`, { products });
+  async changeDishes(id: number, change: DishChange): Promise<void> {
+    if (change.added.length > 0) {
+      await api.post(`/admin/marketing/${id}/add-products/`, {
+        products: change.added,
+      });
+    }
+    if (change.removed.length > 0) {
+      await api.post(`/admin/marketing/${id}/remove-products/`, {
+        products: change.removed,
+      });
+    }
   },
 
   async delete(id: number): Promise<void> {

@@ -19,7 +19,9 @@ export function useDishPhotos() {
 
   return useCallback(
     (order: Order) =>
-      (order.items ?? []).map(({ product }) => images.get(product) ?? null),
+      (order.items ?? []).map(({ product }) =>
+        product === null ? null : (images.get(product) ?? null),
+      ),
     [images],
   );
 }
