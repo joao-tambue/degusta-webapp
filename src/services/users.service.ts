@@ -4,6 +4,7 @@ export type ActiveUser = {
   id: number
   name: string
   phone: string
+  profile_picture?: string | null
   total_orders: number
   last_order: string | null
 }
@@ -13,6 +14,7 @@ export type PanelUser = {
   name: string
   email: string
   phone: string
+  profile_picture?: string | null
   cargo: string | null
   role: string | null
   is_active: boolean

@@ -10,6 +10,7 @@ const DAY = 86_400_000;
 export type Customer = {
   id: number;
   name: string;
+  photo?: string | null;
   phone: string;
   email: string;
   since: string;
@@ -49,6 +50,7 @@ export function buildCustomers(
     const customer = {
       id: user.id,
       name: user.name || "Cliente",
+      photo: user.profile_picture,
       phone: formatPhone(parsePhone(user.phone)),
       email: user.email,
       since: user.data_joined,

@@ -28,7 +28,7 @@ export function MoreScreen() {
         onClick={() => profile.show()}
         className="foco-visivel flex w-full cursor-pointer items-center gap-4 rounded-28 bg-fundo-superficie px-5 py-4 text-left text-texto-principal"
       >
-        <PersonAvatar name={user.name} size={56} />
+        <PersonAvatar name={user.name} photo={user.photo} size={56} />
         <span className="min-w-0 flex-1">
           <span className="estilo-titulo-3 block truncate">{user.name}</span>
           <span className="estilo-corpo block truncate text-texto-secundario">

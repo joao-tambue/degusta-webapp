@@ -6,7 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ORDERS_HREF } from "@/data/side-bar-data";
 import { useAdminRealtimeRefresh } from "@/hooks/useAdminRealtimeRefresh";
 import { DISHES_KEY } from "@/hooks/useDishes";
-import { NOTICES_KEY, useDeliveryLog } from "@/hooks/useNotices";
+import { useMeRefresh } from "@/hooks/useMeRefresh";
+import { NOTICES_KEY, useDeliveryLog, useReadSync } from "@/hooks/useNotices";
 import { ORDERS_KEY, patchOrder, saveOrder } from "@/hooks/useOrders";
 import { useOrderSSE } from "@/hooks/useOrderSSE";
 import type { Order } from "@/components/order/types/recent-order";
@@ -65,6 +66,8 @@ export function AdminRealtime() {
   );
 
   useDeliveryLog();
+  useReadSync();
+  useMeRefresh();
 
   function openOrder(order: Order | null) {
     const href = order ? `${ORDERS_HREF}?pedido=${order.id}` : ORDERS_HREF;

@@ -83,6 +83,7 @@ function CustomersCard({
         leading: (
           <PersonAvatar
             name={user.name || "Cliente"}
+            photo={user.profile_picture}
             size={40}
             tone={toneById(user.id)}
           />

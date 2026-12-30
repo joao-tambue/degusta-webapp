@@ -239,6 +239,7 @@ function Customers() {
                 leading={
                   <PersonAvatar
                     name={customer.name}
+                    photo={customer.photo}
                     tone={toneById(customer.id)}
                   />
                 }
@@ -283,6 +284,7 @@ function Customers() {
               <CustomerRow
                 key={customer.id}
                 name={customer.name}
+                photo={customer.photo}
                 phone={customer.phone}
                 orderCount={customer.orderCount}
                 lastOrder={lastOrderText(customer, now)}

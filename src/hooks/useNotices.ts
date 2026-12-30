@@ -3,7 +3,11 @@
 import { useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Order } from "@/components/order/types/recent-order";
-import { noticesService, type ServerNotice } from "@/services/notices.service";
+import {
+  MAX_READ_KEYS,
+  noticesService,
+  type ServerNotice,
+} from "@/services/notices.service";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useNoticeStore } from "@/store/useNoticeStore";
 import {
@@ -27,6 +31,52 @@ import { useOrders } from "./useOrders";
 import { usePromotions } from "./usePromotions";
 
 export const NOTICES_KEY = ["notices"] as const;
+
+const LATEST_KEY = [...NOTICES_KEY, "latest"] as const;
+
+const readKeys = (userId?: number) => [...NOTICES_KEY, "read", userId] as const;
+
+const useReadKeys = (userId?: number) =>
+  useQuery({
+    queryKey: readKeys(userId),
+    queryFn: noticesService.getReadKeys,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    enabled: userId !== undefined,
+  });
+
+export function useReadSync() {
+  const queryClient = useQueryClient();
+  const userId = useAuthStore((state) => state.user?.id);
+  const readBy = useNoticeStore((state) => state.readBy);
+  const forget = useNoticeStore((state) => state.forget);
+  const { data: saved, dataUpdatedAt } = useReadKeys(userId);
+
+  const waiting =
+    saved && userId !== undefined
+      ? Object.keys(readBy)
+          .filter((key) => readBy[key].includes(userId))
+          .sort()
+          .slice(0, MAX_READ_KEYS)
+          .join(" ")
+      : "";
+
+  useEffect(() => {
+    if (!waiting || userId === undefined) return;
+    const sent = waiting.split(" ");
+    const queryKey = readKeys(userId);
+    noticesService
+      .saveReadKeys(sent)
+      .then(async (keys) => {
+        await queryClient.cancelQueries({ queryKey });
+        queryClient.setQueryData<string[]>(queryKey, (current) => [
+          ...new Set([...(current ?? []), ...keys]),
+        ]);
+        forget(sent, userId);
+      })
+      .catch(() => undefined);
+  }, [waiting, dataUpdatedAt, userId, queryClient, forget]);
+}
 
 export function useDeliveryLog() {
   const { orders } = useOrders();
@@ -57,13 +107,16 @@ export function useNotices(now: number) {
   const dishList = useDishes();
   const promotionList = usePromotions(seesPromotions);
   const query = useQuery({
-    queryKey: NOTICES_KEY,
+    queryKey: LATEST_KEY,
     queryFn: noticesService.getLatest,
     staleTime: 30_000,
   });
 
   const { noticedAt, readBy, markRead, keepOnly } = useNoticeStore();
-  const isRead = (key: string) => readBy[key]?.includes(userId) ?? false;
+  const readQuery = useReadKeys(user?.id);
+  const saved = new Set(readQuery.data ?? []);
+  const isRead = (key: string) =>
+    saved.has(key) || (readBy[key]?.includes(userId) ?? false);
   const { orders } = orderList;
   const { dishes } = dishList;
   const ordersReady = orderList.updatedAt > 0;
@@ -91,7 +144,7 @@ export function useNotices(now: number) {
   ];
 
   const saveServer = (change: (item: ServerNotice) => ServerNotice) =>
-    queryClient.setQueryData<ServerNotice[]>(NOTICES_KEY, (items) =>
+    queryClient.setQueryData<ServerNotice[]>(LATEST_KEY, (items) =>
       items?.map(change),
     );
 
@@ -115,8 +168,10 @@ export function useNotices(now: number) {
 
   return {
     notices,
-    unread: notices.filter((notice) => notice.unread).length,
-    loading: sources.some(({ loading }) => loading),
+    unread: readQuery.isLoading
+      ? 0
+      : notices.filter((notice) => notice.unread).length,
+    loading: readQuery.isLoading || sources.some(({ loading }) => loading),
     failed: broken.length > 0,
     refreshing: broken.some(({ refreshing }) => refreshing),
     refresh: () => broken.forEach(({ refresh }) => refresh()),

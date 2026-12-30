@@ -380,6 +380,7 @@ export function RoleRow({
 
 type CustomerRowProps = {
   name: string;
+  photo?: string | null;
   phone: string;
   orderCount: number;
   lastOrder: string;
@@ -390,6 +391,7 @@ type CustomerRowProps = {
 
 export function CustomerRow({
   name,
+  photo,
   phone,
   orderCount,
   lastOrder,
@@ -399,7 +401,7 @@ export function CustomerRow({
 }: CustomerRowProps) {
   return (
     <Row>
-      <PersonAvatar name={name} tone={tone} />
+      <PersonAvatar name={name} photo={photo} tone={tone} />
       <p className="estilo-corpo-forte min-w-0 flex-1 truncate">{name}</p>
       <p className="estilo-corpo w-[160px] shrink-0 truncate text-texto-secundario">
         {phone}

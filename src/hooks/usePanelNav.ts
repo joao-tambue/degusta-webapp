@@ -61,6 +61,7 @@ export function usePanelNav() {
     moreItems: items.filter(({ href }) => !isMobileArea(href)),
     user: {
       name: user?.name || "Utilizador",
+      photo: user?.profile_picture,
       role: role ? roleLabel(role) : "Equipa Degusta",
     },
   };

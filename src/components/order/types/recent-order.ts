@@ -31,6 +31,10 @@ export type Order = {
     status?: OrderStatus;
     total?: number | string;
     created_at?: string | number | undefined;
+    accepted_at?: string | null;
+    rejected_at?: string | null;
+    sent_at?: string | null;
+    delivered_at?: string | null;
     [k: string]: unknown;
     delivery_address: string;
     payment_method?: string;

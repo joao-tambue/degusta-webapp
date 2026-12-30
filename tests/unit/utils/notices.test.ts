@@ -75,6 +75,37 @@ describe("avisos", () => {
     ]);
   });
 
+  it("usa a hora de entrega que o servidor guardou", () => {
+    const delivered = {
+      ...order(1, "delivered", at(28, 23, 50)),
+      delivered_at: at(29, 0, 20).toISOString(),
+    };
+    expect(
+      deliveredNotices(
+        [delivered],
+        { "entregue:1": at(29, 0, 25).getTime() },
+        now,
+      ),
+    ).toMatchObject([{ title: "Pedido 1 entregue", time: "00:20" }]);
+  });
+
+  it("usa a hora a que o servidor viu faltar stock", () => {
+    const since = at(29, 11, 30);
+    const list = stockNotices(
+      [
+        { ...dish(1, 3), stock_alert_at: since.toISOString() },
+        { ...dish(2, 3), stock_alert_at: null },
+      ],
+      { "stock:1:pouco": at(29, 12).getTime() },
+      (key) => key === "stock:2:0",
+      now,
+    );
+    expect(list.map(({ key, time, unread }) => [key, time, unread])).toEqual([
+      [`stock:1:${since.getTime() / 1000}`, "11:30", true],
+      ["stock:2:0", "", false],
+    ]);
+  });
+
   it("distingue pouco stock de esgotado", () => {
     const list = stockNotices(
       [dish(1, 0), dish(2, 1), dish(3, 5), dish(4, 6)],
@@ -139,6 +170,13 @@ describe("memória dos avisos", () => {
     store().markRead(["pedido:1"], 1);
     store().markRead(["pedido:1"], 2);
     expect(store().readBy).toEqual({ "pedido:1": [1, 2] });
+  });
+
+  it("larga o que o servidor já guardou, sem mexer nas outras pessoas", () => {
+    store().markRead(["pedido:1", "pedido:2"], 1);
+    store().markRead(["pedido:1"], 2);
+    store().forget(["pedido:1", "pedido:2"], 1);
+    expect(store().readBy).toEqual({ "pedido:1": [2] });
   });
 
   it("volta a avisar quando o stock falta outra vez", () => {

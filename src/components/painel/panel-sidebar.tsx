@@ -7,7 +7,7 @@ import { PersonAvatar } from "./tone-circle";
 type Props = {
   items: NavItem[];
   activeHref: string;
-  user: { name: string; role: string };
+  user: { name: string; photo?: string | null; role: string };
   onProfile: () => void;
   onLogout: () => void;
   className?: string;
@@ -62,7 +62,7 @@ export function PanelSidebar({
           onClick={onProfile}
           className="foco-visivel group flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full text-left"
         >
-          <PersonAvatar name={user.name} size={40} />
+          <PersonAvatar name={user.name} photo={user.photo} size={40} />
           <span className="min-w-0 flex-1">
             <span className="estilo-corpo-forte block truncate text-texto-principal underline-offset-2 group-hover:underline">
               {user.name}

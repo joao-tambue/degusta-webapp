@@ -66,6 +66,7 @@ export function TeamView({ team, onAdd }: Props) {
             <PersonCard
               key={id}
               name={name || email}
+              photo={person.profile_picture}
               job={cargo || undefined}
               email={email}
               role={role ? roleLabel(role) : undefined}

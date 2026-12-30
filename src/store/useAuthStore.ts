@@ -7,6 +7,7 @@ export interface User {
   name: string;
   phone: string;
   cargo: string | null;
+  profile_picture?: string | null;
   is_active: boolean;
   data_joined: string;
   role: string | null;

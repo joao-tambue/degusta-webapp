@@ -7,6 +7,7 @@ import type { Tone } from "./tones";
 
 type Props = {
   name: string;
+  photo?: string | null;
   job?: string;
   email: string;
   role?: string;
@@ -18,6 +19,7 @@ type Props = {
 
 export function PersonCard({
   name,
+  photo,
   job,
   email,
   role,
@@ -35,7 +37,7 @@ export function PersonCard({
       )}
     >
       <div className="flex items-center gap-3">
-        <PersonAvatar name={name} size={52} />
+        <PersonAvatar name={name} photo={photo} size={52} />
         <div className="min-w-0 flex-1">
           <h3 className="estilo-titulo-3 truncate">{name}</h3>
           {job && (

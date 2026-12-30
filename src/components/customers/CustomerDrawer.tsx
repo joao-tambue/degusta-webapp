@@ -64,6 +64,7 @@ export function CustomerDrawer({ open, customer, now, onClose }: Props) {
       leading={
         <PersonAvatar
           name={customer.name}
+          photo={customer.photo}
           size={72}
           tone={toneById(customer.id)}
         />

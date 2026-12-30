@@ -5,6 +5,7 @@ type NoticeState = {
   noticedAt: Record<string, number>;
   readBy: Record<string, number[]>;
   markRead: (keys: string[], userId: number) => void;
+  forget: (keys: string[], userId: number) => void;
   log: (key: string, at: number) => void;
   keepOnly: (prefix: string, keys: string[], at?: number) => void;
 };
@@ -28,6 +29,21 @@ export const useNoticeStore = create<NoticeState>()(
                 fresh.map((key) => [key, [...(readBy[key] ?? []), userId]]),
               ),
             },
+          };
+        }),
+
+      forget: (keys, userId) =>
+        set(({ readBy }) => {
+          const gone = new Set(keys);
+          return {
+            readBy: Object.fromEntries(
+              Object.entries(readBy)
+                .map(([key, people]): [string, number[]] => [
+                  key,
+                  gone.has(key) ? people.filter((id) => id !== userId) : people,
+                ])
+                .filter(([, people]) => people.length > 0),
+            ),
           };
         }),
 

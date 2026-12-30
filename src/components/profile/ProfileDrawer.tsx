@@ -12,7 +12,7 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useProfile, type ProfileChange } from "@/hooks/useProfile";
 import { useTask } from "@/hooks/useTask";
 import { focusFirstError } from "@/utils/forms";
-import { rejectedFields } from "@/utils/http";
+import { httpStatus, rejectedFields } from "@/utils/http";
 import { parsePhone } from "@/utils/phone";
 
 type Errors = Partial<Record<keyof ProfileChange, string>>;
@@ -33,6 +33,7 @@ export function ProfileDrawer({ open, onClose }: Props) {
   const [email, setEmail] = useState(saved.email);
   const [phone, setPhone] = useState(saved.phone);
   const [password, setPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
   const clearError = (field: keyof Errors) =>
@@ -53,6 +54,10 @@ export function ProfileDrawer({ open, onClose }: Props) {
         password.length === 0 || password.length >= 8
           ? undefined
           : "Usa pelo menos 8 caracteres.",
+      current_password:
+        password && !currentPassword
+          ? "Escreve a senha que usas agora."
+          : undefined,
     };
     setErrors(problems);
     if (Object.values(problems).some(Boolean)) {
@@ -64,7 +69,7 @@ export function ProfileDrawer({ open, onClose }: Props) {
       ...(name.trim() !== saved.name && { name: name.trim() }),
       ...(email.trim() !== saved.email && { email: email.trim() }),
       ...(phone !== saved.phone && { phone }),
-      ...(password && { password }),
+      ...(password && { password, current_password: currentPassword }),
     };
     if (Object.keys(change).length === 0) {
       onClose();
@@ -76,6 +81,13 @@ export function ProfileDrawer({ open, onClose }: Props) {
       failed: "Não deu para guardar os teus dados",
       handle: (error) => {
         const fields = rejectedFields(error);
+        if (password && httpStatus(error) === 429) {
+          setErrors({
+            current_password: "Demasiadas tentativas. Tenta mais tarde.",
+          });
+          focusFirstError(form);
+          return true;
+        }
         const refused: Errors = {
           name: fields.includes("name") ? "Escreve outro nome." : undefined,
           email: fields.includes("email")
@@ -86,6 +98,9 @@ export function ProfileDrawer({ open, onClose }: Props) {
             : undefined,
           password: fields.includes("password")
             ? "Escolhe uma senha mais forte."
+            : undefined,
+          current_password: fields.includes("current_password")
+            ? "Esta não é a tua senha atual."
             : undefined,
         };
         if (!Object.values(refused).some(Boolean)) return false;
@@ -117,7 +132,11 @@ export function ProfileDrawer({ open, onClose }: Props) {
       }
     >
       <div className="flex shrink-0 items-center gap-4">
-        <PersonAvatar name={saved.name} size={72} />
+        <PersonAvatar
+          name={saved.name}
+          photo={user?.profile_picture}
+          size={72}
+        />
         <div className="min-w-0 flex-1">
           <p className="estilo-titulo-3 truncate">{saved.name}</p>
           <p className="estilo-corpo break-words text-texto-secundario">
@@ -180,6 +199,22 @@ export function ProfileDrawer({ open, onClose }: Props) {
           error={errors.password}
           disabled={busy}
         />
+        {password && (
+          <Field
+            label="Senha atual"
+            icon="cadeado"
+            type="password"
+            autoComplete="current-password"
+            placeholder="A senha que usas agora"
+            value={currentPassword}
+            onChange={(event) => {
+              setCurrentPassword(event.target.value);
+              clearError("current_password");
+            }}
+            error={errors.current_password}
+            disabled={busy}
+          />
+        )}
       </form>
     </PanelDrawer>
   );

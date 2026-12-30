@@ -46,8 +46,13 @@ export const orderKey = ({ id }: Order): string => `${ORDER_PREFIX}${id}`;
 export const deliveredKey = ({ id }: Order): string =>
   `${DELIVERED_PREFIX}${id}`;
 
-export const stockKey = ({ id, stock }: Product): string =>
-  `${STOCK_PREFIX}${id}:${stock <= 0 ? "zero" : "pouco"}`;
+export function stockKey({ id, stock, stock_alert_at }: Product): string {
+  if (stock_alert_at === undefined) {
+    return `${STOCK_PREFIX}${id}:${stock <= 0 ? "zero" : "pouco"}`;
+  }
+  const since = stock_alert_at ? new Date(stock_alert_at).getTime() : 0;
+  return `${STOCK_PREFIX}${id}:${Math.floor(since / 1000)}`;
+}
 
 export const needsStock = (dish: Product): boolean =>
   stockWarning(dish.stock) !== undefined;
@@ -89,7 +94,12 @@ export function deliveredNotices(
 ): Notice[] {
   return orders
     .filter((order) => inStage(order, "delivered"))
-    .map((order) => ({ order, seen: noticedAt[deliveredKey(order)] }))
+    .map((order) => ({
+      order,
+      seen: order.delivered_at
+        ? new Date(order.delivered_at).getTime()
+        : noticedAt[deliveredKey(order)],
+    }))
     .filter(({ order, seen }) => isToday(seen ?? order.created_at, now))
     .map(({ order, seen }) => ({
       key: deliveredKey(order),
@@ -112,7 +122,13 @@ export function stockNotices(
 ): Notice[] {
   return dishes.filter(needsStock).map((dish) => {
     const key = stockKey(dish);
-    const at = noticedAt[key] ?? now;
+    const since = dish.stock_alert_at;
+    const at =
+      since === undefined
+        ? (noticedAt[key] ?? now)
+        : since
+          ? new Date(since).getTime()
+          : 0;
     const empty = dish.stock <= 0;
     return {
       key,
@@ -123,7 +139,7 @@ export function stockNotices(
         ? "Já não há em stock"
         : `${dish.stock === 1 ? "Resta 1" : `Restam ${dish.stock}`} em stock`,
       at,
-      time: noticeTime(at, now),
+      time: at ? noticeTime(at, now) : "",
       unread: !isRead(key),
       href: `${DISHES_HREF}/${dish.id}`,
     };

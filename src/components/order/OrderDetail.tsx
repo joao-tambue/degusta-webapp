@@ -32,11 +32,18 @@ import { can } from "@/utils/permissions/rbac";
 import { formatPhone, parsePhone } from "@/utils/phone";
 import { OrderStatus, type Order } from "./types/recent-order";
 
-const stages: { status: OrderStatus; label: string }[] = [
-  { status: OrderStatus.Pending, label: "Pedido recebido" },
-  { status: OrderStatus.Accepted, label: "Na cozinha" },
-  { status: OrderStatus.OnTheWay, label: "A caminho" },
-  { status: OrderStatus.Delivered, label: "Entregue" },
+type StepTime =
+  "created_at" | "accepted_at" | "sent_at" | "delivered_at" | "rejected_at";
+
+const stages: { status: OrderStatus; label: string; time: StepTime }[] = [
+  {
+    status: OrderStatus.Pending,
+    label: "Pedido recebido",
+    time: "created_at",
+  },
+  { status: OrderStatus.Accepted, label: "Na cozinha", time: "accepted_at" },
+  { status: OrderStatus.OnTheWay, label: "A caminho", time: "sent_at" },
+  { status: OrderStatus.Delivered, label: "Entregue", time: "delivered_at" },
 ];
 
 function Card({
@@ -59,7 +66,10 @@ function Card({
 }
 
 function Steps({ order, tight }: { order: Order; tight: boolean }) {
-  const time = order.created_at ? clock(order.created_at) : undefined;
+  const timeOf = (field: StepTime) => {
+    const value = order[field];
+    return value ? clock(value) : undefined;
+  };
   const current = stages.findIndex(({ status }) => status === order.status);
 
   const stateOf = (index: number): StepState => {
@@ -74,7 +84,11 @@ function Steps({ order, tight }: { order: Order; tight: boolean }) {
       <ol aria-label="Etapas" className="flex flex-col gap-1">
         {current === -1 ? (
           <>
-            <OrderStep label="Pedido recebido" state="done" time={time} />
+            <OrderStep
+              label="Pedido recebido"
+              state="done"
+              time={timeOf("created_at")}
+            />
             <OrderStep
               label={
                 order.status === OrderStatus.Rejected
@@ -82,17 +96,18 @@ function Steps({ order, tight }: { order: Order; tight: boolean }) {
                   : "Cancelado pelo cliente"
               }
               state="current"
+              time={timeOf("rejected_at")}
               icon="fechar"
               last
             />
           </>
         ) : (
-          stages.map(({ status, label }, index) => (
+          stages.map(({ status, label, time }, index) => (
             <OrderStep
               key={status}
               label={label}
               state={stateOf(index)}
-              time={index === 0 ? time : undefined}
+              time={timeOf(time)}
               last={index === stages.length - 1}
             />
           ))

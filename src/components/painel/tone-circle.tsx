@@ -29,9 +29,32 @@ export function ToneCircle({ size, tone, children, className }: CircleProps) {
   );
 }
 
-type AvatarProps = { name: string; size?: number; tone?: Tone };
+type AvatarProps = {
+  name: string;
+  photo?: string | null;
+  size?: number;
+  tone?: Tone;
+};
 
-export function PersonAvatar({ name, size = 44, tone }: AvatarProps) {
+export function PersonAvatar({ name, photo, size = 44, tone }: AvatarProps) {
+  const [failedPhoto, setFailedPhoto] = useState<string>();
+
+  if (photo && /^https?:/.test(photo) && photo !== failedPhoto) {
+    return (
+      <ToneCircle size={size} tone={tone}>
+        <Image
+          src={photo}
+          alt=""
+          width={size}
+          height={size}
+          unoptimized
+          onError={() => setFailedPhoto(photo)}
+          className="size-full object-cover"
+        />
+      </ToneCircle>
+    );
+  }
+
   return (
     <ToneCircle size={size} tone={tone}>
       <span

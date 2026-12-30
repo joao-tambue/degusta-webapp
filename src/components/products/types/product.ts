@@ -6,6 +6,7 @@ export type Product = {
   stock: number
   image: string
   category?: number | null
+  stock_alert_at?: string | null
 }
 
 export type ProductFormData = {

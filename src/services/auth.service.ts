@@ -14,6 +14,7 @@ export type ProfileChange = {
   email?: string;
   phone?: string;
   password?: string;
+  current_password?: string;
 };
 
 export interface RefreshTokenResponse {
