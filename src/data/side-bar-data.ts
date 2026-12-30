@@ -3,6 +3,7 @@ import type { PermissionKey } from "@/utils/permissions/rbac";
 
 type PanelArea = NavItem & { permission: PermissionKey };
 
+export const HOME_HREF = "/dashboard";
 export const ORDERS_HREF = "/dashboard/orders";
 export const KITCHEN_HREF = "/dashboard/tickets";
 export const DISHES_HREF = "/dashboard/produtos";
@@ -16,7 +17,7 @@ export const MORE_HREF = "/dashboard/mais";
 export const navConfig: PanelArea[] = [
   {
     label: "Início",
-    href: "/dashboard",
+    href: HOME_HREF,
     icon: "inicio",
     permission: "DASHBOARD",
   },
@@ -70,7 +71,7 @@ export const navConfig: PanelArea[] = [
   },
 ];
 
-const mobileHrefs = ["/dashboard", ORDERS_HREF, KITCHEN_HREF];
+const mobileHrefs = [HOME_HREF, ORDERS_HREF, KITCHEN_HREF];
 
 export const isMobileArea = (href: string): boolean =>
   mobileHrefs.includes(href);

@@ -32,7 +32,11 @@ export function PromotionsScreen() {
   const allowed = useAuthStore((state) =>
     can(state.user?.role ?? null, "MARKETING"),
   );
-  return allowed ? <Promotions /> : <NoAccess area="às promoções" />;
+  return allowed ? (
+    <Promotions />
+  ) : (
+    <NoAccess title="Promoções" area="às promoções" back={MORE_HREF} />
+  );
 }
 
 function Promotions() {
@@ -73,7 +77,8 @@ function Promotions() {
     </PanelButton>
   );
 
-  if (list.forbidden) return <NoAccess area="às promoções" />;
+  if (list.forbidden)
+    return <NoAccess title="Promoções" area="às promoções" back={MORE_HREF} />;
 
   return (
     <Tabs.Root

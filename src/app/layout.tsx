@@ -9,8 +9,8 @@ const instrumentSans = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Formulario de login - Degusta",
-  description: "Login page for Degusta application",
+  title: "Painel da Degusta",
+  description: "Gestão de pedidos, pratos e clientes da Degusta.",
   icons: {
     icon: "/Degusta.png",
   },
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FF8901",
+  themeColor: "#F7F6F8",
 };
 
 export default function RootLayout({

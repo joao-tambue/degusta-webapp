@@ -20,7 +20,6 @@ jest.mock("@/lib/notification", () => ({
 
 jest.mock("@/services/auth.service", () => ({
   authService: {
-    register: jest.fn(),
     login: jest.fn(),
     getMe: jest.fn(),
     logout: jest.fn(),
@@ -50,58 +49,6 @@ describe("useAuth", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     resetAuthStore();
-  });
-
-  describe("register", () => {
-    const registerData = {
-      name: "Novo User",
-      phone: "923456789",
-      email: "novo@test.com",
-      password: "123456",
-    };
-
-    it("registers successfully and shows success toast", async () => {
-      (authService.register as jest.Mock).mockResolvedValue(undefined);
-
-      const { result } = renderHook(() => useAuth());
-
-      await act(async () => {
-        await result.current.register(registerData);
-      });
-
-      expect(authService.register).toHaveBeenCalledWith(registerData);
-      expect(mockNotifySuccess).toHaveBeenCalledWith("Conta criada com sucesso!");
-      expect(result.current.loading).toBe(false);
-    });
-
-    it("shows error toast when registration fails", async () => {
-      const apiError = {
-        response: { data: { detail: "Telefone já registado" } },
-      };
-      (authService.register as jest.Mock).mockRejectedValue(apiError);
-
-      const { result } = renderHook(() => useAuth());
-
-      await act(async () => {
-        await result.current.register(registerData);
-      });
-
-      expect(mockNotifyError).toHaveBeenCalledWith("Telefone já registado");
-      expect(result.current.loading).toBe(false);
-    });
-
-    it("shows generic error toast when no detail in response", async () => {
-      (authService.register as jest.Mock).mockRejectedValue(new Error("Erro"));
-
-      const { result } = renderHook(() => useAuth());
-
-      await act(async () => {
-        await result.current.register(registerData);
-      });
-
-      expect(mockNotifyError).toHaveBeenCalledWith("Erro ao criar conta.");
-      expect(result.current.loading).toBe(false);
-    });
   });
 
   describe("login", () => {

@@ -42,7 +42,7 @@ export function KitchenScreen() {
     useKitchenSlips();
   const { markPrinted, isBusy } = useMarkPrinted();
 
-  if (forbidden) return <NoAccess area="à cozinha" />;
+  if (forbidden) return <NoAccess title="Cozinha" area="à cozinha" />;
 
   const lost = connection.since !== null;
 

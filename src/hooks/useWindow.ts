@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 
-export function useWindow<T = undefined>() {
+export function useWindow<T = undefined>(initial?: T) {
   const [state, setState] = useState<{ open: boolean; key: number; item?: T }>({
-    open: false,
+    open: initial !== undefined,
     key: 0,
+    item: initial,
   });
 
   return {

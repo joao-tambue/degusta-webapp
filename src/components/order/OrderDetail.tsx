@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import {
   Icon,
   type IconName,
@@ -11,11 +12,13 @@ import {
   type StepState,
   ValueRow,
 } from "@/components/painel";
+import { CUSTOMERS_HREF } from "@/data/side-bar-data";
 import { useCouriers } from "@/hooks/useCouriers";
 import { useLast } from "@/hooks/useLast";
 import { useNow } from "@/hooks/useNow";
 import type { OrderDesk } from "@/hooks/useOrderWindows";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/useAuthStore";
 import {
   clock,
   customerName,
@@ -25,6 +28,7 @@ import {
   orderLines,
   paymentDetail,
 } from "@/utils/orders";
+import { can } from "@/utils/permissions/rbac";
 import { formatPhone, parsePhone } from "@/utils/phone";
 import { OrderStatus, type Order } from "./types/recent-order";
 
@@ -162,6 +166,9 @@ function Items({ order, tight }: { order: Order; tight: boolean }) {
 
 function Actions({ order, desk }: { order: Order; desk: OrderDesk }) {
   const busy = desk.isBusy(order);
+  const seesCustomers = useAuthStore((state) =>
+    can(state.user?.role, "CUSTOMERS"),
+  );
 
   if (order.status === OrderStatus.Pending) {
     return (
@@ -204,6 +211,15 @@ function Actions({ order, desk }: { order: Order; desk: OrderDesk }) {
           <span className="hidden lg:inline">Marcar como entregue</span>
         </PanelButton>
       )}
+      {order.status === OrderStatus.Delivered &&
+        seesCustomers &&
+        order.customer?.id && (
+          <PanelButton asChild variant="dark" icon="perfil">
+            <Link href={`${CUSTOMERS_HREF}?cliente=${order.customer.id}`}>
+              Ver cliente
+            </Link>
+          </PanelButton>
+        )}
     </>
   );
 }
@@ -232,12 +248,14 @@ export function OrderDetail({ desk }: { desk: OrderDesk }) {
         status={order.status ?? ""}
         className={cn("self-start", tight && "-mt-2", delivered && "-mt-1")}
       />
-      <div className={cn(
+      <div
+        className={cn(
           "flex flex-col",
           tight && "-mt-2 gap-3",
           delivered && "-mt-1 gap-4",
           !tight && !delivered && "gap-5",
-        )}>
+        )}
+      >
         {pending ? (
           <>
             <Items order={order} tight={false} />

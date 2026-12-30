@@ -12,7 +12,7 @@ import {
   RemoveWindow,
   StateMessage,
 } from "@/components/painel";
-import { DISHES_HREF } from "@/data/side-bar-data";
+import { DISHES_HREF, MORE_HREF } from "@/data/side-bar-data";
 import { useDishCategories, useDishes } from "@/hooks/useDishes";
 import { useDishForm } from "@/hooks/useDishForm";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -34,7 +34,8 @@ export function EditDishScreen() {
   const { dishes, loading, failed, refresh, refreshing } = useDishes();
   const [leaving, setLeaving] = useState(false);
 
-  if (!allowed) return <NoAccess area="aos pratos" />;
+  if (!allowed)
+    return <NoAccess title="Pratos" area="aos pratos" back={MORE_HREF} />;
   if (loading || leaving) return <EditDishSkeleton />;
 
   const dish = dishes.find((item) => String(item.id) === id);

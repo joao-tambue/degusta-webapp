@@ -27,17 +27,6 @@ describe("authService", () => {
     jest.clearAllMocks();
   });
 
-  describe("register", () => {
-    it("posts register data", async () => {
-      mockedApi.post.mockResolvedValue({});
-
-      const payload = { name: "User", phone: "923456789", email: "u@test.com", password: "123456" };
-      await authService.register(payload);
-
-      expect(mockedApi.post).toHaveBeenCalledWith("/auth/admin/register/", payload);
-    });
-  });
-
   describe("login", () => {
     it("posts credentials and resolves role", async () => {
       mockedApi.post.mockResolvedValue({

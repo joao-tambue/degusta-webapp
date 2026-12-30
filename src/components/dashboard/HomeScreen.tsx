@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { NoticesDrawer } from "@/components/notices/NoticesDrawer";
 import { OrdersTable, OrderTile } from "@/components/order/OrderPieces";
 import { OrderWindows } from "@/components/order/OrderWindows";
 import {
   ConnectionNotice,
+  formatCount,
   formatPercent,
   formatPrice,
   NoticeButton,
@@ -25,9 +26,12 @@ import { useNotices } from "@/hooks/useNotices";
 import { useNow } from "@/hooks/useNow";
 import { useOrders } from "@/hooks/useOrders";
 import { useOrderWindows } from "@/hooks/useOrderWindows";
+import { useUsers } from "@/hooks/useUsers";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
+import { buildCustomers, newThisWeek } from "@/utils/customers";
 import { clock, inStage, isToday } from "@/utils/orders";
+import { can } from "@/utils/permissions/rbac";
 
 function greeting(now: number, name?: string): string {
   const hour = new Date(now).getHours();
@@ -58,7 +62,7 @@ function salesNote({ value, trend = 0 }: CardStat): string {
 }
 
 type SectionProps = {
-  title: string;
+  title?: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -67,12 +71,14 @@ type SectionProps = {
 function Section({ title, action, children, className }: SectionProps) {
   return (
     <section className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <div className="flex min-h-11 items-center justify-between gap-3 lg:min-h-[34px]">
-        <h2 className="estilo-titulo-2 lg:estilo-titulo-1 text-texto-principal">
-          {title}
-        </h2>
-        {action}
-      </div>
+      {title && (
+        <div className="flex min-h-11 items-center justify-between gap-3 lg:min-h-[34px]">
+          <h2 className="estilo-titulo-2 lg:estilo-titulo-1 text-texto-principal">
+            {title}
+          </h2>
+          {action}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -103,11 +109,18 @@ export function HomeScreen() {
   const desk = useOrderWindows(orders);
 
   const pending = orders.filter((order) => inStage(order, "pending"));
-  const recent = orders.filter((order) => !inStage(order, "pending")).slice(0, 5);
+  const recent = orders
+    .filter((order) => !inStage(order, "pending"))
+    .slice(0, 5);
   const today = orders.filter(({ created_at }) => isToday(created_at, now));
   const ordersToday = loading || forbidden || failed ? undefined : today.length;
   const completed = stats.weekly?.completion_rate;
   const newCustomers = stats.weekly?.customers.value;
+  const seesCustomers = can(user?.role, "CUSTOMERS");
+  const people = useUsers(seesCustomers);
+  const showsCustomers = seesCustomers && !people.failed && !people.forbidden;
+  const customers = useMemo(() => buildCustomers(people.users), [people.users]);
+  const newCount = newThisWeek(customers, now);
   const unknown = "Sem dados de momento";
 
   return (
@@ -117,13 +130,17 @@ export function HomeScreen() {
         title={greeting(now, user?.name)}
         subtitle={longDate(now)}
       >
-        <PanelButton asChild variant="outline" className="max-lg:hidden">
-          <Link href={SALES_HREF}>Ver vendas</Link>
-        </PanelButton>
-        <NoticeButton
-          count={notices.unread}
-          onOpen={() => setReadingNotices(true)}
-        />
+        {!loading && (
+          <>
+            <PanelButton asChild variant="outline" className="max-lg:hidden">
+              <Link href={SALES_HREF}>Ver vendas</Link>
+            </PanelButton>
+            <NoticeButton
+              count={notices.unread}
+              onOpen={() => setReadingNotices(true)}
+            />
+          </>
+        )}
       </PanelHeader>
 
       {connection.since !== null && (
@@ -139,7 +156,7 @@ export function HomeScreen() {
         <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-lg:order-2 lg:gap-4 xl:grid-cols-4">
           {stats.loading ? (
             <>
-              <StatPlaceholder className="max-lg:col-span-2" />
+              <StatPlaceholder className="max-lg:col-span-2 max-lg:[&>:last-child]:w-[150px]" />
               <StatPlaceholder />
               <StatPlaceholder />
               <StatPlaceholder className="max-lg:hidden" />
@@ -150,9 +167,7 @@ export function HomeScreen() {
                 name="Vendas de hoje"
                 tone="manga"
                 value={
-                  stats.daily
-                    ? formatPrice(stats.daily.total_sales.value)
-                    : "–"
+                  stats.daily ? formatPrice(stats.daily.total_sales.value) : "–"
                 }
                 note={
                   stats.daily ? salesNote(stats.daily.total_sales) : unknown
@@ -173,15 +188,33 @@ export function HomeScreen() {
                     : `${pending.length || "Nenhum"} por aceitar`
                 }
               />
-              <StatCard
-                name="Clientes novos"
-                tone="mar"
-                value={String(newCustomers ?? "–")}
-                note={
-                  newCustomers === undefined ? unknown : "Nos últimos 30 dias"
-                }
-                className="max-lg:hidden"
-              />
+              {showsCustomers ? (
+                people.loading ? (
+                  <StatPlaceholder className="max-lg:hidden" />
+                ) : (
+                  <StatCard
+                    name="Clientes"
+                    tone="mar"
+                    value={String(customers.length)}
+                    note={
+                      newCount > 0
+                        ? `${formatCount(newCount, "novo")} esta semana`
+                        : "Nenhum novo esta semana"
+                    }
+                    className="max-lg:hidden"
+                  />
+                )
+              ) : (
+                <StatCard
+                  name="Clientes novos"
+                  tone="mar"
+                  value={String(newCustomers ?? "–")}
+                  note={
+                    newCustomers === undefined ? unknown : "Nos últimos 30 dias"
+                  }
+                  className="max-lg:hidden"
+                />
+              )}
               <StatCard
                 name={
                   <>
@@ -190,7 +223,9 @@ export function HomeScreen() {
                   </>
                 }
                 tone="folha"
-                value={completed ? formatPercent(Math.round(completed.value)) : "–"}
+                value={
+                  completed ? formatPercent(Math.round(completed.value)) : "–"
+                }
                 note={
                   completed ? (
                     <>
@@ -209,7 +244,7 @@ export function HomeScreen() {
         {!forbidden && (
           <>
             <Section
-              title="Por aceitar"
+              title={loading ? undefined : "Por aceitar"}
               className="max-lg:order-1"
               action={
                 pending.length > 1 && (
@@ -262,7 +297,7 @@ export function HomeScreen() {
 
             {!failed && (loading || recent.length > 0) && (
               <Section
-                title="Últimos pedidos"
+                title={loading ? undefined : "Últimos pedidos"}
                 className="max-lg:hidden"
                 action={
                   <PanelButton asChild variant="subtle">

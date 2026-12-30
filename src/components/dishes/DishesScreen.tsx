@@ -60,7 +60,11 @@ export function DishesScreen() {
   const allowed = useAuthStore((state) =>
     can(state.user?.role ?? null, "PRODUCTS"),
   );
-  return allowed ? <Dishes /> : <NoAccess area="aos pratos" />;
+  return allowed ? (
+    <Dishes />
+  ) : (
+    <NoAccess title="Pratos" area="aos pratos" back={MORE_HREF} />
+  );
 }
 
 function Dishes() {

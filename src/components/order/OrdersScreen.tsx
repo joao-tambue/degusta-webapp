@@ -122,7 +122,7 @@ export function OrdersScreen() {
     }
   }
 
-  if (forbidden) return <NoAccess area="aos pedidos" />;
+  if (forbidden) return <NoAccess title="Pedidos" area="aos pedidos" />;
 
   const notice = lost && (
     <ConnectionNotice

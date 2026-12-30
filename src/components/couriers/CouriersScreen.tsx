@@ -32,7 +32,11 @@ export function CouriersScreen() {
   const allowed = useAuthStore((state) =>
     can(state.user?.role ?? null, "MOTOBOYS"),
   );
-  return allowed ? <Couriers /> : <NoAccess area="aos estafetas" />;
+  return allowed ? (
+    <Couriers />
+  ) : (
+    <NoAccess title="Estafetas" area="aos estafetas" back={MORE_HREF} />
+  );
 }
 
 function Couriers() {
@@ -58,7 +62,8 @@ function Couriers() {
   const settled = !list.loading && !list.failed;
   const empty = settled && rows.length === 0;
 
-  if (list.forbidden) return <NoAccess area="aos estafetas" />;
+  if (list.forbidden)
+    return <NoAccess title="Estafetas" area="aos estafetas" back={MORE_HREF} />;
 
   function renderList() {
     if (list.loading) return <CouriersListSkeleton />;

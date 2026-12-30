@@ -7,7 +7,6 @@ import { notify } from "@/lib/notification";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/store/useAuthStore";
 import { LoginFormData } from "@/schemas/login.schema";
-import { RegisterFormData } from "@/schemas/register.schema";
 
 export function useAuth(redirectTo?: string) {
   const [loading, setLoading] = useState(false);
@@ -16,20 +15,6 @@ export function useAuth(redirectTo?: string) {
   const setSession = useAuthStore((s) => s.setSession);
   const clearSession = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
-
-  const register = async (data: RegisterFormData) => {
-    setLoading(true);
-    try {
-      await authService.register(data);
-      notify.success("Conta criada com sucesso!");
-    } catch (error: unknown) {
-      const err = error as { response?: { data?: Record<string, unknown> } };
-      const msg = err?.response?.data?.detail as string ?? "Erro ao criar conta.";
-      notify.error(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const login = async (credentials: LoginFormData) => {
     setLoading(true);
@@ -73,5 +58,5 @@ export function useAuth(redirectTo?: string) {
     }
   };
 
-  return { login, register, logout, loading, user };
+  return { login, logout, loading, user };
 }

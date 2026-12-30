@@ -14,6 +14,7 @@ export function LogoutWindow({ open, onClose }: Props) {
       onClose={onClose}
       onConfirm={() => void logout()}
       icon="sair"
+      tone="mar"
       title="Sair do painel?"
       text={
         <>

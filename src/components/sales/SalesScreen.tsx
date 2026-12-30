@@ -44,7 +44,11 @@ export function SalesScreen() {
   const allowed = useAuthStore((state) =>
     can(state.user?.role ?? null, "DASHBOARD"),
   );
-  return allowed ? <Sales /> : <NoAccess area="às vendas" />;
+  return allowed ? (
+    <Sales />
+  ) : (
+    <NoAccess title="Vendas" area="às vendas" back={MORE_HREF} />
+  );
 }
 
 function Sales() {
@@ -65,7 +69,8 @@ function Sales() {
           slice,
         );
 
-  if (list.forbidden) return <NoAccess area="às vendas" />;
+  if (list.forbidden)
+    return <NoAccess title="Vendas" area="às vendas" back={MORE_HREF} />;
 
   const segments = (
     <Segments aria-label="Período">

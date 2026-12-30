@@ -17,8 +17,10 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { createTestQueryClient } from "../../utils/test-query-wrapper";
 
 let search = "";
+const replace = jest.fn();
 
 jest.mock("next/navigation", () => ({
+  useRouter: () => ({ replace }),
   useSearchParams: () => new URLSearchParams(search),
 }));
 jest.mock("@/hooks/useIsDesktop", () => ({ useIsDesktop: () => true }));
@@ -206,6 +208,24 @@ describe("Clientes", () => {
       "href",
       "tel:+244923000003",
     );
+  });
+
+  it("abre a ficha de quem vem no endereço e limpa-o ao fechar", async () => {
+    search = "cliente=3";
+    show(<CustomersScreen />);
+    const drawer = await screen.findByRole("dialog");
+    expect(within(drawer).getByText("Ana Manuel")).toBeInTheDocument();
+    fireEvent.click(within(drawer).getByRole("button", { name: "Fechar" }));
+    expect(replace).toHaveBeenCalledWith("/dashboard/clientes", {
+      scroll: false,
+    });
+  });
+
+  it("mostra a ficha mesmo quando o pedido é de alguém da equipa", async () => {
+    search = "cliente=2";
+    show(<CustomersScreen />);
+    const drawer = await screen.findByRole("dialog");
+    expect(within(drawer).getByText("Marta Joaquim")).toBeInTheDocument();
   });
 
   it("diz que não há acesso quando o servidor recusa", async () => {

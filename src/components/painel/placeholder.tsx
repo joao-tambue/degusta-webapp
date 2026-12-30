@@ -21,7 +21,7 @@ export function StatPlaceholder({ className }: { className?: string }) {
       )}
     >
       <Placeholder className="h-4 w-[110px]" />
-      <Placeholder className="h-10 w-[150px]" />
+      <Placeholder className="h-10 w-[150px] max-lg:w-20" />
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function OrderCardPlaceholder({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-20 bg-fundo-superficie p-4",
+        "flex flex-col gap-4 rounded-20 bg-fundo-superficie p-4",
         className,
       )}
     >
@@ -52,13 +52,14 @@ export function TablePlaceholder({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, index) => (
         <div
           key={index}
-          className="flex h-[72px] items-center gap-4 border-b border-linha-normal px-5 last:border-b-0"
+          className="flex h-[72px] items-center justify-between gap-4 px-5"
         >
-          <Placeholder className="h-4 w-[110px] shrink-0" />
-          <Placeholder className="h-4 w-[180px] shrink-0" />
-          <Placeholder className="h-4 min-w-0 flex-1" />
-          <Placeholder className="h-7 w-[120px] shrink-0 rounded-full" />
-          <Placeholder className="h-4 w-[100px] shrink-0" />
+          <Placeholder className="h-4 w-[60px]" />
+          <Placeholder className="h-4 w-[150px]" />
+          <Placeholder className="h-4 w-[260px] max-lg:hidden" />
+          <Placeholder className="h-7 w-[90px] rounded-full max-lg:hidden" />
+          <Placeholder className="h-4 w-20 max-lg:hidden" />
+          <Placeholder className="h-11 w-[90px] rounded-full" />
         </div>
       ))}
     </div>

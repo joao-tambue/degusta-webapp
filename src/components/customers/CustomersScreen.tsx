@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CustomerRow,
   DataTable,
@@ -21,7 +22,7 @@ import {
   toneById,
 } from "@/components/painel";
 import { SmsWindow } from "@/components/promotions/SmsWindow";
-import { MORE_HREF } from "@/data/side-bar-data";
+import { CUSTOMERS_HREF, MORE_HREF } from "@/data/side-bar-data";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useNow } from "@/hooks/useNow";
 import { useOrders } from "@/hooks/useOrders";
@@ -63,7 +64,11 @@ export function CustomersScreen() {
   const allowed = useAuthStore((state) =>
     can(state.user?.role ?? null, "CUSTOMERS"),
   );
-  return allowed ? <Customers /> : <NoAccess area="aos clientes" />;
+  return allowed ? (
+    <Customers />
+  ) : (
+    <NoAccess title="Clientes" area="aos clientes" back={MORE_HREF} />
+  );
 }
 
 function Customers() {
@@ -72,7 +77,9 @@ function Customers() {
   const list = useUsers();
   const orderList = useOrders();
   const sms = useWindow();
-  const opened = useWindow<number>();
+  const router = useRouter();
+  const linked = Number(useSearchParams().get("cliente")) || undefined;
+  const opened = useWindow<number>(linked);
   const [filter, setFilter] = useState<CustomerFilter>("all");
   const [sort, setSort] = useState<CustomerSort>("");
   const [search, setSearch] = useState("");
@@ -93,6 +100,19 @@ function Customers() {
   const loading = list.loading || loadingOrders;
   const settled = !loading && !list.failed;
   const fresh = newThisWeek(customers, now);
+
+  const openedCustomer =
+    customers.find(({ id }) => id === opened.item) ??
+    buildCustomers(
+      users,
+      withOrders ? orders : undefined,
+      ({ id }) => id === opened.item,
+    )[0];
+
+  function closeCustomer() {
+    opened.close();
+    if (linked) router.replace(CUSTOMERS_HREF, { scroll: false });
+  }
 
   function restart() {
     setPage(0);
@@ -129,7 +149,8 @@ function Customers() {
       ]),
     ]);
 
-  if (list.forbidden) return <NoAccess area="aos clientes" />;
+  if (list.forbidden)
+    return <NoAccess title="Clientes" area="aos clientes" back={MORE_HREF} />;
 
   const searchField = (
     <SearchField
@@ -342,9 +363,9 @@ function Customers() {
       <CustomerDrawer
         key={`cliente-${opened.key}`}
         open={opened.open}
-        customer={customers.find(({ id }) => id === opened.item)}
+        customer={openedCustomer}
         now={now}
-        onClose={opened.close}
+        onClose={closeCustomer}
       />
       <SmsWindow key={`sms-${sms.key}`} open={sms.open} onClose={sms.close} />
     </div>

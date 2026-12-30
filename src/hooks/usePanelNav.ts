@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { NavItem } from "@/components/painel/menu-item";
 import {
+  HOME_HREF,
   isMobileArea,
   KITCHEN_HREF,
   MORE_HREF,
@@ -42,16 +43,21 @@ export function usePanelNav() {
   const activeHref =
     items
       .map(({ href }) => href)
-      .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+      .filter(
+        (href) =>
+          pathname === href ||
+          (href !== HOME_HREF && pathname.startsWith(`${href}/`)),
+      )
       .sort((a, b) => b.length - a.length)[0] ?? pathname;
 
   return {
     items,
     activeHref: pathname === MORE_HREF ? MORE_HREF : activeHref,
     mobileItems: [...items.filter(({ href }) => isMobileArea(href)), moreItem],
-    mobileActiveHref: isMobileArea(activeHref) && pathname !== MORE_HREF
-      ? activeHref
-      : MORE_HREF,
+    mobileActiveHref:
+      isMobileArea(activeHref) && pathname !== MORE_HREF
+        ? activeHref
+        : MORE_HREF,
     moreItems: items.filter(({ href }) => !isMobileArea(href)),
     user: {
       name: user?.name || "Utilizador",

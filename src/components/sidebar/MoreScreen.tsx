@@ -32,7 +32,7 @@ export function MoreScreen() {
         <span className="min-w-0 flex-1">
           <span className="estilo-titulo-3 block truncate">{user.name}</span>
           <span className="estilo-corpo block truncate text-texto-secundario">
-            {user.role}
+            Ver os meus dados
           </span>
         </span>
         <Icon name="avancar" size={16} className="text-texto-secundario" />

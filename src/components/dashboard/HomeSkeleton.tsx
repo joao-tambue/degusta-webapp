@@ -13,7 +13,7 @@ export function HomeSkeleton() {
         <Placeholder className="h-4 w-[180px]" />
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-lg:order-1 lg:gap-4 xl:grid-cols-4">
-        <StatPlaceholder className="max-lg:col-span-2" />
+        <StatPlaceholder className="max-lg:col-span-2 max-lg:[&>:last-child]:w-[150px]" />
         <StatPlaceholder />
         <StatPlaceholder />
         <StatPlaceholder className="max-lg:hidden" />

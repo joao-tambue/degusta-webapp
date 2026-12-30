@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 
 export const metadata: Metadata = {
-  title: "Degusta - Dashboard",
-  description: "Admin dashboard for Degusta application",
+  title: "Painel da Degusta",
+  description: "Gestão de pedidos, pratos e clientes da Degusta.",
 };
 
 export default function PrivateLayout({

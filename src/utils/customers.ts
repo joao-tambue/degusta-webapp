@@ -37,6 +37,7 @@ export const isCustomer = ({ role, cargo, is_staff }: PanelUser): boolean =>
 export function buildCustomers(
   users: PanelUser[],
   orders?: Order[],
+  keep: (user: PanelUser) => boolean = isCustomer,
 ): Customer[] {
   const byCustomer = new Map<string, Order[]>();
   for (const order of orders ?? []) {
@@ -44,7 +45,7 @@ export function buildCustomers(
     byCustomer.set(key, [...(byCustomer.get(key) ?? []), order]);
   }
 
-  return users.filter(isCustomer).map((user) => {
+  return users.filter(keep).map((user) => {
     const customer = {
       id: user.id,
       name: user.name || "Cliente",

@@ -31,7 +31,11 @@ export function SettingsScreen() {
   const allowed = useAuthStore((state) =>
     can(state.user?.role ?? null, "SETTINGS"),
   );
-  return allowed ? <Settings /> : <NoAccess area="às definições" />;
+  return allowed ? (
+    <Settings />
+  ) : (
+    <NoAccess title="Definições" area="às definições" back={MORE_HREF} />
+  );
 }
 
 function Settings() {
@@ -60,7 +64,9 @@ function Settings() {
     ]);
 
   if (team.forbidden || roleList.forbidden) {
-    return <NoAccess area="às definições" />;
+    return (
+      <NoAccess title="Definições" area="às definições" back={MORE_HREF} />
+    );
   }
 
   const subtitles: Record<string, string | undefined> = {

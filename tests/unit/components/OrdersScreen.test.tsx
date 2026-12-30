@@ -5,6 +5,7 @@ import { OrdersScreen } from "@/components/order/OrdersScreen";
 import { AdminRealtime } from "@/components/realtime/AdminRealtime";
 import { api } from "@/lib/axions";
 import { panelToast } from "@/lib/panel-toast";
+import { useAuthStore } from "@/store/useAuthStore";
 import { createTestQueryClient } from "../../utils/test-query-wrapper";
 
 let search = "";
@@ -72,6 +73,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   search = "";
   ordersError = undefined;
+  useAuthStore.setState({ user: null });
   orders = [
     makeOrder(1045, "pending", "Paulo Sebastião"),
     makeOrder(1040, "accepted", "Rita Domingos"),
@@ -87,6 +89,24 @@ beforeEach(() => {
           { id: "7", name: "Domingos Paulo", phone_number: "924555001", license_plate: "A" },
         ],
       };
+    }
+    if (url.includes("/admin/users/")) {
+      const person = (id: number, role: string | null, joined: Date) => ({
+        id,
+        name: `Pessoa ${id}`,
+        phone: `92300000${id}`,
+        cargo: null,
+        role,
+        is_active: true,
+        is_staff: role !== null,
+        data_joined: joined.toISOString(),
+      });
+      const results = [
+        person(1, null, new Date()),
+        person(2, null, new Date("2026-01-05T10:00:00Z")),
+        person(3, "MARKETING", new Date()),
+      ];
+      return { data: { count: results.length, results } };
     }
     if (url.includes("stats")) throw { response: { status: 403 } };
     const one = url.match(/\/orders\/(\d+)\//);
@@ -164,6 +184,24 @@ describe("Pedidos", () => {
     ).toBeInTheDocument();
   });
 
+  it("leva do pedido entregue à ficha do cliente, só a quem pode", async () => {
+    search = "pedido=1038";
+    orders.push(makeOrder(1038, "delivered", "José Kiala"));
+    useAuthStore.setState({ user: { id: 9, role: "ADMIN" } as never });
+    show();
+    await screen.findByRole("dialog");
+    expect(
+      screen.queryByRole("link", { name: "Ver cliente" }),
+    ).not.toBeInTheDocument();
+    act(() =>
+      useAuthStore.setState({ user: { id: 9, role: "SUPERADMIN" } as never }),
+    );
+    expect(screen.getByRole("link", { name: "Ver cliente" })).toHaveAttribute(
+      "href",
+      "/dashboard/clientes?cliente=1",
+    );
+  });
+
   it("procura e limpa a pesquisa", async () => {
     show();
     await screen.findByRole("button", { name: "Pedido 1045" });
@@ -201,5 +239,19 @@ describe("Início", () => {
     expect(await screen.findByRole("button", { name: "Pedido 1045" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Abrir pedido 1040" })).toBeInTheDocument();
     expect(screen.getAllByText("Sem dados de momento").length).toBeGreaterThan(0);
+  });
+
+  it("conta os clientes para quem tem acesso a eles", async () => {
+    useAuthStore.setState({ user: { id: 9, role: "SUPERADMIN" } as never });
+    show(<HomeScreen />);
+    expect(await screen.findByText("1 novo esta semana")).toBeInTheDocument();
+    expect(screen.queryByText("Clientes novos")).not.toBeInTheDocument();
+  });
+
+  it("não pede a lista de clientes a quem não tem acesso", async () => {
+    useAuthStore.setState({ user: { id: 9, role: "ADMIN" } as never });
+    show(<HomeScreen />);
+    expect(await screen.findByText("Clientes novos")).toBeInTheDocument();
+    expect(get.mock.calls.some(([url]) => url.includes("/admin/users/"))).toBe(false);
   });
 });
