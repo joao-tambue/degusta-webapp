@@ -7,15 +7,12 @@ jest.mock("@/hooks/useAuth", () => ({
   useAuth: jest.fn(),
 }));
 
-jest.mock("next/image", () => ({
-  __esModule: true,
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement> & { fill?: boolean }) => {
-    const { fill, ...rest } = props;
-    return <img {...rest} />;
-  },
-}));
-
 const { useAuth } = jest.requireMock("@/hooks/useAuth");
+
+const phone = () => screen.getByLabelText("Número de telefone");
+const password = () => screen.getByLabelText("Senha");
+const submit = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
 
 describe("LoginForm", () => {
   beforeEach(() => {
@@ -26,66 +23,71 @@ describe("LoginForm", () => {
   it("renders form fields and login button", () => {
     render(<LoginForm />);
 
-    expect(screen.getByLabelText("Número")).toBeInTheDocument();
-    expect(screen.getByLabelText("Senha")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Login" })).toBeInTheDocument();
+    expect(phone()).toHaveAttribute("type", "tel");
+    expect(password()).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
   });
 
   it("renders title and description", () => {
     render(<LoginForm />);
 
-    expect(screen.getByText("Bem-Vindo de Volta")).toBeInTheDocument();
-    expect(screen.getByText("Faça login para a sua conta")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Painel da Degusta" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Entra com o número que a administração registou."),
+    ).toBeInTheDocument();
+  });
+
+  it("links to password recovery", () => {
+    render(<LoginForm />);
+
+    expect(
+      screen.getByRole("link", { name: "Esqueci a senha" }),
+    ).toHaveAttribute("href", "/resetpassword");
   });
 
   it("toggles password visibility", () => {
     render(<LoginForm />);
+    expect(password()).toHaveAttribute("type", "password");
 
-    const passwordInput = screen.getByLabelText("Senha");
-    expect(passwordInput).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(password()).toHaveAttribute("type", "text");
 
-    const toggleButton = screen.getByRole("button", { name: "" });
-    fireEvent.click(toggleButton);
-    expect(passwordInput).toHaveAttribute("type", "text");
-
-    fireEvent.click(toggleButton);
-    expect(passwordInput).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar senha" }));
+    expect(password()).toHaveAttribute("type", "password");
   });
 
   it("shows loading state on button", () => {
     useAuth.mockReturnValue({ login: mockLogin, loading: true });
     render(<LoginForm />);
 
-    expect(screen.getByRole("button", { name: "Entrando..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "A entrar…" })).toBeDisabled();
   });
 
-  it("shows validation errors for empty fields", async () => {
+  it("shows validation errors for empty fields and focuses the first", async () => {
     render(<LoginForm />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Login" }));
+    submit();
 
     await waitFor(() => {
-      expect(
-        screen.getByText("O número deve ter pelo menos 9 dígitos"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("A senha deve ter no mínimo 6 caracteres"),
-      ).toBeInTheDocument();
+      expect(phone()).toHaveAccessibleDescription(
+        "O número deve ter pelo menos 9 dígitos",
+      );
+      expect(password()).toHaveAccessibleDescription(
+        "A senha deve ter no mínimo 6 caracteres",
+      );
     });
+    expect(phone()).toHaveFocus();
   });
 
-  it("calls login on valid submission", async () => {
+  it("groups the number on screen but sends only the digits", async () => {
     mockLogin.mockResolvedValue(undefined);
     render(<LoginForm />);
 
-    fireEvent.change(screen.getByLabelText("Número"), {
-      target: { value: "923456789" },
-    });
-    fireEvent.change(screen.getByLabelText("Senha"), {
-      target: { value: "123456" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Login" }));
+    fireEvent.change(phone(), { target: { value: "+244 923456789" } });
+    fireEvent.change(password(), { target: { value: "123456" } });
+    expect(phone()).toHaveValue("923 456 789");
+    submit();
 
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalledWith({
@@ -98,17 +100,11 @@ describe("LoginForm", () => {
   it("does not submit when form is invalid", async () => {
     render(<LoginForm />);
 
-    fireEvent.change(screen.getByLabelText("Número"), {
-      target: { value: "123" },
-    });
-    fireEvent.change(screen.getByLabelText("Senha"), {
-      target: { value: "12" },
-    });
+    fireEvent.change(phone(), { target: { value: "123" } });
+    fireEvent.change(password(), { target: { value: "12" } });
+    submit();
 
-    fireEvent.click(screen.getByRole("button", { name: "Login" }));
-
-    await waitFor(() => {
-      expect(mockLogin).not.toHaveBeenCalled();
-    });
+    expect(await screen.findAllByRole("alert")).toHaveLength(2);
+    expect(mockLogin).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,9 @@
 export * from "./bottom-nav";
 export * from "./check-box";
 export * from "./choice-row";
+export * from "./code-field";
 export * from "./extra-row";
+export * from "./field";
 export * from "./format";
 export * from "./icon";
 export * from "./kitchen-ticket";
@@ -14,6 +16,7 @@ export * from "./panel-button";
 export * from "./panel-sidebar";
 export * from "./panel-toast";
 export * from "./person-card";
+export * from "./phone-field";
 export * from "./promotion-card";
 export * from "./row-action";
 export * from "./rows";

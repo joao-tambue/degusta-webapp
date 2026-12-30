@@ -85,6 +85,10 @@
   font: 600 20px / 24px var(--font-instrument);
   letter-spacing: -0.015em;
 }
+@utility estilo-botao {
+  font: 600 16px / 20px var(--font-instrument);
+  letter-spacing: -0.005em;
+}
 @utility estilo-corpo-forte {
   font: 500 15px / 20px var(--font-instrument);
   letter-spacing: -0.003em;

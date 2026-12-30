@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Icon, type IconName } from "./icon";
 
 const panelButtonVariants = cva(
-  "estilo-corpo-forte foco-visivel inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-4 whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+  "foco-visivel inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full whitespace-nowrap transition-colors disabled:cursor-not-allowed",
   {
     variants: {
       variant: {
@@ -16,9 +16,14 @@ const panelButtonVariants = cva(
           "inset-ring inset-ring-linha-forte text-texto-principal enabled:hover:bg-fundo-suave",
         subtle:
           "bg-fundo-suave text-texto-principal enabled:hover:bg-linha-normal",
+        ghost: "text-texto-principal hover:bg-fundo-suave",
+      },
+      size: {
+        default: "estilo-corpo-forte h-11 px-4 disabled:opacity-40",
+        large: "estilo-botao h-14 px-6 disabled:opacity-[0.38]",
       },
     },
-    defaultVariants: { variant: "primary" },
+    defaultVariants: { variant: "primary", size: "default" },
   },
 );
 
@@ -31,6 +36,7 @@ type Props = ComponentProps<"button"> &
 export function PanelButton({
   className,
   variant,
+  size,
   icon,
   asChild = false,
   type = "button",
@@ -42,7 +48,7 @@ export function PanelButton({
   return (
     <Comp
       type={asChild ? undefined : type}
-      className={cn(panelButtonVariants({ variant }), className)}
+      className={cn(panelButtonVariants({ variant, size }), className)}
       {...props}
     >
       {icon && <Icon name={icon} size={18} />}

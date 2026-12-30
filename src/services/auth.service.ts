@@ -58,4 +58,26 @@ export const authService = {
     );
     return data;
   },
+
+  requestPasswordReset: async (phone: string): Promise<void> => {
+    await api.post("/auth/password-reset-request-sms/", { phone });
+  },
+
+  verifyResetCode: async (phone: string, code: string): Promise<string> => {
+    const { data } = await api.post<{ reset_token: string }>(
+      "/auth/password-reset-verify/",
+      { phone, code },
+    );
+    return data.reset_token;
+  },
+
+  confirmPasswordReset: async (
+    resetToken: string,
+    newPassword: string,
+  ): Promise<void> => {
+    await api.post("/auth/password-reset-confirm/", {
+      reset_token: resetToken,
+      new_password: newPassword,
+    });
+  },
 };

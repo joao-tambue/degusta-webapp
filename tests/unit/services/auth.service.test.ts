@@ -117,4 +117,38 @@ describe("authService", () => {
       });
     });
   });
+
+  describe("password reset", () => {
+    it("requests the code by phone", async () => {
+      mockedApi.post.mockResolvedValue({});
+      await authService.requestPasswordReset("923456789");
+
+      expect(mockedApi.post).toHaveBeenCalledWith(
+        "/auth/password-reset-request-sms/",
+        { phone: "923456789" },
+      );
+    });
+
+    it("exchanges the code for a reset token", async () => {
+      mockedApi.post.mockResolvedValue({ data: { reset_token: "token" } });
+
+      await expect(
+        authService.verifyResetCode("923456789", "482913"),
+      ).resolves.toBe("token");
+      expect(mockedApi.post).toHaveBeenCalledWith(
+        "/auth/password-reset-verify/",
+        { phone: "923456789", code: "482913" },
+      );
+    });
+
+    it("sends the new password with the reset token", async () => {
+      mockedApi.post.mockResolvedValue({});
+      await authService.confirmPasswordReset("token", "Kizomba#2027");
+
+      expect(mockedApi.post).toHaveBeenCalledWith(
+        "/auth/password-reset-confirm/",
+        { reset_token: "token", new_password: "Kizomba#2027" },
+      );
+    });
+  });
 });

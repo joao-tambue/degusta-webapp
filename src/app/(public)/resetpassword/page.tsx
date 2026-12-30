@@ -1,11 +1,11 @@
+import type { Metadata } from "next";
+import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
+
+export const metadata: Metadata = {
+  title: "Recuperar senha | Painel da Degusta",
+  description: "Recebe um código por SMS e escolhe uma nova senha.",
+};
+
 export default function ResetPasswordPage() {
-    return (
-        <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-            <div className="w-full max-w-sm md:max-w-3xl">
-                <h1 className="text-2xl font-bold mb-4">Reset Password</h1>
-                
-                <p className="mb-4">Please check your email for a link to reset your password.</p>
-            </div>
-        </div>
-    )
+  return <ResetPasswordForm />;
 }
