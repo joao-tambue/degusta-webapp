@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AdminRealtime } from "@/components/realtime/AdminRealtime";
@@ -12,16 +13,26 @@ const AppSidebar = dynamic(
   { ssr: false }
 );
 
+const noChanges = () => () => undefined;
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
+  const sessionRead = useSyncExternalStore(
+    noChanges,
+    () => true,
+    () => false
+  );
+
   return (
-    <SidebarProvider className="flex min-h-screen gap-1">
+    <SidebarProvider className="block min-h-svh bg-fundo-ecra">
       <AdminRealtime />
       <AppSidebar />
-      <div className="flex-1 bg-gray-50 min-h-screen">{children}</div>
+      <div className="min-w-0 pb-[112px] lg:pb-0 lg:pl-[264px] [&_[data-slot=sidebar-trigger]]:hidden [&_[data-slot=sidebar-trigger]+[data-slot=separator]]:hidden">
+        {sessionRead && children}
+      </div>
     </SidebarProvider>
   );
 }

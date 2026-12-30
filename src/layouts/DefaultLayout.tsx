@@ -35,7 +35,7 @@ export function DefaultLayout({ children }: DefaultLayoutProps) {
           },
         }}
       />
-      <NextTopLoader color="#3b82f6" showSpinner={false} />
+      <NextTopLoader color="#e10613" showSpinner={false} />
       {children}
     </QueryProvider>
   );

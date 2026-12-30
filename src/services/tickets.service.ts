@@ -50,6 +50,6 @@ export const ticketsService = {
   },
 
   async markPrinted(id: number): Promise<void> {
-    await api.post(`/admin/tickets/${id}/mark-printed/`);
+    await api.patch(`/admin/tickets/${id}/mark-printed/`);
   },
 };

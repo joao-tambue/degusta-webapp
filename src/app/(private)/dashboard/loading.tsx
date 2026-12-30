@@ -1,16 +1,10 @@
-import { SkeletonCardsStats } from "@/components/dashboard/components/SkeletonCardsStats";
-import { SkeletonRecentOrders } from "@/components/dashboard/components/SkeletonRecentOrders";
+import { HomeSkeleton } from "@/components/dashboard/HomeSkeleton";
+import { PanelPage } from "@/layouts/PanelPage";
 
-export default function DashboardLoading() {
+export default function HomeLoading() {
   return (
-    <div className="bg-[#F8F8F8] min-h-screen p-6">
-      <div className="h-14 mb-6">
-        <div className="h-6 w-48 bg-gray-200 rounded animate-pulse" />
-      </div>
-      <section className="flex flex-col gap-5">
-        <SkeletonCardsStats />
-        <SkeletonRecentOrders />
-      </section>
-    </div>
+    <PanelPage className="lg:gap-8">
+      <HomeSkeleton />
+    </PanelPage>
   );
 }

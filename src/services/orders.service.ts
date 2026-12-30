@@ -8,7 +8,7 @@ export async function fetchOrders(): Promise<Order[]> {
 }
 
 // advance e reject só devolvem { detail }
-async function fetchOrder(orderId: string | number): Promise<Order> {
+export async function fetchOrder(orderId: string | number): Promise<Order> {
   const response = await api.get<Order>(`/orders/${orderId}/`);
   return response.data;
 }

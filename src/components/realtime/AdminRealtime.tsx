@@ -1,9 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { ORDERS_HREF } from "@/data/side-bar-data";
 import { useAdminRealtimeRefresh } from "@/hooks/useAdminRealtimeRefresh";
-import { useSSE } from "@/hooks/useSSE";
-import { notify } from "@/lib/notification";
+import { ORDERS_KEY, patchOrder, saveOrder } from "@/hooks/useOrders";
+import { useOrderSSE } from "@/hooks/useOrderSSE";
+import type { Order } from "@/components/order/types/recent-order";
+import { panelToast } from "@/lib/panel-toast";
+import { fetchOrder } from "@/services/orders.service";
+import { toastText } from "@/utils/orders";
 
 // Caches do React Query alimentados por dados que os eventos alteram.
 const STATS_QUERY_KEYS = [
@@ -19,6 +26,19 @@ const STATS_QUERY_KEYS = [
  */
 export function AdminRealtime() {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const reloadOrders = () =>
+    void queryClient.invalidateQueries({ queryKey: ORDERS_KEY });
+
+  useEffect(() => {
+    const refresh = () => {
+      void queryClient.invalidateQueries();
+    };
+    window.addEventListener("online", refresh);
+    return () => window.removeEventListener("online", refresh);
+  }, [queryClient]);
 
   useAdminRealtimeRefresh((event) => {
     for (const queryKey of STATS_QUERY_KEYS) {
@@ -29,13 +49,37 @@ export function AdminRealtime() {
     }
   });
 
-  useSSE({
-    channel: "admin_stats",
-    events: ["new_order"],
-    onEvent: (_event, data) => {
-      const payload = (data ?? {}) as { order?: { id?: unknown }; order_id?: unknown };
-      const id = payload.order?.id ?? payload.order_id;
-      notify.info(id !== undefined ? `Novo pedido #${String(id)}` : "Novo pedido recebido");
+  function openOrder(order: Order | null) {
+    const href = order ? `${ORDERS_HREF}?pedido=${order.id}` : ORDERS_HREF;
+    if (order && pathname === ORDERS_HREF) {
+      window.history.pushState(null, "", href);
+    } else {
+      router.push(href);
+    }
+  }
+
+  useOrderSSE({
+    onReady: reloadOrders,
+    onCreate: (order) => {
+      if (order?.items) saveOrder(queryClient, order);
+      else reloadOrders();
+      panelToast.order(
+        "Pedido novo",
+        order?.customer ? toastText(order) : undefined,
+        () => openOrder(order),
+      );
+    },
+    onUpdate: ({ orderId, status, order }) => {
+      if (order) {
+        saveOrder(queryClient, order);
+        return;
+      }
+      if (status) {
+        patchOrder(queryClient, orderId, { status: status as Order["status"] });
+      }
+      fetchOrder(orderId)
+        .then((fresh) => saveOrder(queryClient, fresh))
+        .catch(() => undefined);
     },
   });
 

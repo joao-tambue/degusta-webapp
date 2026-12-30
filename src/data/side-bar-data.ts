@@ -1,65 +1,71 @@
-import {
-  GalleryVerticalEnd,
-  Home,
-  Layout,
-  Receipt,
-  Settings2,
-  ShoppingBag,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import type { NavItem } from "@/components/painel/menu-item";
+import type { PermissionKey } from "@/utils/permissions/rbac";
 
-export const data = {
-  teams: [
-    {
-      name: "Degusta",
-      logo: GalleryVerticalEnd,
-      plan: "Ao serviços",
-    },
-  ],
-};
+type PanelArea = NavItem & { permission: PermissionKey };
 
-export const navConfig = [
+export const ORDERS_HREF = "/dashboard/orders";
+export const KITCHEN_HREF = "/dashboard/tickets";
+export const SALES_HREF = "/dashboard/salesAnalistcs";
+export const MORE_HREF = "/dashboard/mais";
+
+export const navConfig: PanelArea[] = [
   {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: Home,
+    label: "Início",
+    href: "/dashboard",
+    icon: "inicio",
     permission: "DASHBOARD",
   },
   {
-    title: "Analise de vendas",
-    url: "/dashboard/salesAnalistcs",
-    icon: Layout,
+    label: "Pedidos",
+    href: ORDERS_HREF,
+    icon: "pedidos",
     permission: "DASHBOARD",
   },
   {
-    title: "Produtos",
-    url: "/dashboard/produtos",
-    icon: ShoppingBag,
-    permission: "PRODUCTS",
-  },
-  {
-    title: "Motoboy",
-    url: "/dashboard/motoboys",
-    icon: Users,
-    permission: "MOTOBOYS",
-  },
-  {
-    title: "Tickets",
-    url: "/dashboard/tickets",
-    icon: Receipt,
+    label: "Cozinha",
+    href: KITCHEN_HREF,
+    icon: "cozinha",
     permission: "TICKETS",
   },
   {
-    title: "Marketing",
-    url: "/dashboard/marketing",
-    icon: TrendingUp,
+    label: "Pratos",
+    href: "/dashboard/produtos",
+    icon: "produtos",
+    permission: "PRODUCTS",
+  },
+  {
+    label: "Promoções",
+    href: "/dashboard/marketing",
+    icon: "promocoes",
     permission: "MARKETING",
   },
   {
-    title: "Definições",
-    url: "/dashboard/settings",
-    icon: Settings2,
+    label: "Estafetas",
+    href: "/dashboard/motoboys",
+    icon: "estafeta",
+    permission: "MOTOBOYS",
+  },
+  {
+    label: "Vendas",
+    href: SALES_HREF,
+    icon: "vendas",
+    permission: "DASHBOARD",
+  },
+  {
+    label: "Definições",
+    href: "/dashboard/settings",
+    icon: "definicoes",
     permission: "SETTINGS",
   },
 ];
+
+const mobileHrefs = ["/dashboard", ORDERS_HREF, KITCHEN_HREF];
+
+export const isMobileArea = (href: string): boolean =>
+  mobileHrefs.includes(href);
+
+export const moreItem: NavItem = {
+  label: "Mais",
+  href: MORE_HREF,
+  icon: "mais-opcoes",
+};

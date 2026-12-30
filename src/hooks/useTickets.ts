@@ -4,10 +4,11 @@ import { notify } from "@/lib/notification";
 
 const TICKETS_KEY = ["tickets"];
 
-export function useTickets() {
+export function useTickets(enabled = true) {
   return useQuery({
     queryKey: TICKETS_KEY,
     queryFn: ticketsService.getAll,
+    enabled,
   });
 }
 

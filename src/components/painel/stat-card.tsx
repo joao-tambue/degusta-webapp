@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { Tone } from "./tones";
 
 type Props = {
-  name: string;
+  name: ReactNode;
   value: string;
-  note: string;
+  note: ReactNode;
   tone?: Tone;
   className?: string;
 };

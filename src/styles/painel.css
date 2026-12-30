@@ -73,6 +73,10 @@
   font: 500 36px / 40px var(--font-instrument);
   letter-spacing: -0.03em;
 }
+@utility estilo-titulo-1 {
+  font: 500 30px / 34px var(--font-instrument);
+  letter-spacing: -0.025em;
+}
 @utility estilo-titulo-2 {
   font: 500 22px / 27px var(--font-instrument);
   letter-spacing: -0.015em;
@@ -113,5 +117,23 @@
   &:focus-visible {
     outline: 2px solid var(--color-linha-foco);
     outline-offset: 2px;
+  }
+}
+
+[data-impressao] {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+  body:has(> [data-impressao]) > :not([data-impressao]) {
+    display: none !important;
+  }
+  [data-impressao] {
+    display: block;
+    width: 100%;
+    max-width: 80mm;
   }
 }

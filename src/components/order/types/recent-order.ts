@@ -1,8 +1,18 @@
 type Customer = {
+    id?: number;
     name?: string;
     email?: string;
     phone: string;
-    is_active: boolean;
+    is_active?: boolean;
+};
+
+export type OrderItem = {
+    id: number;
+    product: number;
+    product_name: string;
+    qty: number;
+    price: number | string;
+    extras?: { id: number; name: string; price: number | string; qty: number }[];
 };
 
 // order status
@@ -19,8 +29,13 @@ export type Order = {
     id: string | number;
     customer?: Customer;
     status?: OrderStatus;
-    total?: number;
+    total?: number | string;
     created_at?: string | number | undefined;
     [k: string]: unknown;
     delivery_address: string;
+    payment_method?: string;
+    assigned_courier?: string | number | null;
+    assigned_courier_name?: string | null;
+    ticket?: { id: number; ticket_number: string; printed: boolean } | null;
+    items?: OrderItem[];
 };

@@ -1,0 +1,203 @@
+"use client";
+
+import type { ComponentProps, ReactNode } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { cn } from "@/lib/utils";
+import { Icon, type IconName } from "./icon";
+import { PanelButton } from "./panel-button";
+import { RowAction } from "./row-action";
+import { ToneCircle } from "./tone-circle";
+import type { Tone } from "./tones";
+
+type FrameProps = {
+  open: boolean;
+  onClose: () => void;
+  className?: string;
+  described?: boolean;
+  children: ReactNode;
+};
+
+function Frame({
+  open,
+  onClose,
+  className,
+  described = true,
+  children,
+}: FrameProps) {
+  return (
+    <DialogPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          data-veu
+          className="fixed inset-0 z-50 bg-fundo-veu transition-colors has-[~[data-veu][data-state=open]]:bg-transparent data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none"
+        />
+        <DialogPrimitive.Content
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus();
+          }}
+          className={cn(
+            "fixed z-50 flex flex-col bg-fundo-ecra text-texto-principal outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none",
+            className,
+          )}
+          {...(described ? {} : { "aria-describedby": undefined })}
+        >
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}
+
+type HeaderProps = { title: string; subtitle?: string };
+
+function WindowHeader({ title, subtitle }: HeaderProps) {
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <DialogPrimitive.Title className="estilo-titulo-1 break-words">
+          {title}
+        </DialogPrimitive.Title>
+        {subtitle && (
+          <DialogPrimitive.Description className="estilo-corpo break-words text-texto-secundario">
+            {subtitle}
+          </DialogPrimitive.Description>
+        )}
+      </div>
+      <DialogPrimitive.Close asChild>
+        <RowAction icon="fechar" label="Fechar" />
+      </DialogPrimitive.Close>
+    </div>
+  );
+}
+
+export function WindowActions({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 gap-3 *:min-w-0 *:flex-1 *:basis-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+type WindowProps = HeaderProps & {
+  open: boolean;
+  onClose: () => void;
+  actions: ReactNode;
+  children: ReactNode;
+};
+
+const sheet =
+  "inset-x-0 bottom-0 max-h-[calc(100svh-24px)] rounded-t-36 px-5 pt-6 pb-8 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[calc(100svh-48px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-36 sm:p-6 sm:data-[state=closed]:slide-out-to-bottom-4 sm:data-[state=closed]:fade-out-0 sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=open]:fade-in-0";
+
+export function PanelWindow({
+  open,
+  onClose,
+  actions,
+  children,
+  ...header
+}: WindowProps) {
+  return (
+    <Frame
+      open={open}
+      onClose={onClose}
+      described={Boolean(header.subtitle)}
+      className={cn(sheet, "gap-5 sm:w-[480px]")}
+    >
+      <WindowHeader {...header} />
+      <div className="-m-1 min-h-0 overflow-y-auto p-1">{children}</div>
+      <WindowActions>{actions}</WindowActions>
+    </Frame>
+  );
+}
+
+export function PanelDrawer({
+  open,
+  onClose,
+  actions,
+  children,
+  ...header
+}: WindowProps) {
+  return (
+    <Frame
+      open={open}
+      onClose={onClose}
+      described={Boolean(header.subtitle)}
+      className="inset-0 gap-6 px-5 pt-2 pb-8 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right lg:inset-y-4 lg:right-4 lg:left-auto lg:w-[480px] lg:rounded-36 lg:p-6"
+    >
+      <div className="-m-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-1">
+        <WindowHeader {...header} />
+        {children}
+      </div>
+      <WindowActions>{actions}</WindowActions>
+    </Frame>
+  );
+}
+
+type ConfirmProps = {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  icon: IconName;
+  tone?: Tone;
+  title: string;
+  text: ReactNode;
+  cancel: ReactNode;
+  confirm: ReactNode;
+  confirmVariant?: ComponentProps<typeof PanelButton>["variant"];
+  busy?: boolean;
+};
+
+export function ConfirmWindow({
+  open,
+  onClose,
+  onConfirm,
+  icon,
+  tone,
+  title,
+  text,
+  cancel,
+  confirm,
+  confirmVariant,
+  busy = false,
+}: ConfirmProps) {
+  return (
+    <Frame
+      open={open}
+      onClose={onClose}
+      className={cn(sheet, "gap-4 overflow-y-auto sm:w-[440px]")}
+    >
+      <ToneCircle size={64} tone={tone}>
+        <Icon name={icon} size={28} />
+      </ToneCircle>
+      <div className="flex flex-col gap-2">
+        <DialogPrimitive.Title className="estilo-titulo-1 break-words">
+          {title}
+        </DialogPrimitive.Title>
+        <DialogPrimitive.Description className="estilo-corpo text-texto-secundario">
+          {text}
+        </DialogPrimitive.Description>
+      </div>
+      <WindowActions className="pt-2">
+        <PanelButton variant="outline" onClick={onClose} disabled={busy}>
+          {cancel}
+        </PanelButton>
+        <PanelButton
+          variant={confirmVariant}
+          onClick={onConfirm}
+          disabled={busy}
+        >
+          {confirm}
+        </PanelButton>
+      </WindowActions>
+    </Frame>
+  );
+}

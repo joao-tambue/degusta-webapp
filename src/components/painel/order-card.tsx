@@ -19,6 +19,7 @@ type Props = {
   total: number | string;
   onAdvance: () => void;
   onReject: () => void;
+  onOpen?: () => void;
   busy?: boolean;
   className?: string;
 };
@@ -35,6 +36,7 @@ export function OrderCard({
   total,
   onAdvance,
   onReject,
+  onOpen,
   busy = false,
   className,
 }: Props) {
@@ -44,12 +46,24 @@ export function OrderCard({
   return (
     <article
       className={cn(
-        "flex min-w-0 flex-col gap-3 rounded-20 bg-fundo-superficie p-4 text-texto-principal",
+        "relative flex min-w-0 flex-col gap-3 rounded-20 bg-fundo-superficie p-4 text-texto-principal",
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="estilo-titulo-3 truncate">Pedido {number}</h3>
+        <h3 className="estilo-titulo-3 truncate">
+          {onOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="cursor-pointer outline-none after:absolute after:inset-0 after:rounded-20 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-linha-foco"
+            >
+              Pedido {number}
+            </button>
+          ) : (
+            <>Pedido {number}</>
+          )}
+        </h3>
         <span className="estilo-legenda shrink-0 text-texto-secundario">
           {time}
         </span>
@@ -77,13 +91,15 @@ export function OrderCard({
       </p>
       <div
         className={cn(
-          "flex",
-          pending ? "flex-col gap-3" : "h-11 items-center justify-between gap-2",
+          "mt-auto flex",
+          pending
+            ? "flex-col gap-3"
+            : "min-h-11 flex-wrap items-center justify-between gap-2",
         )}
       >
-        <p className="estilo-preco whitespace-nowrap">{formatPrice(total)}</p>
+        <p className="estilo-preco grow-[999] whitespace-nowrap">{formatPrice(total)}</p>
         {pending ? (
-          <div className="flex items-center gap-2">
+          <div className="relative flex items-center gap-2">
             <RowAction
               icon="fechar"
               label="Rejeitar"
@@ -102,6 +118,7 @@ export function OrderCard({
         ) : (
           nextStep && (
             <PanelButton
+              className="relative grow"
               variant={nextStep.variant}
               onClick={onAdvance}
               disabled={busy}

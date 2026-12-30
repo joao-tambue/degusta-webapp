@@ -5,6 +5,7 @@ jest.mock("@/lib/axions", () => ({
   api: {
     get: jest.fn(),
     post: jest.fn(),
+    patch: jest.fn(),
   },
 }));
 
@@ -81,10 +82,10 @@ describe("ticketsService", () => {
 
   describe("markPrinted", () => {
     it("marks ticket as printed", async () => {
-      mockedApi.post.mockResolvedValue({});
+      mockedApi.patch.mockResolvedValue({});
 
       await ticketsService.markPrinted(1);
-      expect(mockedApi.post).toHaveBeenCalledWith("/admin/tickets/1/mark-printed/");
+      expect(mockedApi.patch).toHaveBeenCalledWith("/admin/tickets/1/mark-printed/");
     });
   });
 });

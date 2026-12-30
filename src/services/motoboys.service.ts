@@ -13,7 +13,7 @@ export const MotoboysService = {
 }
 
 export const OrdersService = {
-  async sendToCourier(orderId: number, motoboyId: string) {
+  async sendToCourier(orderId: string | number, motoboyId: string) {
     return api.post(`/orders/${orderId}/send-to-courier/`, {
       courier_id: motoboyId,
     })

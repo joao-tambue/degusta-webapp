@@ -20,7 +20,7 @@ function Row({ className, children }: RowProps) {
   return (
     <div
       className={cn(
-        "fio-baixo flex h-[72px] min-w-0 items-center gap-4 bg-fundo-superficie px-5 text-texto-principal",
+        "fio-baixo relative flex h-[72px] min-w-0 items-center gap-4 bg-fundo-superficie px-5 text-texto-principal last:shadow-none",
         className,
       )}
     >
@@ -32,7 +32,7 @@ function Row({ className, children }: RowProps) {
 function Actions({ className, children }: RowProps) {
   return (
     <div
-      className={cn("flex shrink-0 items-center justify-end gap-2", className)}
+      className={cn("relative flex shrink-0 items-center justify-end gap-2", className)}
     >
       {children}
     </div>
@@ -70,6 +70,7 @@ type OrderRowProps = {
   onAdvance: () => void;
   onReject: () => void;
   onView: () => void;
+  onOpen?: () => void;
   busy?: boolean;
 };
 
@@ -84,6 +85,7 @@ export function OrderRow({
   onAdvance,
   onReject,
   onView,
+  onOpen,
   busy = false,
 }: OrderRowProps) {
   const nextStep = nextSteps[status];
@@ -91,7 +93,20 @@ export function OrderRow({
   return (
     <Row>
       <div className="w-[110px] shrink-0">
-        <p className="estilo-titulo-3 truncate">{number}</p>
+        <p className="estilo-titulo-3 truncate">
+          {onOpen ? (
+            <button
+              type="button"
+              aria-label={`Abrir pedido ${number}`}
+              onClick={onOpen}
+              className="cursor-pointer outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-linha-foco"
+            >
+              {number}
+            </button>
+          ) : (
+            number
+          )}
+        </p>
         <p className="estilo-legenda truncate text-texto-secundario">{date}</p>
       </div>
       <div className="w-[180px] shrink-0">

@@ -36,7 +36,11 @@ export function PersonAvatar({ name, size = 44, tone }: AvatarProps) {
     <ToneCircle size={size} tone={tone}>
       <span
         aria-hidden
-        className={size < 44 ? "estilo-legenda" : "estilo-corpo-forte"}
+        className={cn(
+          size < 44 && "estilo-legenda",
+          size >= 44 && size < 56 && "estilo-corpo-forte",
+          size >= 56 && "estilo-titulo-3",
+        )}
       >
         {initials(name)}
       </span>
@@ -76,6 +80,7 @@ export function DishPhoto({ src, size, alt = "", className }: PhotoProps) {
       alt={alt}
       width={size}
       height={size}
+      unoptimized={/^https?:/.test(src)}
       onError={() => setFailedSrc(src)}
       className={cn("shrink-0 rounded-full object-cover shadow-prato", className)}
       style={{ width: size, height: size }}
