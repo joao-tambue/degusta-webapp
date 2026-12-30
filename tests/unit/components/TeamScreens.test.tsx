@@ -44,6 +44,7 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+Element.prototype.scrollIntoView ??= () => undefined;
 const refused = (status: number, data = {}) =>
   Object.assign(new Error(String(status)), { response: { status, data } });
 
@@ -204,10 +205,37 @@ describe("Clientes", () => {
     expect(
       within(drawer).getByRole("link", { name: "Ver todos os pedidos" }),
     ).toHaveAttribute("href", "/dashboard/orders?vista=lista&cliente=3");
-    expect(within(drawer).getByRole("link", { name: "Ligar" })).toHaveAttribute(
-      "href",
-      "tel:+244923000003",
+    expect(
+      within(drawer).queryByRole("link", { name: "Ligar" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("envia uma mensagem só a esse cliente", async () => {
+    show(<CustomersScreen />);
+    await screen.findByText("Ana Manuel");
+    click(/^Ver/);
+    const drawer = await screen.findByRole("dialog");
+    const send = within(drawer).getByRole("button", { name: "Enviar SMS" });
+    expect(send).toBeDisabled();
+    expect(
+      within(drawer).getByPlaceholderText("Escreve a mensagem para Ana"),
+    ).toBeInTheDocument();
+    type("Enviar mensagem", "Olá Ana");
+    expect(
+      within(drawer).getByText("7 de 160 caracteres"),
+    ).toBeInTheDocument();
+    fireEvent.click(send);
+    await waitFor(() =>
+      expect(panelToast.success).toHaveBeenCalledWith(
+        "SMS enviado a Ana Manuel",
+      ),
     );
+    expect(mocked.post).toHaveBeenCalledTimes(1);
+    expect(mocked.post).toHaveBeenCalledWith("/admin/send-sms/", {
+      user_id: 3,
+      message: "Olá Ana",
+    });
+    expect(screen.getByLabelText("Enviar mensagem")).toHaveValue("");
   });
 
   it("abre a ficha de quem vem no endereço e limpa-o ao fechar", async () => {
@@ -234,6 +262,224 @@ describe("Clientes", () => {
     expect(
       await screen.findByText("Não tens acesso aos clientes"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Grupos de clientes", () => {
+  const groups = [
+    { id: "g1", name: "Clientes da Samba", created_at: "2026-12-12T10:00:00Z" },
+    { id: "g2", name: "Aniversários", created_at: "2026-12-01T10:00:00Z" },
+  ];
+  const page = (members: object[]) => ({
+    members,
+    pagination: {
+      total_itens: members.length,
+      page: 0,
+      items_per_page: 20,
+      last_page: 0,
+    },
+  });
+
+  beforeEach(() => {
+    search = "vista=grupos";
+    answers["/admin/users/"] = {
+      count: 3,
+      results: [
+        person(1, "Carla Neto", "SUPERADMIN"),
+        person(3, "Ana Manuel", null),
+        person(4, "Bruno Dias", null),
+        { ...person(5, "Sem Telefone", null), phone: "" },
+      ],
+    };
+    answers["/admin/sms/groups/"] = groups;
+    answers["/admin/sms/groups/g1/"] = page([
+      { id: "m1", phone_number: "244923000003", name: "Ana" },
+    ]);
+    answers["/admin/sms/groups/g2/"] = page([]);
+  });
+
+  it("mostra os grupos com o número de clientes", async () => {
+    show(<CustomersScreen />);
+    expect(await screen.findByText("Clientes da Samba")).toBeInTheDocument();
+    expect(
+      screen.getByText("2 grupos, para enviares SMS de uma vez"),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("1 cliente")).toBeInTheDocument();
+    type("Nome do grupo", "aniver");
+    expect(screen.queryByText("Clientes da Samba")).not.toBeInTheDocument();
+  });
+
+  it("cria um grupo só com quem tem telefone", async () => {
+    mocked.post.mockImplementation(async (url: string) => ({
+      data: url === "/admin/sms/groups/" ? { id: "g3", name: "Novo" } : {},
+    }));
+    show(<CustomersScreen />);
+    await screen.findByText("Clientes da Samba");
+    click("Novo grupo");
+    const drawer = await screen.findByRole("dialog");
+    expect(await within(drawer).findByText("Bruno Dias")).toBeInTheDocument();
+    expect(within(drawer).queryByText("Sem Telefone")).not.toBeInTheDocument();
+    expect(
+      within(drawer).getByRole("button", { name: "Criar grupo" }),
+    ).toBeDisabled();
+    fireEvent.click(
+      within(drawer).getByRole("button", { name: "Escolher todos" }),
+    );
+    const save = within(drawer).getByRole("button", { name: "Criar com 2" });
+    fireEvent.click(save);
+    expect(screen.getByText("Escreve o nome do grupo.")).toBeInTheDocument();
+    fireEvent.change(within(drawer).getByLabelText("Nome do grupo"), {
+      target: { value: "clientes da samba" },
+    });
+    fireEvent.click(save);
+    expect(
+      screen.getByText("Já tens um grupo com esse nome."),
+    ).toBeInTheDocument();
+    expect(mocked.post).not.toHaveBeenCalled();
+    fireEvent.change(within(drawer).getByLabelText("Nome do grupo"), {
+      target: { value: "Novo" },
+    });
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(panelToast.success).toHaveBeenCalledWith(
+        "Grupo criado com 2 clientes",
+      ),
+    );
+    expect(mocked.post).toHaveBeenNthCalledWith(1, "/admin/sms/groups/", {
+      name: "Novo",
+    });
+    expect(mocked.post).toHaveBeenNthCalledWith(
+      2,
+      "/admin/sms/groups/g3/members/",
+      { user_ids: [3, 4] },
+      expect.anything(),
+    );
+  });
+
+  it("não deixa um grupo vazio quando os clientes falham", async () => {
+    mocked.post.mockImplementation(async (url: string) => {
+      if (url !== "/admin/sms/groups/") {
+        throw refused(400, { detail: "Telefone inválido." });
+      }
+      return { data: { id: "g3", name: "Novo" } };
+    });
+    show(<CustomersScreen />);
+    await screen.findByText("Clientes da Samba");
+    click("Novo grupo");
+    const drawer = await screen.findByRole("dialog");
+    await within(drawer).findByText("Bruno Dias");
+    fireEvent.change(within(drawer).getByLabelText("Nome do grupo"), {
+      target: { value: "Novo" },
+    });
+    fireEvent.click(
+      within(drawer).getByRole("button", { name: "Escolher todos" }),
+    );
+    fireEvent.click(
+      within(drawer).getByRole("button", { name: "Criar com 2" }),
+    );
+    await waitFor(() =>
+      expect(panelToast.error).toHaveBeenCalledWith(
+        "Não deu para criar o grupo",
+        "Telefone inválido.",
+      ),
+    );
+    expect(mocked.delete).toHaveBeenCalledWith("/admin/sms/groups/g3/");
+  });
+
+  it("junta quem falta, tira um cliente e apaga o grupo", async () => {
+    show(<CustomersScreen />);
+    await screen.findByText("Clientes da Samba");
+    click("Ver Clientes da Samba");
+    const drawer = await screen.findByRole("dialog");
+    expect(await within(drawer).findByText("Ana Manuel")).toBeInTheDocument();
+    expect(
+      within(drawer).getByText("1 cliente, criado a 12 de dezembro"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(drawer).getByRole("button", { name: "Juntar clientes" }),
+    );
+    const chooser = await screen.findByRole("dialog", {
+      name: "Juntar clientes",
+    });
+    expect(within(chooser).queryByText("Ana Manuel")).not.toBeInTheDocument();
+    fireEvent.click(within(chooser).getByText("Bruno Dias"));
+    fireEvent.click(within(chooser).getByRole("button", { name: "Juntar 1" }));
+    await waitFor(() =>
+      expect(mocked.post).toHaveBeenCalledWith(
+        "/admin/sms/groups/g1/members/",
+        { user_ids: [4] },
+        expect.anything(),
+      ),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Juntar clientes" }),
+      ).not.toBeInTheDocument(),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tirar Ana Manuel do grupo" }),
+    );
+    await waitFor(() =>
+      expect(mocked.delete).toHaveBeenCalledWith(
+        "/admin/sms/groups/g1/members/m1/",
+      ),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByText("Este grupo ainda não tem clientes."),
+      ).toBeInTheDocument(),
+    );
+
+    click("Apagar grupo");
+    const confirm = await screen.findByRole("dialog", {
+      name: "Apagar Clientes da Samba?",
+    });
+    fireEvent.click(
+      within(confirm).getByRole("button", { name: "Apagar grupo" }),
+    );
+    await waitFor(() =>
+      expect(mocked.delete).toHaveBeenLastCalledWith("/admin/sms/groups/g1/"),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("Clientes da Samba")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("convida a criar o primeiro grupo", async () => {
+    answers["/admin/sms/groups/"] = [];
+    show(<CustomersScreen />);
+    expect(await screen.findByText("Ainda não há grupos")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Novo grupo" })).toHaveLength(
+      1,
+    );
+    expect(screen.queryByLabelText("Nome do grupo")).not.toBeInTheDocument();
+  });
+
+  it("envia SMS só ao grupo escolhido", async () => {
+    show(<CustomersScreen />);
+    await screen.findByText("Clientes da Samba");
+    click("Enviar SMS");
+    const window = await screen.findByRole("dialog", { name: "Enviar SMS" });
+    type("Mensagem", "Hoje há cacusso");
+    expect(
+      within(window).getByRole("button", { name: "Enviar SMS" }),
+    ).toBeDisabled();
+    fireEvent.keyDown(within(window).getByRole("combobox"), { key: "Enter" });
+    fireEvent.click(
+      await screen.findByRole("option", { name: /Clientes da Samba/ }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Enviar a 1 cliente" }),
+    );
+    await waitFor(() =>
+      expect(mocked.post).toHaveBeenCalledWith(
+        "/admin/sms/groups/g1/send/",
+        { message: "Hoje há cacusso" },
+      ),
+    );
+    expect(panelToast.success).toHaveBeenCalledWith("SMS enviado a 1 cliente");
   });
 });
 

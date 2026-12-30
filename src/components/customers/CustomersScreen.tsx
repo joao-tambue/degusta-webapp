@@ -2,37 +2,32 @@
 
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import * as Tabs from "@radix-ui/react-tabs";
 import {
-  CustomerRow,
-  DataTable,
   FilterMenu,
   FilterPill,
   FilterPills,
   formatCount,
-  formatPrice,
-  LoadError,
-  MobileRow,
   NoAccess,
-  Pager,
   PanelButton,
   PanelHeader,
-  PersonAvatar,
   SearchField,
-  StateMessage,
-  toneById,
+  Segment,
+  Segments,
 } from "@/components/painel";
 import { SmsWindow } from "@/components/promotions/SmsWindow";
 import { CUSTOMERS_HREF, MORE_HREF } from "@/data/side-bar-data";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useNow } from "@/hooks/useNow";
 import { useOrders } from "@/hooks/useOrders";
+import { useSmsGroups } from "@/hooks/useSmsGroups";
 import { useUsers } from "@/hooks/useUsers";
+import { useViewParam } from "@/hooks/useViewParam";
 import { useWindow } from "@/hooks/useWindow";
 import { saveCsv } from "@/lib/csv";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
   buildCustomers,
-  lastOrderText,
   listCustomers,
   newThisWeek,
   type CustomerFilter,
@@ -41,10 +36,8 @@ import {
 import { toDay } from "@/utils/days";
 import { can } from "@/utils/permissions/rbac";
 import { CustomerDrawer } from "./CustomerDrawer";
-import { CustomersListSkeleton } from "./CustomersSkeleton";
-
-const PAGE_SIZE = 7;
-const MOBILE_PAGE_SIZE = 30;
+import { CustomersView } from "./CustomersView";
+import { GroupsView } from "./GroupsView";
 
 const filters: { value: CustomerFilter; label: string }[] = [
   { value: "all", label: "Todos" },
@@ -76,15 +69,18 @@ function Customers() {
   const now = useNow();
   const list = useUsers();
   const orderList = useOrders();
+  const [view, setView] = useViewParam("grupos", "groups", "customers");
+  const onGroups = view === "groups";
+  const groupList = useSmsGroups(onGroups);
   const sms = useWindow();
+  const creating = useWindow();
   const router = useRouter();
   const linked = Number(useSearchParams().get("cliente")) || undefined;
   const opened = useWindow<number>(linked);
   const [filter, setFilter] = useState<CustomerFilter>("all");
   const [sort, setSort] = useState<CustomerSort>("");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
-  const [visible, setVisible] = useState(MOBILE_PAGE_SIZE);
+  const [groupSearch, setGroupSearch] = useState("");
 
   const { users } = list;
   const { orders, loading: loadingOrders } = orderList;
@@ -95,8 +91,6 @@ function Customers() {
     [users, orders, withOrders],
   );
   const listed = listCustomers(customers, { filter, sort, search, now });
-  const lastPage = Math.max(0, Math.ceil(listed.length / PAGE_SIZE) - 1);
-  const currentPage = Math.min(page, lastPage);
   const loading = list.loading || loadingOrders;
   const settled = !loading && !list.failed;
   const fresh = newThisWeek(customers, now);
@@ -114,15 +108,9 @@ function Customers() {
     if (linked) router.replace(CUSTOMERS_HREF, { scroll: false });
   }
 
-  function restart() {
-    setPage(0);
-    setVisible(MOBILE_PAGE_SIZE);
-  }
-
   function clear() {
     setSearch("");
     setFilter("all");
-    restart();
   }
 
   const exportList = () =>
@@ -152,216 +140,156 @@ function Customers() {
   if (list.forbidden)
     return <NoAccess title="Clientes" area="aos clientes" back={MORE_HREF} />;
 
-  const searchField = (
+  const groupCount = groupList.groups.length;
+  const noGroups = !groupList.loading && !groupList.failed && groupCount === 0;
+
+  const searchField = onGroups ? (
+    noGroups ? null : (
+      <SearchField
+        key="grupos"
+        label="Nome do grupo"
+        value={groupSearch}
+        onChange={setGroupSearch}
+        className={desktop ? undefined : "h-[60px] w-full"}
+      />
+    )
+  ) : (
     <SearchField
+      key="clientes"
       label="Nome ou telefone"
       value={search}
-      onChange={(value) => {
-        setSearch(value);
-        restart();
-      }}
+      onChange={setSearch}
       className={desktop ? undefined : "h-[60px] w-full"}
     >
       {withOrders && (
         <FilterMenu
           label="Ordenar"
           value={sort}
-          onChange={(value) => {
-            setSort(value as CustomerSort);
-            restart();
-          }}
+          onChange={(value) => setSort(value as CustomerSort)}
           options={sorts}
         />
       )}
     </SearchField>
   );
 
-  function renderList() {
-    if (loading) return <CustomersListSkeleton />;
-    if (list.failed) {
-      return (
-        <LoadError
-          icon="perfil"
-          tone="mar"
-          what="os clientes"
-          onRetry={list.refresh}
-          busy={list.refreshing}
-        />
-      );
-    }
-    if (customers.length === 0) {
-      return (
-        <StateMessage
-          icon="perfil"
-          tone="mar"
-          title="Ainda não há clientes"
-          text="Quem criar conta na app aparece aqui."
-          className="pt-6 lg:py-[98px]"
-        />
-      );
-    }
-    if (listed.length === 0) {
-      return (
-        <StateMessage
-          icon="pesquisa"
-          tone="mar"
-          title={
-            search.trim()
-              ? `Nenhum cliente com “${search.trim()}”`
-              : "Nenhum cliente neste grupo"
-          }
-          text={
-            search.trim()
-              ? "Confirma se está bem escrito ou procura pelo telefone."
-              : "Escolhe outro grupo ou vê todos os clientes."
-          }
-          className="pt-6 lg:py-[74px]"
-        >
-          <PanelButton variant="outline" onClick={clear}>
-            {search.trim() ? "Limpar pesquisa" : "Ver todos"}
-          </PanelButton>
-        </StateMessage>
-      );
-    }
-    if (!desktop) {
-      return (
-        <>
-          <div className="overflow-hidden rounded-28 bg-fundo-superficie">
-            {listed.slice(0, visible).map((customer) => (
-              <MobileRow
-                key={customer.id}
-                title={customer.name}
-                detail={
-                  customer.orders
-                    ? `${formatCount(customer.orderCount, "pedido")}, ${lastOrderText(customer, now, true)}`
-                    : formatCount(customer.orderCount, "pedido")
-                }
-                leading={
-                  <PersonAvatar
-                    name={customer.name}
-                    photo={customer.photo}
-                    tone={toneById(customer.id)}
-                  />
-                }
-                value={
-                  customer.spent === undefined
-                    ? undefined
-                    : formatPrice(customer.spent)
-                }
-                onOpen={() => opened.show(customer.id)}
-                className="last:border-b-0"
-              />
-            ))}
-          </div>
-          {listed.length > visible && (
-            <PanelButton
-              variant="outline"
-              className="self-center"
-              onClick={() => setVisible((count) => count + MOBILE_PAGE_SIZE)}
-            >
-              Mostrar mais
-            </PanelButton>
-          )}
-        </>
-      );
-    }
-    return (
-      <>
-        <DataTable
-          className="min-w-[1000px]"
-          columns={[
-            { label: "Cliente", className: "min-w-0 flex-1" },
-            { label: "Telefone", className: "w-[160px]" },
-            { label: "Pedidos", className: "w-[130px]" },
-            { label: "Último pedido", className: "w-[200px]" },
-            { label: "Gasto total", className: "w-[130px] text-right" },
-            { className: "w-[100px]" },
-          ]}
-        >
-          {listed
-            .slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
-            .map((customer) => (
-              <CustomerRow
-                key={customer.id}
-                name={customer.name}
-                photo={customer.photo}
-                phone={customer.phone}
-                orderCount={customer.orderCount}
-                lastOrder={lastOrderText(customer, now)}
-                spent={customer.spent}
-                tone={toneById(customer.id)}
-                onView={() => opened.show(customer.id)}
-              />
-            ))}
-        </DataTable>
-        <Pager
-          page={currentPage}
-          pageSize={PAGE_SIZE}
-          total={listed.length}
-          onPageChange={setPage}
-        />
-      </>
-    );
-  }
+  const customersSubtitle =
+    settled && customers.length > 0
+      ? [
+          formatCount(customers.length, "cliente"),
+          fresh > 0 && `${formatCount(fresh, "novo")} esta semana`,
+        ]
+          .filter(Boolean)
+          .join(", ")
+      : undefined;
+  const groupsSubtitle =
+    groupCount > 0
+      ? `${formatCount(groupCount, "grupo")}, para enviares SMS de uma vez`
+      : undefined;
+
+  const smsButton = (
+    <PanelButton
+      variant={desktop && !onGroups ? "dark" : "outline"}
+      icon="conversa"
+      onClick={() => sms.show()}
+    >
+      {desktop ? "Enviar SMS" : "SMS"}
+    </PanelButton>
+  );
+
+  const pills = !onGroups && (
+    <FilterPills aria-label="Que clientes ver">
+      {filters
+        .filter(
+          ({ value }) =>
+            withOrders || loading || value === "all" || value === "quiet",
+        )
+        .map(({ value, label }) => (
+          <FilterPill
+            key={value}
+            active={value === filter}
+            onClick={() => setFilter(value)}
+          >
+            {label}
+          </FilterPill>
+        ))}
+    </FilterPills>
+  );
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+    <Tabs.Root
+      value={view}
+      onValueChange={setView}
+      className="flex min-w-0 flex-col gap-4 lg:gap-5"
+    >
       <PanelHeader
         title="Clientes"
-        subtitle={
-          settled && customers.length > 0
-            ? [
-                formatCount(customers.length, "cliente"),
-                fresh > 0 && `${formatCount(fresh, "novo")} esta semana`,
-              ]
-                .filter(Boolean)
-                .join(", ")
-            : undefined
-        }
+        subtitle={onGroups ? groupsSubtitle : customersSubtitle}
         back={MORE_HREF}
       >
-        {desktop && (
-          <>
-            {searchField}
-            <PanelButton
-              variant="outline"
-              icon="exportar"
-              onClick={exportList}
-              disabled={!settled || listed.length === 0}
-            >
-              Exportar
-            </PanelButton>
-          </>
+        {desktop && searchField}
+        {desktop && !onGroups && (
+          <PanelButton
+            variant="outline"
+            icon="exportar"
+            onClick={exportList}
+            disabled={!settled || listed.length === 0}
+          >
+            Exportar
+          </PanelButton>
         )}
-        <PanelButton
-          variant={desktop ? "dark" : "outline"}
-          icon="conversa"
-          onClick={() => sms.show()}
-        >
-          {desktop ? "Enviar SMS" : "SMS"}
-        </PanelButton>
+        {desktop && smsButton}
+        {onGroups && !noGroups && (
+          <PanelButton
+            variant="dark"
+            icon="adicionar"
+            onClick={() => creating.show()}
+            disabled={groupList.loading || groupList.failed}
+          >
+            {desktop ? "Novo grupo" : "Novo"}
+          </PanelButton>
+        )}
       </PanelHeader>
+      <div className="flex min-h-12 items-center justify-between gap-3 lg:flex-wrap">
+        <Segments aria-label="Clientes e grupos">
+          <Segment value="customers">Clientes</Segment>
+          <Segment value="groups">Grupos</Segment>
+        </Segments>
+        {desktop ? pills : smsButton}
+      </div>
       {!desktop && searchField}
-      <FilterPills aria-label="Grupos de clientes">
-        {filters
-          .filter(
-            ({ value }) =>
-              withOrders || loading || value === "all" || value === "quiet",
-          )
-          .map(({ value, label }) => (
-            <FilterPill
-              key={value}
-              active={value === filter}
-              onClick={() => {
-                setFilter(value);
-                restart();
-              }}
-            >
-              {label}
-            </FilterPill>
-          ))}
-      </FilterPills>
-      {renderList()}
+      {!desktop && pills}
+
+      <Tabs.Content
+        value={view}
+        tabIndex={-1}
+        className="flex min-w-0 flex-col gap-4 outline-none lg:gap-5"
+      >
+        {onGroups ? (
+          <GroupsView
+            list={groupList}
+            search={groupSearch}
+            onClear={() => setGroupSearch("")}
+            customers={customers}
+            loadingCustomers={loading}
+            withOrders={withOrders}
+            now={now}
+            creating={creating}
+          />
+        ) : (
+          <CustomersView
+            key={`${filter}|${sort}|${search}`}
+            list={list}
+            loading={loading}
+            customers={customers}
+            listed={listed}
+            search={search}
+            now={now}
+            onClear={clear}
+            onOpen={(id) => opened.show(id)}
+          />
+        )}
+      </Tabs.Content>
+
       <CustomerDrawer
         key={`cliente-${opened.key}`}
         open={opened.open}
@@ -369,7 +297,12 @@ function Customers() {
         now={now}
         onClose={closeCustomer}
       />
-      <SmsWindow key={`sms-${sms.key}`} open={sms.open} onClose={sms.close} />
-    </div>
+      <SmsWindow
+        key={`sms-${sms.key}`}
+        open={sms.open}
+        onClose={sms.close}
+        initialTarget={onGroups ? "group" : undefined}
+      />
+    </Tabs.Root>
   );
 }

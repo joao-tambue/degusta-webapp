@@ -1,5 +1,7 @@
 import { api } from "@/lib/axions"
 
+export const SMS_LIMIT = 160
+
 export type BulkMessagePayload = {
   message: string
   target: "active" | "inactive" | "todos"
@@ -14,5 +16,9 @@ export const messagingService = {
       { timeout: 120_000 },
     )
     return data
+  },
+
+  async sendOne(userId: number, message: string): Promise<void> {
+    await api.post("/admin/send-sms/", { user_id: userId, message })
   },
 }

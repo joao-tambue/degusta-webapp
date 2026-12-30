@@ -10,7 +10,7 @@ type Props = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; detail?: string }[];
   placeholder?: string;
   empty?: string;
   error?: string;
@@ -30,6 +30,7 @@ export function SelectField({
   className,
 }: Props) {
   const id = useId();
+  const detailed = options.some(({ detail }) => detail !== undefined);
 
   return (
     <FieldFrame id={id} label={label} error={error} className={className}>
@@ -47,7 +48,7 @@ export function SelectField({
               error,
               "focus-visible:inset-ring-2 focus-visible:inset-ring-linha-foco data-[state=open]:inset-ring-2 data-[state=open]:inset-ring-linha-foco",
             ),
-            "estilo-corpo flex h-14 w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-[21px] text-left text-texto-principal outline-none disabled:cursor-not-allowed disabled:opacity-40",
+            "estilo-corpo flex h-14 w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-[21px] text-left text-texto-principal outline-none disabled:cursor-not-allowed disabled:opacity-40 data-[placeholder]:text-texto-secundario",
           )}
         >
           <span className="min-w-0 flex-1 truncate">
@@ -59,7 +60,10 @@ export function SelectField({
           <SelectPrimitive.Content
             position="popper"
             sideOffset={8}
-            className="z-[60] max-h-[min(320px,var(--radix-select-content-available-height))] w-(--radix-select-trigger-width) overflow-hidden rounded-28 bg-fundo-superficie p-2 shadow-flutuante"
+            className={cn(
+              "z-[60] max-h-[min(320px,var(--radix-select-content-available-height))] w-(--radix-select-trigger-width) overflow-hidden bg-fundo-superficie p-2 shadow-flutuante",
+              detailed ? "rounded-20" : "rounded-28",
+            )}
           >
             <SelectPrimitive.Viewport>
               {options.length === 0 && (
@@ -71,13 +75,30 @@ export function SelectField({
                 <SelectPrimitive.Item
                   key={option.value}
                   value={option.value}
-                  className="estilo-corpo-forte flex h-11 cursor-pointer items-center justify-between gap-6 rounded-full px-4 text-texto-principal outline-none select-none data-[highlighted]:bg-fundo-suave data-[state=checked]:bg-fundo-suave"
+                  className={cn(
+                    "estilo-corpo-forte flex cursor-pointer items-center justify-between px-4 text-texto-principal outline-none select-none data-[highlighted]:bg-fundo-suave data-[state=checked]:bg-fundo-suave",
+                    option.detail === undefined
+                      ? "h-11 gap-6 rounded-full"
+                      : "mb-1 h-[54px] gap-3 rounded-12 last:mb-0",
+                  )}
                 >
-                  <SelectPrimitive.ItemText>
-                    {option.label}
-                  </SelectPrimitive.ItemText>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate">
+                      <SelectPrimitive.ItemText>
+                        {option.label}
+                      </SelectPrimitive.ItemText>
+                    </span>
+                    {option.detail !== undefined && (
+                      <span className="estilo-legenda text-texto-secundario">
+                        {option.detail}
+                      </span>
+                    )}
+                  </span>
                   <SelectPrimitive.ItemIndicator>
-                    <Icon name="confirmar" size={16} />
+                    <Icon
+                      name="confirmar"
+                      size={option.detail === undefined ? 16 : 20}
+                    />
                   </SelectPrimitive.ItemIndicator>
                 </SelectPrimitive.Item>
               ))}

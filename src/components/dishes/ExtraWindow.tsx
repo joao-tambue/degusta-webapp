@@ -1,11 +1,19 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { Field, FormActions, PanelWindow, Toggle } from "@/components/painel";
+import {
+  Field,
+  FormActions,
+  PanelWindow,
+  PhotoField,
+  Toggle,
+} from "@/components/painel";
+import { useObjectUrl } from "@/hooks/useObjectUrl";
 import { useTask } from "@/hooks/useTask";
 import type { DishExtra, DishExtraPayload } from "@/services/extras.service";
 import { focusFirstError } from "@/utils/forms";
 import { httpStatus } from "@/utils/http";
+import { imageProblem } from "@/utils/images";
 import { moneyInput, moneyText, parseMoney } from "@/utils/money";
 import { plain } from "@/utils/text";
 
@@ -31,6 +39,9 @@ export function ExtraWindow({
   const [name, setName] = useState(extra?.name ?? "");
   const [price, setPrice] = useState(extra ? moneyText(extra.price) : "");
   const [available, setAvailable] = useState(extra?.is_active ?? true);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const photoError = imageProblem(photo);
+  const preview = useObjectUrl(photoError ? null : photo);
   const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -50,12 +61,18 @@ export function ExtraWindow({
       price: amount >= 0 ? undefined : "Escreve o preço.",
     };
     setErrors(problems);
-    if (problems.name || problems.price) {
+    if (problems.name || problems.price || photoError) {
       focusFirstError(event.currentTarget);
       return;
     }
     const saved = await run(
-      () => onSave({ name: value, price: amount, is_active: available }),
+      () =>
+        onSave({
+          name: value,
+          price: amount,
+          is_active: available,
+          ...(photo && { image: photo }),
+        }),
       {
         done: extra ? "Extra guardado" : `${value} já está no prato`,
         failed: "Não deu para guardar o extra",
@@ -82,7 +99,8 @@ export function ExtraWindow({
       actions={
         <FormActions
           form={id}
-          busy={busy}
+          busy={busy || !name.trim() || !price}
+          cancelDisabled={busy}
           onCancel={onClose}
           submit={busy ? "A guardar…" : extra ? "Guardar" : "Juntar extra"}
         />
@@ -94,8 +112,17 @@ export function ExtraWindow({
         onSubmit={submit}
         className="flex flex-col gap-5"
       >
+        <PhotoField
+          title="Fotografia"
+          hint="PNG, JPG ou GIF até 5 MB"
+          src={photoError ? null : (preview ?? extra?.image)}
+          onPick={setPhoto}
+          error={photoError}
+          disabled={busy}
+        />
         <Field
           label="Nome"
+          placeholder="Por exemplo, Mexilhão extra"
           data-foco
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -105,6 +132,7 @@ export function ExtraWindow({
         />
         <Field
           label="Preço em Kz"
+          placeholder="0"
           inputMode="decimal"
           value={price}
           onChange={(event) => setPrice(moneyInput(event.target.value))}

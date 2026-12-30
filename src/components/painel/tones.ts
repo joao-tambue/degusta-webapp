@@ -28,6 +28,9 @@ function findLook(name: string): Look | undefined {
 export const toneById = (id: number): Tone =>
   tones[Math.abs(id) % tones.length];
 
+export const toneByText = (text: string): Tone =>
+  toneById([...text].reduce((sum, char) => sum + char.charCodeAt(0), 0));
+
 type Category = { id: number; name: string };
 
 export const categoryTone = ({ id, name }: Category): Tone =>

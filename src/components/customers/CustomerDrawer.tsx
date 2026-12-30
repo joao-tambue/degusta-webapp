@@ -17,6 +17,7 @@ import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { orderMoment, recentAddresses, type Customer } from "@/utils/customers";
 import { monthYear, toDay } from "@/utils/days";
 import { parsePhone } from "@/utils/phone";
+import { MessageBox } from "./MessageBox";
 
 type Props = {
   open: boolean;
@@ -50,7 +51,6 @@ export function CustomerDrawer({ open, customer, now, onClose }: Props) {
   if (!customer) return null;
 
   const { orders = [], orderCount, spent, average } = customer;
-  const digits = parsePhone(customer.phone);
   const money = (value: number) =>
     desktop ? formatPrice(value) : formatPrice(value).replace(" Kz", "");
 
@@ -68,20 +68,6 @@ export function CustomerDrawer({ open, customer, now, onClose }: Props) {
           size={72}
           tone={toneById(customer.id)}
         />
-      }
-      actions={
-        <>
-          {orderCount > 0 && (
-            <PanelButton asChild variant="outline">
-              <Link href={`${ORDERS_HREF}?vista=lista&cliente=${customer.id}`}>
-                {desktop ? "Ver todos os pedidos" : "Ver pedidos"}
-              </Link>
-            </PanelButton>
-          )}
-          <PanelButton asChild variant="dark" icon="telefone">
-            <a href={`tel:+244${digits}`}>Ligar</a>
-          </PanelButton>
-        </>
       }
     >
       <div className="flex shrink-0 gap-3 rounded-28 bg-fundo-superficie p-5">
@@ -111,10 +97,21 @@ export function CustomerDrawer({ open, customer, now, onClose }: Props) {
           </Contact>
         ))}
       </div>
+      {parsePhone(customer.phone) && <MessageBox customer={customer} />}
       {orders.length > 0 && (
         <section className="flex shrink-0 flex-col gap-4 rounded-28 bg-fundo-superficie p-5">
-          <h3 className="estilo-titulo-3">Últimos pedidos</h3>
-          {orders.slice(0, 4).map((order) => (
+          <div className="flex items-center gap-3">
+            <h3 className="estilo-titulo-3 min-w-0 flex-1">Últimos pedidos</h3>
+            <PanelButton asChild variant="subtle">
+              <Link
+                href={`${ORDERS_HREF}?vista=lista&cliente=${customer.id}`}
+                aria-label="Ver todos os pedidos"
+              >
+                Ver todos
+              </Link>
+            </PanelButton>
+          </div>
+          {orders.slice(0, desktop ? 2 : 4).map((order) => (
             <div key={order.id} className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="estilo-corpo-forte truncate">Pedido {order.id}</p>

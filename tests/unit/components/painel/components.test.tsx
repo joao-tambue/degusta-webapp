@@ -282,7 +282,8 @@ describe("cartões e avisos", () => {
     render(
       <ChoiceRow
         name="Frango na brasa"
-        price={4800}
+        value="4.800 Kz"
+        leading={null}
         checked={false}
         onCheckedChange={onCheckedChange}
       />,

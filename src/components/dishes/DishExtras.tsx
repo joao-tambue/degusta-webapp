@@ -78,6 +78,7 @@ export function DishExtras({ dish }: { dish: Product }) {
           key={extra.id}
           name={extra.name}
           price={extra.price}
+          image={extra.image}
           available={extra.is_active}
           onAvailableChange={(available) =>
             void run(() => setAvailable(extra.id, available), {

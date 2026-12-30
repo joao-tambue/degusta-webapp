@@ -61,6 +61,12 @@ const show = (ui = <DishesScreen />) =>
     </QueryClientProvider>,
   );
 
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 const type = (label: string, value: string, scope = screen as never) =>
   fireEvent.change((scope as typeof screen).getByLabelText(label), {
     target: { value },
@@ -227,6 +233,46 @@ describe("Editar prato", () => {
     expect(mocked.get).toHaveBeenCalledWith("/products/2/extras/", {
       params: { include_inactive: true },
     });
+  });
+
+  it("cria o extra com a fotografia", async () => {
+    URL.createObjectURL = jest.fn(() => "blob:foto");
+    URL.revokeObjectURL = jest.fn();
+    mocked.post.mockResolvedValue({
+      data: { id: 9, name: "Banana", price: "500.00", is_active: true },
+    });
+    show(<EditDishScreen />);
+    await screen.findByRole("switch", { name: "Limão disponível" });
+    click("Novo extra");
+    const window = await screen.findByRole("dialog", { name: "Novo extra" });
+    const pick = (file: File) =>
+      fireEvent.change(within(window).getByLabelText(/fotografia$/), {
+        target: { files: [file] },
+      });
+    fireEvent.change(within(window).getByLabelText("Nome"), {
+      target: { value: "Banana" },
+    });
+    fireEvent.change(within(window).getByLabelText("Preço em Kz"), {
+      target: { value: "500" },
+    });
+    const save = within(window).getByRole("button", { name: "Juntar extra" });
+
+    pick(new File(["x"], "menu.pdf", { type: "application/pdf" }));
+    expect(within(window).getByText("Este ficheiro não dá")).toBeInTheDocument();
+    fireEvent.click(save);
+    expect(mocked.post).not.toHaveBeenCalled();
+
+    const photo = new File(["x"], "banana.png", { type: "image/png" });
+    pick(photo);
+    fireEvent.click(save);
+    await waitFor(() => expect(mocked.post).toHaveBeenCalledTimes(1));
+    const [url, body] = mocked.post.mock.calls[0];
+    expect(url).toBe("/products/2/extras/");
+    const form = body as FormData;
+    expect(form.get("name")).toBe("Banana");
+    expect(form.get("price")).toBe("500");
+    expect(form.get("is_active")).toBe("true");
+    expect(form.get("image")).toEqual(photo);
   });
 
   it("volta a ligar o extra quando o servidor recusa", async () => {

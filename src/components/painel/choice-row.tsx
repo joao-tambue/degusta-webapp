@@ -1,14 +1,11 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { CheckBox } from "./check-box";
-import { formatPrice } from "./format";
-import { DishPhoto, ToneCircle } from "./tone-circle";
-import type { Tone } from "./tones";
 
 type Props = {
   name: string;
-  price: number | string;
-  image?: string | null;
-  tone?: Tone;
+  value: string;
+  leading: ReactNode;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -17,9 +14,8 @@ type Props = {
 
 export function ChoiceRow({
   name,
-  price,
-  image,
-  tone,
+  value,
+  leading,
   checked,
   onCheckedChange,
   disabled = false,
@@ -36,19 +32,17 @@ export function ChoiceRow({
         className,
       )}
     >
-      <ToneCircle size={44} tone={tone}>
-        <DishPhoto src={image} size={40} />
-      </ToneCircle>
+      {leading}
       <span className="estilo-corpo-forte min-w-0 flex-1 truncate text-texto-principal">
         {name}
       </span>
       <span className="estilo-corpo shrink-0 text-texto-secundario">
-        {formatPrice(price)}
+        {value}
       </span>
       <CheckBox
         checked={checked}
         disabled={disabled}
-        onCheckedChange={(value) => onCheckedChange(value === true)}
+        onCheckedChange={(next) => onCheckedChange(next === true)}
       />
     </label>
   );

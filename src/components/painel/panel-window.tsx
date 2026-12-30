@@ -103,6 +103,7 @@ type FormActionsProps = {
   form: string;
   submit: ReactNode;
   busy?: boolean;
+  cancelDisabled?: boolean;
   onCancel: () => void;
   onRemove?: () => void;
   icon?: IconName;
@@ -112,6 +113,7 @@ export function FormActions({
   form,
   submit,
   busy = false,
+  cancelDisabled = busy,
   onCancel,
   onRemove,
   icon,
@@ -133,7 +135,7 @@ export function FormActions({
         variant="outline"
         className={cn(onRemove && "max-lg:hidden")}
         onClick={onCancel}
-        disabled={busy}
+        disabled={cancelDisabled}
       >
         Cancelar
       </PanelButton>
@@ -169,7 +171,9 @@ export function PanelWindow({
       className={cn(sheet, "gap-5 sm:w-[480px]")}
     >
       <WindowHeader {...header} />
-      <div className="-m-1 min-h-0 overflow-y-auto p-1">{children}</div>
+      <div className="-mx-5 -my-1 min-h-0 overflow-y-auto px-5 py-1 sm:-mx-6 sm:px-6">
+        {children}
+      </div>
       <WindowActions>{actions}</WindowActions>
     </Frame>
   );

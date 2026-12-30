@@ -1,11 +1,13 @@
 import { cn } from "@/lib/utils";
 import { formatPrice } from "./format";
 import { RowAction } from "./row-action";
+import { DishPhoto, ToneCircle } from "./tone-circle";
 import { Toggle } from "./toggle";
 
 type Props = {
   name: string;
   price: number | string;
+  image?: string | null;
   available: boolean;
   onAvailableChange: (available: boolean) => void;
   onEdit: () => void;
@@ -16,6 +18,7 @@ type Props = {
 export function ExtraRow({
   name,
   price,
+  image,
   available,
   onAvailableChange,
   onEdit,
@@ -23,7 +26,10 @@ export function ExtraRow({
   className,
 }: Props) {
   return (
-    <div className={cn("flex h-16 min-w-0 items-center gap-3", className)}>
+    <div className={cn("flex h-16 min-w-0 items-center gap-2 lg:gap-3", className)}>
+      <ToneCircle size={44} className={cn(!available && "opacity-50")}>
+        <DishPhoto src={image} size={40} />
+      </ToneCircle>
       <div className="min-w-0 flex-1">
         <p
           className={cn(

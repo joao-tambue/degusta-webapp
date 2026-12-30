@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { OrderStatus } from "@/components/order/types/recent-order";
 import { cn } from "@/lib/utils";
 import { formatCount, formatPercent, formatPrice } from "./format";
+import { Icon } from "./icon";
 import { nextSteps, OrderStatusTag } from "./order-status";
 import { PanelButton } from "./panel-button";
 import { RowAction } from "./row-action";
@@ -373,6 +374,44 @@ export function RoleRow({
       </p>
       <Actions className="w-[120px]">
         <EditActions name={name} {...actions} />
+      </Actions>
+    </Row>
+  );
+}
+
+type GroupRowProps = {
+  name: string;
+  count?: number;
+  createdAt: string;
+  tone?: Tone;
+  onView: () => void;
+};
+
+export function GroupRow({
+  name,
+  count,
+  createdAt,
+  tone,
+  onView,
+}: GroupRowProps) {
+  return (
+    <Row>
+      <ToneCircle size={44} tone={tone}>
+        <Icon name="equipa" size={20} />
+      </ToneCircle>
+      <p className="estilo-corpo-forte min-w-0 flex-1 truncate">{name}</p>
+      <p className="estilo-corpo w-[160px] shrink-0 text-texto-secundario">
+        {count !== undefined && formatCount(count, "cliente")}
+      </p>
+      <p className="estilo-corpo w-[200px] shrink-0 truncate">{createdAt}</p>
+      <Actions className="w-[100px]">
+        <PanelButton
+          variant="subtle"
+          aria-label={`Ver ${name}`}
+          onClick={onView}
+        >
+          Ver
+        </PanelButton>
       </Actions>
     </Row>
   );

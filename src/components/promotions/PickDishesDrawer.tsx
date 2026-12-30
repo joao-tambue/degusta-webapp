@@ -3,14 +3,17 @@
 import { useState } from "react";
 import {
   ChoiceRow,
+  DishPhoto,
   dishTone,
   FilterMenu,
   formatCount,
   formatPercent,
+  formatPrice,
   PanelButton,
   PanelDrawer,
   Placeholder,
   SearchField,
+  ToneCircle,
 } from "@/components/painel";
 import { useDishCategories, useDishes } from "@/hooks/useDishes";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -138,9 +141,12 @@ export function PickDishesDrawer({ open, promotion, onClose, onSave }: Props) {
           <ChoiceRow
             key={dish.id}
             name={dish.name}
-            price={dish.price}
-            image={dish.image}
-            tone={dishTone(dish, categories)}
+            value={formatPrice(dish.price)}
+            leading={
+              <ToneCircle size={44} tone={dishTone(dish, categories)}>
+                <DishPhoto src={dish.image} size={40} />
+              </ToneCircle>
+            }
             checked={chosen.includes(dish.id)}
             disabled={busy}
             onCheckedChange={(checked) =>

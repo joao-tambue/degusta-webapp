@@ -11,6 +11,7 @@ type Props = {
   onRemoved?: () => void;
   name: string;
   noun: string;
+  verb?: string;
   text: ReactNode;
   done: string;
 };
@@ -22,6 +23,7 @@ export function RemoveWindow({
   onRemoved,
   name,
   noun,
+  verb = "Remover",
   text,
   done,
 }: Props) {
@@ -30,16 +32,16 @@ export function RemoveWindow({
   async function remove() {
     const removed = await run(onRemove, {
       done,
-      failed: `Não deu para remover ${name}`,
+      failed: `Não deu para ${verb.toLowerCase()} ${name}`,
     });
     if (!removed) return;
     onClose();
     onRemoved?.();
   }
 
-  const label = (verb: string) => (
+  const label = (action: string) => (
     <>
-      {verb} <span className="max-lg:hidden">{noun}</span>
+      {action} <span className="max-lg:hidden">{noun}</span>
     </>
   );
 
@@ -51,10 +53,12 @@ export function RemoveWindow({
       }}
       onConfirm={() => void remove()}
       icon="apagar"
-      title={`Remover ${name}?`}
+      title={`${verb} ${name}?`}
       text={text}
       cancel={<span>{label("Manter")}</span>}
-      confirm={busy ? "A remover…" : <span>{label("Remover")}</span>}
+      confirm={
+        busy ? `A ${verb.toLowerCase()}…` : <span>{label(verb)}</span>
+      }
       busy={busy}
     />
   );
