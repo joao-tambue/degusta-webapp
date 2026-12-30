@@ -5,7 +5,7 @@ jest.mock("@/lib/axions", () => ({
   api: {
     get: jest.fn(),
     post: jest.fn(),
-    put: jest.fn(),
+    patch: jest.fn(),
     delete: jest.fn(),
   },
 }));
@@ -70,10 +70,10 @@ describe("couponsService", () => {
 
   describe("update", () => {
     it("updates a coupon", async () => {
-      mockedApi.put.mockResolvedValue({});
+      mockedApi.patch.mockResolvedValue({});
 
       await couponsService.update(1, { discount_percent: 15 });
-      expect(mockedApi.put).toHaveBeenCalledWith("/admin/coupons/1/update/", {
+      expect(mockedApi.patch).toHaveBeenCalledWith("/admin/coupons/1/update/", {
         discount_percent: 15,
       });
     });

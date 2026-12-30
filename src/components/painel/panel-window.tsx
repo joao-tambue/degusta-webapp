@@ -39,7 +39,9 @@ function Frame({
         <DialogPrimitive.Content
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            (event.currentTarget as HTMLElement).focus();
+            const content = event.currentTarget as HTMLElement;
+            const first = content.querySelector<HTMLElement>("[data-foco]");
+            (first ?? content).focus();
           }}
           className={cn(
             "fixed z-50 flex flex-col bg-fundo-ecra text-texto-principal outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none",
@@ -88,6 +90,51 @@ export function WindowActions({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+type FormActionsProps = {
+  form: string;
+  submit: ReactNode;
+  busy?: boolean;
+  onCancel: () => void;
+  onRemove?: () => void;
+  icon?: IconName;
+};
+
+export function FormActions({
+  form,
+  submit,
+  busy = false,
+  onCancel,
+  onRemove,
+  icon,
+}: FormActionsProps) {
+  return (
+    <>
+      {onRemove && (
+        <PanelButton
+          variant="outline"
+          icon="apagar"
+          className="lg:hidden"
+          onClick={onRemove}
+          disabled={busy}
+        >
+          Remover
+        </PanelButton>
+      )}
+      <PanelButton
+        variant="outline"
+        className={cn(onRemove && "max-lg:hidden")}
+        onClick={onCancel}
+        disabled={busy}
+      >
+        Cancelar
+      </PanelButton>
+      <PanelButton type="submit" form={form} icon={icon} disabled={busy}>
+        {submit}
+      </PanelButton>
+    </>
+  );
+}
+
 type WindowProps = HeaderProps & {
   open: boolean;
   onClose: () => void;
@@ -124,8 +171,9 @@ export function PanelDrawer({
   onClose,
   actions,
   children,
+  dense = false,
   ...header
-}: WindowProps) {
+}: WindowProps & { dense?: boolean }) {
   return (
     <Frame
       open={open}
@@ -133,7 +181,12 @@ export function PanelDrawer({
       described={Boolean(header.subtitle)}
       className="inset-0 gap-6 px-5 pt-2 pb-8 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right lg:inset-y-4 lg:right-4 lg:left-auto lg:w-[480px] lg:rounded-36 lg:p-6"
     >
-      <div className="-m-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-1">
+      <div
+        className={cn(
+          "-m-1 flex min-h-0 flex-1 flex-col overflow-y-auto p-1",
+          dense ? "gap-4" : "gap-5",
+        )}
+      >
         <WindowHeader {...header} />
         {children}
       </div>

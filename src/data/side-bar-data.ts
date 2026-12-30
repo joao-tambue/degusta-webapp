@@ -5,6 +5,8 @@ type PanelArea = NavItem & { permission: PermissionKey };
 
 export const ORDERS_HREF = "/dashboard/orders";
 export const KITCHEN_HREF = "/dashboard/tickets";
+export const DISHES_HREF = "/dashboard/produtos";
+export const PROMOTIONS_HREF = "/dashboard/marketing";
 export const SALES_HREF = "/dashboard/salesAnalistcs";
 export const MORE_HREF = "/dashboard/mais";
 
@@ -29,13 +31,13 @@ export const navConfig: PanelArea[] = [
   },
   {
     label: "Pratos",
-    href: "/dashboard/produtos",
+    href: DISHES_HREF,
     icon: "produtos",
     permission: "PRODUCTS",
   },
   {
     label: "Promoções",
-    href: "/dashboard/marketing",
+    href: PROMOTIONS_HREF,
     icon: "promocoes",
     permission: "MARKETING",
   },

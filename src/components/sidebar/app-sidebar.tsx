@@ -22,7 +22,7 @@ export function AppSidebar() {
       <BottomNav
         items={mobileItems}
         activeHref={mobileActiveHref}
-        className="fixed inset-x-5 bottom-[max(28px,env(safe-area-inset-bottom))] z-40 mx-auto w-auto lg:hidden"
+        className="fixed inset-x-5 bottom-[max(28px,env(safe-area-inset-bottom))] z-40 mx-auto w-auto group-has-[[data-sem-navegacao]]/painel:hidden lg:hidden"
       />
       <LogoutWindow open={leaving} onClose={() => setLeaving(false)} />
     </>

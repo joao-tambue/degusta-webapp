@@ -14,6 +14,7 @@ export interface Ticket {
   customer_name?: string;
   status: string;
   items: TicketOrderItem[];
+  items_summary?: string;
   printed: boolean;
   created_at: string;
 }

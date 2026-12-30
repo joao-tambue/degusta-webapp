@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   ConnectionNotice,
   FilterPill,
   FilterPills,
+  NoAccess,
   PanelButton,
   PanelHeader,
   SearchField,
@@ -114,21 +114,7 @@ export function OrdersScreen() {
     }
   }
 
-  if (forbidden) {
-    return (
-      <StateMessage
-        icon="cadeado"
-        tone="uva"
-        title="Não tens acesso aos pedidos"
-        text="Pede a quem gere a equipa para mudar a tua função."
-        className="min-h-[calc(100svh-120px)] justify-center lg:min-h-[calc(100svh-64px)]"
-      >
-        <PanelButton asChild variant="dark">
-          <Link href="/dashboard">Voltar ao início</Link>
-        </PanelButton>
-      </StateMessage>
-    );
-  }
+  if (forbidden) return <NoAccess area="aos pedidos" />;
 
   const notice = lost && (
     <ConnectionNotice

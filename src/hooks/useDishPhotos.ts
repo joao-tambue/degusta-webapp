@@ -4,10 +4,11 @@ import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Order } from "@/components/order/types/recent-order";
 import { productsService } from "@/services/products.service";
+import { DISHES_KEY } from "./useDishes";
 
 export function useDishPhotos() {
   const { data } = useQuery({
-    queryKey: ["dish-photos"],
+    queryKey: DISHES_KEY,
     queryFn: productsService.getAll,
     staleTime: 30 * 60_000,
   });

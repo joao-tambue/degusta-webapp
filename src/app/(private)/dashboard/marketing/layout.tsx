@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { MarketingLayout } from "@/layouts/MarketingLayout";
 
 export const metadata: Metadata = {
-  title: "Marketing - Degusta",
-  description: "Controle de marketing e promoções",
+  title: "Promoções - Degusta",
+  description: "Promoções, cupões e mensagens aos clientes",
 };
 
 export default function MarketingRouteLayout({
@@ -11,5 +10,5 @@ export default function MarketingRouteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <MarketingLayout>{children}</MarketingLayout>;
+  return children;
 }

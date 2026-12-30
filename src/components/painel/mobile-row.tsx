@@ -5,7 +5,7 @@ import { Tag, type TagTone } from "./tag";
 
 type Props = {
   title: string;
-  detail: string;
+  detail?: string;
   leading?: ReactNode;
   value?: string;
   tag?: { text: string; tone: TagTone };
@@ -36,9 +36,11 @@ export function MobileRow({
         <span className="estilo-corpo-forte max-w-full break-words text-texto-principal">
           {title}
         </span>
-        <span className="estilo-legenda max-w-full break-words text-texto-secundario">
-          {detail}
-        </span>
+        {detail && (
+          <span className="estilo-legenda max-w-full break-words text-texto-secundario">
+            {detail}
+          </span>
+        )}
         {tag && (
           <Tag tone={tag.tone} className="mt-1">
             {tag.text}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState, type ComponentProps } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fieldBox, FieldFrame } from "./field-frame";
 import { Icon, type IconName } from "./icon";
 
 export type FieldProps = ComponentProps<"input"> & {
@@ -10,6 +11,7 @@ export type FieldProps = ComponentProps<"input"> & {
   icon?: IconName;
   iconClassName?: string;
   error?: string;
+  trailing?: ReactNode;
 };
 
 export function Field({
@@ -19,6 +21,7 @@ export function Field({
   iconClassName = "text-texto-secundario",
   error,
   type = "text",
+  trailing,
   className,
   ...props
 }: FieldProps) {
@@ -28,17 +31,14 @@ export function Field({
   const isPassword = type === "password";
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <label
-        htmlFor={id}
-        className="estilo-legenda self-start text-texto-secundario"
-      >
-        {label}
-      </label>
+    <FieldFrame id={id} label={label} error={error} className={className}>
       <div
         className={cn(
-          "flex h-14 items-center gap-3 rounded-20 bg-fundo-superficie px-[21px] inset-ring has-[input:focus]:inset-ring-2 has-[input:focus]:inset-ring-linha-foco",
-          error ? "inset-ring-2 inset-ring-linha-foco" : "inset-ring-linha-normal",
+          fieldBox(
+            error,
+            "has-[input:focus]:inset-ring-2 has-[input:focus]:inset-ring-linha-foco",
+          ),
+          "flex h-14 items-center gap-3 px-[21px]",
         )}
       >
         {icon && <Icon name={icon} size={22} className={iconClassName} />}
@@ -64,16 +64,8 @@ export function Field({
             )}
           </button>
         )}
+        {trailing}
       </div>
-      {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="estilo-legenda text-erro-texto"
-        >
-          {error}
-        </p>
-      )}
-    </div>
+    </FieldFrame>
   );
 }

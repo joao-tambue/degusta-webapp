@@ -165,7 +165,7 @@ describe("listas", () => {
     };
     const { rerender } = render(<DishRow {...dish} stock={24} />);
     expect(screen.queryByText("Quase a acabar")).not.toBeInTheDocument();
-    rerender(<DishRow {...dish} stock={3} lowStock />);
+    rerender(<DishRow {...dish} stock={3} stockWarning="Quase a acabar" />);
     expect(screen.getByText("Quase a acabar")).toBeInTheDocument();
     fireEvent.click(button("Editar Cacusso"));
     expect(onEdit).toHaveBeenCalledTimes(1);
@@ -191,7 +191,7 @@ describe("listas", () => {
     expect(screen.getByText("42 de 100 usos")).toBeInTheDocument();
     fireEvent.click(button("Copiar BRASA10"));
     expect(onCopy).toHaveBeenCalledTimes(1);
-    rerender(<CouponRow {...coupon} expired />);
+    rerender(<CouponRow {...coupon} ended="Expirado" />);
     expect(screen.getByText("Expirado")).toBeInTheDocument();
     expect(screen.queryByText("Público")).not.toBeInTheDocument();
   });
@@ -225,7 +225,7 @@ describe("listas", () => {
 
 describe("cartões e avisos", () => {
   it("só deixa desativar a promoção ativa", () => {
-    const onDeactivate = jest.fn();
+    const onToggle = jest.fn();
     const promotion = {
       title: "Fim de semana",
       dates: "27 de dezembro a 4 de janeiro",
@@ -233,15 +233,15 @@ describe("cartões e avisos", () => {
       onPickDishes: jest.fn(),
       onEdit: jest.fn(),
       onDelete: jest.fn(),
-      onDeactivate,
+      onToggle,
     };
-    const { rerender } = render(<PromotionCard {...promotion} active />);
+    const { rerender } = render(<PromotionCard {...promotion} status="active" />);
     expect(screen.getByText("−10%")).toBeInTheDocument();
-    fireEvent.click(button("Desativar"));
-    expect(onDeactivate).toHaveBeenCalledTimes(1);
-    rerender(<PromotionCard {...promotion} active={false} />);
+    fireEvent.click(button("Desativar Fim de semana"));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(<PromotionCard {...promotion} status="ended" onToggle={undefined} />);
     expect(screen.getByText("Terminada")).toBeInTheDocument();
-    noButton("Desativar");
+    noButton("Desativar Fim de semana");
   });
 
   it("diz se a pessoa tem acesso", () => {

@@ -3,21 +3,31 @@ import { formatPercent } from "./format";
 import { PanelButton } from "./panel-button";
 import { RowAction } from "./row-action";
 import { Flame } from "./stat-card";
-import { Tag } from "./tag";
+import { Tag, type TagTone } from "./tag";
 import { DishPhoto } from "./tone-circle";
 import type { Tone } from "./tones";
+
+export type PromotionStatus = "active" | "scheduled" | "off" | "ended";
+
+const statusTags: Record<PromotionStatus, { text: string; tone: TagTone }> = {
+  active: { text: "Ativa", tone: "success" },
+  scheduled: { text: "Agendada", tone: "info" },
+  off: { text: "Desativada", tone: "neutral" },
+  ended: { text: "Terminada", tone: "neutral" },
+};
 
 type Props = {
   title: string;
   dates: string;
   discountPercent: number | string;
-  active: boolean;
+  status: PromotionStatus;
   image?: string | null;
   tone?: Tone;
   onPickDishes: () => void;
   onEdit: () => void;
-  onDeactivate: () => void;
+  onToggle?: () => void;
   onDelete: () => void;
+  busy?: boolean;
   className?: string;
 };
 
@@ -25,15 +35,19 @@ export function PromotionCard({
   title,
   dates,
   discountPercent,
-  active,
+  status,
   image,
   tone,
   onPickDishes,
   onEdit,
-  onDeactivate,
+  onToggle,
   onDelete,
+  busy = false,
   className,
 }: Props) {
+  const live = status === "active" || status === "scheduled";
+  const tag = statusTags[status];
+
   return (
     <article
       className={cn(
@@ -45,7 +59,7 @@ export function PromotionCard({
         data-tom={tone}
         className={cn(
           "relative h-44 overflow-hidden rounded-20 bg-tom-fundo",
-          !active && "opacity-60",
+          !live && "opacity-60",
         )}
       >
         <Flame className="top-[-60px] left-[-30px] h-[303.75px] w-[300px]" />
@@ -59,7 +73,7 @@ export function PromotionCard({
         <span
           className={cn(
             "estilo-titulo-3 absolute top-3 left-3 flex h-9 items-center rounded-full px-3 text-texto-inverso",
-            active ? "bg-fundo-inverso" : "bg-texto-secundario",
+            live ? "bg-fundo-inverso" : "bg-texto-secundario",
           )}
         >
           −{formatPercent(discountPercent)}
@@ -71,9 +85,7 @@ export function PromotionCard({
             <h3 className="estilo-titulo-3 truncate">{title}</h3>
             <p className="estilo-legenda text-texto-secundario">{dates}</p>
           </div>
-          <Tag tone={active ? "success" : "neutral"}>
-            {active ? "Ativa" : "Terminada"}
-          </Tag>
+          <Tag tone={tag.tone}>{tag.text}</Tag>
         </div>
         <div className="flex items-center gap-2">
           <PanelButton
@@ -83,15 +95,27 @@ export function PromotionCard({
           >
             Escolher pratos
           </PanelButton>
-          <RowAction icon="editar" label="Editar" onClick={onEdit} />
-          {active && (
+          <RowAction
+            icon="editar"
+            label={`Editar ${title}`}
+            onClick={onEdit}
+            disabled={busy}
+          />
+          {onToggle && (
             <RowAction
               icon="desativar"
-              label="Desativar"
-              onClick={onDeactivate}
+              label={`${live ? "Desativar" : "Ativar"} ${title}`}
+              onClick={onToggle}
+              disabled={busy}
             />
           )}
-          <RowAction icon="apagar" label="Remover" danger onClick={onDelete} />
+          <RowAction
+            icon="apagar"
+            label={`Remover ${title}`}
+            danger
+            onClick={onDelete}
+            disabled={busy}
+          />
         </div>
       </div>
     </article>

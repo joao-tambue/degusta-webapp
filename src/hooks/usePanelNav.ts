@@ -14,7 +14,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { can } from "@/utils/permissions/rbac";
 import { inStage } from "@/utils/orders";
 import { useOrders } from "./useOrders";
-import { useTickets } from "./useTickets";
+import { useKitchenSlips } from "./useKitchen";
 
 const roleNames: Record<string, string> = {
   SUPERADMIN: "Acesso total",
@@ -27,13 +27,11 @@ export function usePanelNav() {
   const user = useAuthStore((state) => state.user);
   const role = user?.role ?? null;
   const { orders, forbidden } = useOrders();
-  const { data: tickets } = useTickets(can(role, "TICKETS"));
+  const { slips } = useKitchenSlips();
 
   const counts: Record<string, number> = {
     [ORDERS_HREF]: orders.filter((order) => inStage(order, "pending")).length,
-    [KITCHEN_HREF]: Array.isArray(tickets)
-      ? tickets.filter(({ printed }) => !printed).length
-      : 0,
+    [KITCHEN_HREF]: slips.filter(({ printed }) => !printed).length,
   };
 
   const items: NavItem[] = navConfig

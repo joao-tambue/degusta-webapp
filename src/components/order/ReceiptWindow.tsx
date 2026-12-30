@@ -4,28 +4,14 @@ import { createPortal } from "react-dom";
 import { PanelButton, PanelWindow, Receipt } from "@/components/painel";
 import { useLast } from "@/hooks/useLast";
 import type { OrderDesk } from "@/hooks/useOrderWindows";
-import {
-  customerName,
-  customerPhone,
-  paymentLabel,
-  receiptDate,
-  receiptItems,
-} from "@/utils/orders";
+import { orderReceipt } from "@/utils/orders";
 
 export function ReceiptWindow({ desk }: { desk: OrderDesk }) {
   const open = desk.task === "receipt" && Boolean(desk.taskOrder);
   const order = useLast(open ? desk.taskOrder : undefined);
   if (!order) return null;
 
-  const data = {
-    title: order.ticket ? `Talão ${order.ticket.id}` : `Pedido ${order.id}`,
-    date: receiptDate(order.created_at),
-    customer: customerName(order),
-    phone: customerPhone(order),
-    address: order.delivery_address,
-    items: receiptItems(order.items),
-    payment: paymentLabel(order.payment_method),
-  };
+  const data = orderReceipt(order);
 
   return (
     <>

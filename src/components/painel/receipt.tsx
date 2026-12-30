@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 export type ReceiptData = {
   title: string;
   date: string;
-  customer: string;
-  phone: string;
-  address: string;
+  customer?: string;
+  phone?: string;
+  address?: string;
   items: { name: string; extras: string[] }[];
-  payment: string;
+  payment?: string;
 };
 
 const Cut = () => (
@@ -38,12 +38,16 @@ export function Receipt({ data, className }: Props) {
         <p className="estilo-legenda text-texto-secundario">{data.date}</p>
       </div>
       <Cut />
-      <div className="break-words">
-        <p className="estilo-corpo-forte">{data.customer}</p>
-        <p className="estilo-corpo">{data.phone}</p>
-        <p className="estilo-corpo text-texto-secundario">{data.address}</p>
-      </div>
-      <Cut />
+      {data.customer && (
+        <>
+          <div className="break-words">
+            <p className="estilo-corpo-forte">{data.customer}</p>
+            <p className="estilo-corpo">{data.phone}</p>
+            <p className="estilo-corpo text-texto-secundario">{data.address}</p>
+          </div>
+          <Cut />
+        </>
+      )}
       <ul className="break-words">
         {data.items.map((item, index) => (
           <li key={index}>
@@ -57,7 +61,9 @@ export function Receipt({ data, className }: Props) {
         ))}
       </ul>
       <Cut />
-      <p className="estilo-corpo">Pagamento: {data.payment}</p>
+      {data.payment && (
+        <p className="estilo-corpo">Pagamento: {data.payment}</p>
+      )}
       <p className="estilo-legenda text-center text-texto-secundario">
         Obrigado pela preferência!
       </p>

@@ -1,10 +1,12 @@
 import { formatPrice } from "@/components/painel/format";
+import type { ReceiptData } from "@/components/painel/receipt";
 import {
   OrderStatus,
   type Order,
   type OrderItem,
 } from "@/components/order/types/recent-order";
 import { formatPhone, parsePhone } from "@/utils/phone";
+import { lowerFirst, plain } from "@/utils/text";
 
 const months = [
   "jan",
@@ -76,9 +78,6 @@ export function cardTime(order: Order, now: number): string {
     : elapsed(order.created_at, now);
 }
 
-const lowerFirst = (text: string) =>
-  text.charAt(0).toLowerCase() + text.slice(1);
-
 export function itemsSummary(items: OrderItem[] = []): string {
   return items
     .map(({ qty, product_name, extras = [] }) => {
@@ -140,6 +139,16 @@ export const customerName = (order: Order): string =>
 export const customerPhone = (order: Order): string =>
   formatPhone(parsePhone(order.customer?.phone ?? ""));
 
+export const orderReceipt = (order: Order): ReceiptData => ({
+  title: order.ticket ? `Talão ${order.ticket.id}` : `Pedido ${order.id}`,
+  date: receiptDate(order.created_at),
+  customer: customerName(order),
+  phone: customerPhone(order),
+  address: order.delivery_address,
+  items: receiptItems(order.items),
+  payment: paymentLabel(order.payment_method),
+});
+
 export const toastText = (order: Order): string =>
   `${customerName(order)}, ${formatPrice(order.total ?? 0)}`;
 
@@ -168,13 +177,6 @@ export function ongoingSummary(orders: Order[]): string {
     .map(([total, text]) => `${total} ${text}`);
   return parts.join(", ") || "Nenhum pedido em curso";
 }
-
-const plain = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
 
 export function matchesOrder(order: Order, search: string): boolean {
   const query = plain(search).replace(/^#/, "");

@@ -153,9 +153,9 @@ export function OrderRow({
 type DishRowProps = EditProps & {
   name: string;
   description: string;
-  category: string;
+  category?: string;
   stock: number;
-  lowStock?: boolean;
+  stockWarning?: string;
   price: number | string;
   image?: string | null;
   tone?: Tone;
@@ -166,7 +166,7 @@ export function DishRow({
   description,
   category,
   stock,
-  lowStock = false,
+  stockWarning,
   price,
   image,
   tone,
@@ -183,12 +183,14 @@ export function DishRow({
           {description}
         </p>
       </div>
-      <p className="estilo-corpo w-[130px] shrink-0 truncate text-texto-secundario">
-        {category}
-      </p>
+      {category !== undefined && (
+        <p className="estilo-corpo w-[130px] shrink-0 truncate text-texto-secundario">
+          {category}
+        </p>
+      )}
       <div className="flex w-[240px] shrink-0 items-center gap-3">
         <p className="estilo-corpo whitespace-nowrap">{stock} em stock</p>
-        {lowStock && <Tag tone="error">Quase a acabar</Tag>}
+        {stockWarning && <Tag tone="error">{stockWarning}</Tag>}
       </div>
       <p className="estilo-corpo-forte w-[110px] shrink-0 text-right">
         {formatPrice(price)}
@@ -202,7 +204,7 @@ export function DishRow({
 
 type CategoryRowProps = EditProps & {
   name: string;
-  dishCount: number;
+  dishCount?: number;
   tone?: Tone;
 };
 
@@ -219,7 +221,7 @@ export function CategoryRow({
       </ToneCircle>
       <p className="estilo-corpo-forte min-w-0 flex-1 truncate">{name}</p>
       <p className="estilo-corpo w-[200px] shrink-0 text-texto-secundario">
-        {formatCount(dishCount, "prato")}
+        {dishCount !== undefined && formatCount(dishCount, "prato")}
       </p>
       <Actions className="w-[120px]">
         <EditActions name={name} {...actions} />
@@ -228,6 +230,9 @@ export function CategoryRow({
   );
 }
 
+export const couponUses = (uses: number, maxUses: number): string =>
+  maxUses > 0 ? `${uses} de ${maxUses} usos` : formatCount(uses, "uso");
+
 type CouponRowProps = EditProps & {
   code: string;
   discountPercent: number | string;
@@ -235,7 +240,7 @@ type CouponRowProps = EditProps & {
   maxUses: number;
   validity: string;
   isPublic: boolean;
-  expired?: boolean;
+  ended?: string;
   onCopy: () => void;
 };
 
@@ -246,7 +251,7 @@ export function CouponRow({
   maxUses,
   validity,
   isPublic,
-  expired = false,
+  ended,
   onCopy,
   ...actions
 }: CouponRowProps) {
@@ -266,21 +271,21 @@ export function CouponRow({
           <div
             className={cn(
               "h-full rounded-full",
-              expired ? "bg-texto-apagado" : "bg-fundo-inverso",
+              ended ? "bg-texto-apagado" : "bg-fundo-inverso",
             )}
             style={{ width: `${used}%` }}
           />
         </div>
         <p className="estilo-legenda text-texto-secundario">
-          {uses} de {maxUses} usos
+          {couponUses(uses, maxUses)}
         </p>
       </div>
       <p className="estilo-corpo w-[200px] shrink-0 truncate text-texto-secundario">
         {validity}
       </p>
       <div className="flex w-[110px] shrink-0">
-        {expired ? (
-          <Tag tone="neutral">Expirado</Tag>
+        {ended ? (
+          <Tag tone="neutral">{ended}</Tag>
         ) : (
           isPublic && <Tag tone="info">Público</Tag>
         )}

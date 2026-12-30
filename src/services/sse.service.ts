@@ -27,6 +27,8 @@ export const NOTIFICATION_EVENTS = [
   "order_created",
   "order_updated",
   "notification_created",
+  "product_created",
+  "product_updated",
 ] as const;
 
 export const sseStreams: Record<SseChannel, ReturnType<typeof createSharedSseStream>> = {

@@ -27,10 +27,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   );
 
   return (
-    <SidebarProvider className="block min-h-svh bg-fundo-ecra">
+    <SidebarProvider className="group/painel block min-h-svh bg-fundo-ecra">
       <AdminRealtime />
       <AppSidebar />
-      <div className="min-w-0 pb-[112px] lg:pb-0 lg:pl-[264px] [&_[data-slot=sidebar-trigger]]:hidden [&_[data-slot=sidebar-trigger]+[data-slot=separator]]:hidden">
+      <div className="min-w-0 pb-[112px] group-has-[[data-sem-navegacao]]/painel:pb-8 lg:pb-0 lg:group-has-[[data-sem-navegacao]]/painel:pb-0 lg:pl-[264px] [&_[data-slot=sidebar-trigger]]:hidden [&_[data-slot=sidebar-trigger]+[data-slot=separator]]:hidden">
         {sessionRead && children}
       </div>
     </SidebarProvider>

@@ -26,7 +26,7 @@ describe("productsService", () => {
 
       const result = await productsService.getAll();
       expect(result).toEqual(mockProducts);
-      expect(mockedApi.get).toHaveBeenCalledWith("/get-products/");
+      expect(mockedApi.get).toHaveBeenCalledWith("/search-products/");
     });
   });
 
@@ -61,7 +61,9 @@ describe("productsService", () => {
       expect(mockedApi.post).toHaveBeenCalledWith(
         "/admin/product/",
         expect.any(FormData),
-        { headers: { "Content-Type": "multipart/form-data" } },
+        expect.objectContaining({
+          headers: { "Content-Type": "multipart/form-data" },
+        }),
       );
 
       const formData = mockedApi.post.mock.calls[0][1] as FormData;
@@ -78,7 +80,7 @@ describe("productsService", () => {
 
       const result = await productsService.update(1, updateData);
       expect(result).toEqual(mockResponse);
-      expect(mockedApi.put).toHaveBeenCalledWith("/product/1/", {
+      expect(mockedApi.put).toHaveBeenCalledWith("/admin/product/1/", {
         name: "Pizza Atualizada",
         price: 3500,
       });

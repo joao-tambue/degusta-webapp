@@ -9,7 +9,7 @@ type Props = {
   time: string;
   items: { name: string; quantity: number }[];
   extras?: string[];
-  customer: string;
+  customer?: string;
   printed: boolean;
   onPrint: () => void;
   onMarkPrinted: () => void;
@@ -40,7 +40,7 @@ export function KitchenTicket({
               Talão {ticket}
             </p>
           </div>
-          <p className="estilo-titulo-3 shrink-0">{time}</p>
+          <p className="estilo-titulo-3 shrink-0 whitespace-nowrap">{time}</p>
         </div>
         <ul className="estilo-titulo-3">
           {items.map(({ name, quantity }, index) => (
@@ -56,7 +56,11 @@ export function KitchenTicket({
             ))}
           </ul>
         )}
-        <p className="estilo-corpo text-texto-secundario">{customer}</p>
+        {customer && (
+          <p className="estilo-corpo break-words text-texto-secundario">
+            {customer}
+          </p>
+        )}
         <div className="mt-auto flex h-11 items-center justify-between gap-2">
           {printed ? (
             <>

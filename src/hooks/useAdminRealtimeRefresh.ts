@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { SseChannel } from "@/lib/sse/sse-stream";
 import { useSSE } from "./useSSE";
 
 /** Eventos do canal admin_stats que tornam as estatísticas desatualizadas. */
@@ -18,9 +19,14 @@ export const STATS_CHANGING_EVENTS = [
 export function useAdminRealtimeRefresh(
   refresh: (event: string) => void,
   {
+    channel = "admin_stats",
     events = STATS_CHANGING_EVENTS,
     debounceMs = 1000,
-  }: { events?: readonly string[]; debounceMs?: number } = {},
+  }: {
+    channel?: SseChannel;
+    events?: readonly string[];
+    debounceMs?: number;
+  } = {},
 ) {
   const refreshRef = useRef(refresh);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -37,7 +43,7 @@ export function useAdminRealtimeRefresh(
   );
 
   useSSE({
-    channel: "admin_stats",
+    channel,
     events,
     onEvent: (event) => {
       if (timerRef.current) clearTimeout(timerRef.current);

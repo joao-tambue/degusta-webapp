@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ORDERS_HREF } from "@/data/side-bar-data";
 import { useAdminRealtimeRefresh } from "@/hooks/useAdminRealtimeRefresh";
+import { DISHES_KEY } from "@/hooks/useDishes";
 import { ORDERS_KEY, patchOrder, saveOrder } from "@/hooks/useOrders";
 import { useOrderSSE } from "@/hooks/useOrderSSE";
 import type { Order } from "@/components/order/types/recent-order";
@@ -48,6 +49,14 @@ export function AdminRealtime() {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
     }
   });
+
+  useAdminRealtimeRefresh(
+    () => void queryClient.invalidateQueries({ queryKey: DISHES_KEY }),
+    {
+      channel: "notifications",
+      events: ["product_created", "product_updated"],
+    },
+  );
 
   function openOrder(order: Order | null) {
     const href = order ? `${ORDERS_HREF}?pedido=${order.id}` : ORDERS_HREF;
