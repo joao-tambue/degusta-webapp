@@ -12,11 +12,21 @@ export function useMeRefresh() {
     queryKey: ["me", userId],
     queryFn: () => authService.getMe(),
     enabled: userId !== undefined,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
     if (!me || me.id !== userId) return;
-    const { name, email, phone, cargo, profile_picture } = me;
-    updateUser({ name, email, phone, cargo, profile_picture });
+    const { name, email, phone, cargo, profile_picture, permissions } = me;
+    updateUser({
+      name,
+      email,
+      phone,
+      cargo,
+      profile_picture,
+      permissions,
+      ...(me.role && { role: me.role }),
+    });
   }, [me, userId, updateUser]);
 }

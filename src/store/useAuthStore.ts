@@ -11,6 +11,7 @@ export interface User {
   is_active: boolean;
   data_joined: string;
   role: string | null;
+  permissions?: string[];
 }
 
 interface AuthState {

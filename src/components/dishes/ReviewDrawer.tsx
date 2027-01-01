@@ -14,12 +14,11 @@ import {
   type IconName,
 } from "@/components/painel";
 import { CUSTOMERS_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useTask } from "@/hooks/useTask";
 import type { Category } from "@/services/categories.service";
 import type { Review } from "@/services/reviews.service";
-import { useAuthStore } from "@/store/useAuthStore";
 import { formatPhone } from "@/utils/phone";
-import { can } from "@/utils/permissions/rbac";
 import { ratingWord, reviewDate, reviewMoment } from "@/utils/reviews";
 
 type Props = {
@@ -69,9 +68,7 @@ export function ReviewDrawer({
   onShow,
 }: Props) {
   const { busy, run } = useTask();
-  const seesCustomers = useAuthStore((state) =>
-    can(state.user?.role ?? null, "CUSTOMERS"),
-  );
+  const seesCustomers = useCan("CUSTOMERS");
   if (!review) return null;
 
   const { product, user, rating, comment } = review;

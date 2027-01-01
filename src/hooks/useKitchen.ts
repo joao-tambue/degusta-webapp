@@ -5,21 +5,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Order } from "@/components/order/types/recent-order";
 import { panelToast } from "@/lib/panel-toast";
 import { ticketsService, type Ticket } from "@/services/tickets.service";
-import { useAuthStore } from "@/store/useAuthStore";
-import { errorDetail, httpStatus } from "@/utils/http";
+import { errorDetail, isRefused } from "@/utils/http";
 import {
   slipsFromOrders,
   slipsFromTickets,
   type KitchenSlip,
 } from "@/utils/kitchen";
-import { can } from "@/utils/permissions/rbac";
+import { useCan } from "./useCan";
 import { ORDERS_KEY, useOrders } from "./useOrders";
 import { useTickets } from "./useTickets";
 
 export function useKitchenSlips() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "TICKETS"),
-  );
+  const allowed = useCan("TICKETS");
   const orders = useOrders();
   const onlyTickets = orders.forbidden;
   const tickets = useTickets(allowed && onlyTickets);
@@ -34,7 +31,7 @@ export function useKitchenSlips() {
 
   return {
     slips: allowed ? slips : [],
-    forbidden: !allowed || (onlyTickets && httpStatus(tickets.error) === 403),
+    forbidden: !allowed || (onlyTickets && isRefused(tickets.error)),
     loading: onlyTickets ? tickets.isPending : orders.loading,
     failed: onlyTickets ? tickets.isError && !tickets.data : orders.failed,
     connection: orders.connection,

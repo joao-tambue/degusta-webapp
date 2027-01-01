@@ -20,13 +20,13 @@ export const navConfig: PanelArea[] = [
     label: "Início",
     href: HOME_HREF,
     icon: "inicio",
-    permission: "DASHBOARD",
+    permission: "HOME",
   },
   {
     label: "Pedidos",
     href: ORDERS_HREF,
     icon: "pedidos",
-    permission: "DASHBOARD",
+    permission: "ORDERS",
   },
   {
     label: "Cozinha",
@@ -62,7 +62,7 @@ export const navConfig: PanelArea[] = [
     label: "Vendas",
     href: SALES_HREF,
     icon: "vendas",
-    permission: "DASHBOARD",
+    permission: "SALES",
   },
   {
     label: "Definições",

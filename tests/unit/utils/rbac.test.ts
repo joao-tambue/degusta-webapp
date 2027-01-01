@@ -1,94 +1,70 @@
 import {
   can,
-  getAllowed,
+  FEATURES,
   type PermissionKey,
-  ROLE_FEATURES,
 } from "@/utils/permissions/rbac";
 
+const features = ["HOME", ...Object.keys(FEATURES)] as PermissionKey[];
+const open = (role: string | null, permissions?: string[]) =>
+  features.filter((feature) => can({ role, permissions }, feature));
+
 describe("can()", () => {
-  it.each([
-    ["SUPERADMIN", "DASHBOARD", true],
-    ["SUPERADMIN", "PRODUCTS", true],
-    ["SUPERADMIN", "MARKETING", true],
-    ["SUPERADMIN", "MOTOBOYS", true],
-    ["SUPERADMIN", "SETTINGS", true],
-    ["SUPERADMIN", "TICKETS", true],
-    ["ADMIN", "DASHBOARD", true],
-    ["ADMIN", "PRODUCTS", true],
-    ["ADMIN", "MARKETING", false],
-    ["ADMIN", "MOTOBOYS", false],
-    ["ADMIN", "SETTINGS", false],
-    ["ADMIN", "TICKETS", true],
-    ["MARKETING", "DASHBOARD", true],
-    ["MARKETING", "PRODUCTS", false],
-    ["MARKETING", "MARKETING", true],
-    ["MARKETING", "MOTOBOYS", false],
-    ["MARKETING", "SETTINGS", false],
-    ["MARKETING", "TICKETS", true],
-  ])("can('%s', '%s') returns %s", (role, feature, expected) => {
-    expect(can(role, feature as PermissionKey)).toBe(expected);
+  it("abre tudo a quem tem acesso total", () => {
+    expect(open("SUPERADMIN")).toEqual(features);
+    expect(open("SUPERADMIN", [])).toEqual(features);
   });
 
-  it("returns false when role is null", () => {
-    expect(can(null, "DASHBOARD")).toBe(false);
+  it("segue as permissões que o servidor devolve", () => {
+    expect(
+      open("MARKETING", ["manage_marketing", "manage_coupons", "send_sms"]),
+    ).toEqual(["HOME", "MARKETING", "SMS"]);
+    expect(open("COZINHA", ["view_tickets", "manage_tickets"])).toEqual([
+      "HOME",
+      "TICKETS",
+    ]);
+    expect(open("ADMIN", ["view_orders", "view_users"])).toEqual([
+      "HOME",
+      "ORDERS",
+      "SALES",
+      "CUSTOMERS",
+    ]);
   });
 
-  it("returns false when role is undefined", () => {
-    expect(can(undefined, "DASHBOARD")).toBe(false);
+  it("guarda as definições para quem tem acesso total", () => {
+    const everything = Object.values(FEATURES).flatMap(({ needs }) =>
+      needs ? [needs] : [],
+    );
+    expect(can({ role: "ADMIN", permissions: everything }, "SETTINGS")).toBe(
+      false,
+    );
   });
 
-  it("returns false when role is empty string", () => {
-    expect(can("", "DASHBOARD")).toBe(false);
+  it("usa o papel enquanto não souber as permissões", () => {
+    expect(open("ADMIN")).toEqual([
+      "HOME",
+      "ORDERS",
+      "SALES",
+      "DAY_STATS",
+      "WEEK_STATS",
+      "TICKETS",
+      "PRODUCTS",
+    ]);
+    expect(open("MARKETING")).toEqual([
+      "HOME",
+      "ORDERS",
+      "SALES",
+      "DAY_STATS",
+      "WEEK_STATS",
+      "TICKETS",
+      "MARKETING",
+    ]);
+    expect(open("COZINHA")).toEqual(["HOME"]);
   });
 
-  it("returns false when role does not exist in any feature", () => {
-    expect(can("UNKNOWN_ROLE", "DASHBOARD")).toBe(false);
-  });
-});
-
-describe("getAllowed()", () => {
-  it("returns all features for SUPERADMIN", () => {
-    const features = getAllowed("SUPERADMIN");
-    expect(features).toContain("DASHBOARD");
-    expect(features).toContain("PRODUCTS");
-    expect(features).toContain("MARKETING");
-    expect(features).toContain("MOTOBOYS");
-    expect(features).toContain("SETTINGS");
-    expect(features).toContain("CUSTOMERS");
-    expect(features).toContain("TICKETS");
-    expect(features).toHaveLength(7);
-  });
-
-  it("returns dashboard, products and tickets for ADMIN", () => {
-    const features = getAllowed("ADMIN");
-    expect(features).toContain("DASHBOARD");
-    expect(features).toContain("PRODUCTS");
-    expect(features).toContain("TICKETS");
-    expect(features).not.toContain("MARKETING");
-    expect(features).not.toContain("MOTOBOYS");
-    expect(features).not.toContain("SETTINGS");
-    expect(features).toHaveLength(3);
-  });
-
-  it("returns empty array for null", () => {
-    expect(getAllowed(null)).toEqual([]);
-  });
-
-  it("returns empty array for undefined", () => {
-    expect(getAllowed(undefined)).toEqual([]);
-  });
-
-  it("returns empty array for unknown role", () => {
-    expect(getAllowed("GUEST")).toEqual([]);
-  });
-});
-
-describe("ROLE_FEATURES", () => {
-  it("has SUPERVISOR as the only role with MOTOBOYS access", () => {
-    expect(ROLE_FEATURES.MOTOBOYS).toEqual(["SUPERADMIN"]);
-  });
-
-  it("has SUPERVISOR as the only role with SETTINGS access", () => {
-    expect(ROLE_FEATURES.SETTINGS).toEqual(["SUPERADMIN"]);
+  it("não abre nada sem papel", () => {
+    expect(open(null)).toEqual([]);
+    expect(open("")).toEqual([]);
+    expect(can(null, "HOME")).toBe(false);
+    expect(can(undefined, "HOME")).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ import {
   type IconName,
 } from "@/components/painel";
 import { ORDERS_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { orderMoment, recentAddresses, type Customer } from "@/utils/customers";
 import { monthYear, toDay } from "@/utils/days";
@@ -48,6 +49,7 @@ function Contact({ icon, children }: { icon: IconName; children: ReactNode }) {
 
 export function CustomerDrawer({ open, customer, now, onClose }: Props) {
   const desktop = useIsDesktop();
+  const sendsSms = useCan("SMS");
   if (!customer) return null;
 
   const { orders = [], orderCount, spent, average } = customer;
@@ -97,7 +99,9 @@ export function CustomerDrawer({ open, customer, now, onClose }: Props) {
           </Contact>
         ))}
       </div>
-      {parsePhone(customer.phone) && <MessageBox customer={customer} />}
+      {sendsSms && parsePhone(customer.phone) && (
+        <MessageBox customer={customer} />
+      )}
       {orders.length > 0 && (
         <section className="flex shrink-0 flex-col gap-4 rounded-28 bg-fundo-superficie p-5">
           <div className="flex items-center gap-3">

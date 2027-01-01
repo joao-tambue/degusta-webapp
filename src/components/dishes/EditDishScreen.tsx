@@ -13,23 +13,20 @@ import {
   StateMessage,
 } from "@/components/painel";
 import { DISHES_HREF, MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useDishCategories, useDishes } from "@/hooks/useDishes";
 import { useDishForm } from "@/hooks/useDishForm";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useTask } from "@/hooks/useTask";
-import { useAuthStore } from "@/store/useAuthStore";
 import { categoryName } from "@/utils/dishes";
 import { focusFirstError } from "@/utils/forms";
-import { can } from "@/utils/permissions/rbac";
 import { DishBanner } from "./DishBanner";
 import { EditDishSkeleton } from "./DishesSkeleton";
 import { DishExtras } from "./DishExtras";
 import { DishFields } from "./DishFields";
 
 export function EditDishScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "PRODUCTS"),
-  );
+  const allowed = useCan("PRODUCTS");
   const { id } = useParams<{ id: string }>();
   const { dishes, loading, failed, refresh, refreshing } = useDishes();
   const [leaving, setLeaving] = useState(false);

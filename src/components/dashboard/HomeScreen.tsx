@@ -2,6 +2,8 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { HomeAreas } from "./HomeAreas";
+import { AlertInvite } from "@/components/notices/AlertInvite";
 import { NoticesDrawer } from "@/components/notices/NoticesDrawer";
 import { OrdersTable, OrderTile } from "@/components/order/OrderPieces";
 import { OrderWindows } from "@/components/order/OrderWindows";
@@ -20,6 +22,7 @@ import {
 } from "@/components/painel";
 import type { CardStat } from "@/components/sales-analistics/types/admin-stats";
 import { ORDERS_HREF, SALES_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useDishPhotos } from "@/hooks/useDishPhotos";
 import { useHomeStats } from "@/hooks/useHomeStats";
 import { useNotices } from "@/hooks/useNotices";
@@ -31,7 +34,6 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/useAuthStore";
 import { buildCustomers, newThisWeek } from "@/utils/customers";
 import { clock, inStage, isToday } from "@/utils/orders";
-import { can } from "@/utils/permissions/rbac";
 
 function greeting(now: number, name?: string): string {
   const hour = new Date(now).getHours();
@@ -116,12 +118,15 @@ export function HomeScreen() {
   const ordersToday = loading || forbidden || failed ? undefined : today.length;
   const completed = stats.weekly?.completion_rate;
   const newCustomers = stats.weekly?.customers.value;
-  const seesCustomers = can(user?.role, "CUSTOMERS");
+  const seesCustomers = useCan("CUSTOMERS");
+  const seesSales = useCan("SALES");
   const people = useUsers(seesCustomers);
   const showsCustomers = seesCustomers && !people.failed && !people.forbidden;
   const customers = useMemo(() => buildCustomers(people.users), [people.users]);
   const newCount = newThisWeek(customers, now);
   const unknown = "Sem dados de momento";
+  const seesStats =
+    stats.seesDay || stats.seesWeek || showsCustomers || !forbidden;
 
   return (
     <>
@@ -132,9 +137,11 @@ export function HomeScreen() {
       >
         {!loading && (
           <>
-            <PanelButton asChild variant="outline" className="max-lg:hidden">
-              <Link href={SALES_HREF}>Ver vendas</Link>
-            </PanelButton>
+            {seesSales && !forbidden && (
+              <PanelButton asChild variant="outline" className="max-lg:hidden">
+                <Link href={SALES_HREF}>Ver vendas</Link>
+              </PanelButton>
+            )}
             <NoticeButton
               count={notices.unread}
               onOpen={() => setReadingNotices(true)}
@@ -152,94 +159,118 @@ export function HomeScreen() {
         />
       )}
 
+      {!loading && <AlertInvite />}
+
       <div className="flex min-w-0 flex-col gap-4 lg:gap-8">
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-lg:order-2 lg:gap-4 xl:grid-cols-4">
-          {stats.loading ? (
-            <>
-              <StatPlaceholder className="max-lg:col-span-2 max-lg:[&>:last-child]:w-[150px]" />
-              <StatPlaceholder />
-              <StatPlaceholder />
-              <StatPlaceholder className="max-lg:hidden" />
-            </>
-          ) : (
-            <>
-              <StatCard
-                name="Vendas de hoje"
-                tone="manga"
-                value={
-                  stats.daily ? formatPrice(stats.daily.total_sales.value) : "–"
-                }
-                note={
-                  stats.daily ? salesNote(stats.daily.total_sales) : unknown
-                }
-                className="max-lg:col-span-2"
-              />
-              <StatCard
-                name="Pedidos de hoje"
-                tone="brasa"
-                value={String(
-                  ordersToday ?? stats.daily?.today_orders.value ?? "–",
-                )}
-                note={
-                  ordersToday === undefined
-                    ? stats.daily
-                      ? "A caminho ou entregues"
-                      : unknown
-                    : `${pending.length || "Nenhum"} por aceitar`
-                }
-              />
-              {showsCustomers ? (
-                people.loading ? (
-                  <StatPlaceholder className="max-lg:hidden" />
-                ) : (
+        {forbidden && <HomeAreas />}
+
+        {seesStats && (
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-lg:order-2 lg:gap-4 xl:grid-cols-4">
+            {stats.loading ? (
+              <>
+                <StatPlaceholder className="max-lg:col-span-2 max-lg:[&>:last-child]:w-[150px]" />
+                <StatPlaceholder />
+                <StatPlaceholder />
+                <StatPlaceholder className="max-lg:hidden" />
+              </>
+            ) : (
+              <>
+                {stats.seesDay && (
                   <StatCard
-                    name="Clientes"
-                    tone="mar"
-                    value={String(customers.length)}
-                    note={
-                      newCount > 0
-                        ? `${formatCount(newCount, "novo")} esta semana`
-                        : "Nenhum novo esta semana"
+                    name="Vendas de hoje"
+                    tone="manga"
+                    value={
+                      stats.daily
+                        ? formatPrice(stats.daily.total_sales.value)
+                        : "–"
                     }
-                    className="max-lg:hidden"
+                    note={
+                      stats.daily ? salesNote(stats.daily.total_sales) : unknown
+                    }
+                    className="max-lg:col-span-2"
                   />
-                )
-              ) : (
-                <StatCard
-                  name="Clientes novos"
-                  tone="mar"
-                  value={String(newCustomers ?? "–")}
-                  note={
-                    newCustomers === undefined ? unknown : "Nos últimos 30 dias"
-                  }
-                  className="max-lg:hidden"
-                />
-              )}
-              <StatCard
-                name={
-                  <>
-                    <span className="lg:hidden">Concluídos</span>
-                    <span className="max-lg:hidden">Pedidos concluídos</span>
-                  </>
-                }
-                tone="folha"
-                value={
-                  completed ? formatPercent(Math.round(completed.value)) : "–"
-                }
-                note={
-                  completed ? (
-                    <>
-                      <span className="lg:hidden">Últimos 30 dias</span>
-                      <span className="max-lg:hidden">Nos últimos 30 dias</span>
-                    </>
+                )}
+                {(stats.seesDay || !forbidden) && (
+                  <StatCard
+                    name="Pedidos de hoje"
+                    tone="brasa"
+                    value={String(
+                      ordersToday ?? stats.daily?.today_orders.value ?? "–",
+                    )}
+                    note={
+                      ordersToday === undefined
+                        ? stats.daily
+                          ? "A caminho ou entregues"
+                          : unknown
+                        : `${pending.length || "Nenhum"} por aceitar`
+                    }
+                  />
+                )}
+                {showsCustomers ? (
+                  people.loading ? (
+                    <StatPlaceholder className="max-lg:hidden" />
                   ) : (
-                    unknown
+                    <StatCard
+                      name="Clientes"
+                      tone="mar"
+                      value={String(customers.length)}
+                      note={
+                        newCount > 0
+                          ? `${formatCount(newCount, "novo")} esta semana`
+                          : "Nenhum novo esta semana"
+                      }
+                      className="max-lg:hidden"
+                    />
                   )
-                }
-              />
-            </>
-          )}
-        </div>
+                ) : (
+                  stats.seesWeek && (
+                    <StatCard
+                      name="Clientes novos"
+                      tone="mar"
+                      value={String(newCustomers ?? "–")}
+                      note={
+                        newCustomers === undefined
+                          ? unknown
+                          : "Nos últimos 30 dias"
+                      }
+                      className="max-lg:hidden"
+                    />
+                  )
+                )}
+                {stats.seesWeek && (
+                  <StatCard
+                    name={
+                      <>
+                        <span className="lg:hidden">Concluídos</span>
+                        <span className="max-lg:hidden">
+                          Pedidos concluídos
+                        </span>
+                      </>
+                    }
+                    tone="folha"
+                    value={
+                      completed
+                        ? formatPercent(Math.round(completed.value))
+                        : "–"
+                    }
+                    note={
+                      completed ? (
+                        <>
+                          <span className="lg:hidden">Últimos 30 dias</span>
+                          <span className="max-lg:hidden">
+                            Nos últimos 30 dias
+                          </span>
+                        </>
+                      ) : (
+                        unknown
+                      )
+                    }
+                  />
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         {!forbidden && (
           <>

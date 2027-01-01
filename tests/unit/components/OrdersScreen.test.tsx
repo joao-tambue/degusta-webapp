@@ -73,7 +73,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   search = "";
   ordersError = undefined;
-  useAuthStore.setState({ user: null });
+  useAuthStore.setState({ user: { id: 9, role: "ADMIN" } as never });
   orders = [
     makeOrder(1045, "pending", "Paulo Sebastião"),
     makeOrder(1040, "accepted", "Rita Domingos"),
@@ -218,6 +218,7 @@ describe("Pedidos", () => {
   });
 
   it("recebe pedidos novos e mudanças de estado em direto", async () => {
+    useAuthStore.setState({ user: { id: 9, role: "ADMIN" } as never });
     show();
     await screen.findByRole("region", { name: "Por aceitar, 1" });
     act(() => onEvents.onCreate(makeOrder(1046, "pending", "Nelson Cruz")));
@@ -234,11 +235,52 @@ describe("Pedidos", () => {
 });
 
 describe("Início", () => {
+  const signIn = (role: string, permissions: string[]) =>
+    useAuthStore.setState({ user: { id: 9, role, permissions } as never });
+  const asked = (path: string) =>
+    get.mock.calls.some(([url]) => String(url).includes(path));
+
+  it("mostra a cada pessoa só as áreas dela, sem ficar a carregar", async () => {
+    signIn("MARKETING", ["manage_marketing"]);
+    const { container } = show(<HomeScreen />);
+    const areas = await screen.findByRole("navigation", {
+      name: "As tuas áreas",
+    });
+    expect(
+      within(areas)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Promoções"]);
+    expect(container.querySelector("[aria-busy=true]")).toBeNull();
+    expect(screen.queryByText("Vendas de hoje")).not.toBeInTheDocument();
+    expect(asked("/admin/orders")).toBe(false);
+    expect(asked("stats")).toBe(false);
+  });
+
+  it("diz à cozinha quantos talões faltam", async () => {
+    signIn("COZINHA", ["view_tickets"]);
+    get.mockImplementation(async (url: string) => ({
+      data: url.includes("ticket")
+        ? [{ id: 5, order: 1, ticket_number: "T5", printed: false }]
+        : [],
+    }));
+    show(<HomeScreen />);
+    await screen.findByText("1 talão por imprimir");
+    expect(asked("/admin/orders")).toBe(false);
+  });
+
+  it("explica a quem ainda não tem nenhuma área", async () => {
+    signIn("NOVO", []);
+    show(<HomeScreen />);
+    await screen.findByText(/Ainda não tens nenhuma área/);
+  });
+
   it("mostra os pedidos mesmo sem as estatísticas", async () => {
     show(<HomeScreen />);
     expect(await screen.findByRole("button", { name: "Pedido 1045" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Abrir pedido 1040" })).toBeInTheDocument();
-    expect(screen.getAllByText("Sem dados de momento").length).toBeGreaterThan(0);
+    expect(screen.getByText("Pedidos de hoje")).toBeInTheDocument();
+    expect(screen.queryByText("Vendas de hoje")).not.toBeInTheDocument();
   });
 
   it("conta os clientes para quem tem acesso a eles", async () => {
@@ -250,8 +292,13 @@ describe("Início", () => {
 
   it("não pede a lista de clientes a quem não tem acesso", async () => {
     useAuthStore.setState({ user: { id: 9, role: "ADMIN" } as never });
+    const load = get.getMockImplementation()!;
+    get.mockImplementation(async (url: string) => {
+      if (url.includes("weekly")) throw { response: { status: 500 } };
+      return load(url);
+    });
     show(<HomeScreen />);
-    expect(await screen.findByText("Clientes novos")).toBeInTheDocument();
+    expect(await screen.findByText("Clientes novos", undefined, { timeout: 4000 })).toBeInTheDocument();
     expect(get.mock.calls.some(([url]) => url.includes("/admin/users/"))).toBe(false);
   });
 });

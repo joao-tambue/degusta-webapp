@@ -181,6 +181,14 @@ describe("Avisos", () => {
     expect(screen.queryByText(/quase a acabar/)).not.toBeInTheDocument();
   });
 
+  it("não leva às avaliações quem não tem acesso aos pratos", async () => {
+    useAuthStore.setState({ user: { id: 2, role: "MARKETING" } as never });
+    show(<Notices />);
+    await screen.findByText("2 por ler");
+    click(/Nova avaliação/);
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("diz quando ainda não há nada", async () => {
     answers = {};
     show(<Notices />);

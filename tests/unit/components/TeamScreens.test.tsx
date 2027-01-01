@@ -63,10 +63,10 @@ const person = (id: number, name: string, role: string | null) => ({
 
 let answers: Record<string, unknown>;
 
-const signIn = (role: string) =>
+const signIn = (role: string, permissions?: string[]) =>
   useAuthStore.setState({
     accessToken: "x",
-    user: { id: 1, name: "Carla", phone: "923", role } as never,
+    user: { id: 1, name: "Carla", phone: "923", role, permissions } as never,
   });
 
 const show = (view: ReactElement) =>
@@ -236,6 +236,17 @@ describe("Clientes", () => {
       message: "Olá Ana",
     });
     expect(screen.getByLabelText("Enviar mensagem")).toHaveValue("");
+  });
+
+  it("não mostra os SMS a quem não os pode enviar", async () => {
+    signIn("SALA", ["view_users", "view_orders"]);
+    show(<CustomersScreen />);
+    await screen.findByText("Ana Manuel");
+    expect(screen.queryByRole("button", { name: /SMS/ })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Grupos" })).toBeNull();
+    click(/^Ver/);
+    const drawer = await screen.findByRole("dialog");
+    expect(within(drawer).queryByLabelText("Enviar mensagem")).toBeNull();
   });
 
   it("abre a ficha de quem vem no endereço e limpa-o ao fechar", async () => {

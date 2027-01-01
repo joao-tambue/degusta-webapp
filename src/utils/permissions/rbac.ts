@@ -1,39 +1,36 @@
-export type PermissionKey = "DASHBOARD" | "PRODUCTS" | "MARKETING" | "MOTOBOYS" | "CUSTOMERS" | "SETTINGS" | "TICKETS";
+import type { User } from "@/store/useAuthStore";
 
-export const ROLE_FEATURES: Record<PermissionKey, string[]> = {
-  DASHBOARD: ["SUPERADMIN", "ADMIN", "MARKETING"],
-  PRODUCTS: ["SUPERADMIN", "ADMIN"],
-  MARKETING: ["SUPERADMIN", "MARKETING"],
-  MOTOBOYS: ["SUPERADMIN"],
-  CUSTOMERS: ["SUPERADMIN"],
-  SETTINGS: ["SUPERADMIN"],
-  TICKETS: ["SUPERADMIN", "ADMIN", "MARKETING"],
-};
+const FULL_ACCESS = "SUPERADMIN";
 
-/**
- * Returns true if the given role is allowed to access the feature.
- *
- * @example
- *   can("ADMIN", "MARKETING")    // false
- *   can("SUPERADMIN", "MARKETING") // true
- *   can("MARKETING", "MARKETING")   // true
- */
+type Rule = { needs: string | null; roles: string[] };
+
+const everyRole = ["ADMIN", "MARKETING"];
+
+export const FEATURES = {
+  ORDERS: { needs: "view_orders", roles: everyRole },
+  SALES: { needs: "view_orders", roles: everyRole },
+  DAY_STATS: { needs: "view_daily_stats", roles: everyRole },
+  WEEK_STATS: { needs: "view_weekly_stats", roles: everyRole },
+  TICKETS: { needs: "view_tickets", roles: everyRole },
+  PRODUCTS: { needs: "manage_products", roles: ["ADMIN"] },
+  MARKETING: { needs: "manage_marketing", roles: ["MARKETING"] },
+  MOTOBOYS: { needs: "manage_motoboys", roles: [] },
+  CUSTOMERS: { needs: "view_users", roles: [] },
+  SMS: { needs: "send_sms", roles: [] },
+  SETTINGS: { needs: null, roles: [] },
+} satisfies Record<string, Rule>;
+
+export type PermissionKey = "HOME" | keyof typeof FEATURES;
+
+export type Access = Partial<Pick<User, "role" | "permissions">> | null;
+
 export function can(
-  userRole: string | null | undefined,
+  user: Access | undefined,
   feature: PermissionKey,
 ): boolean {
-  if (!userRole) return false;
-  return ROLE_FEATURES[feature].includes(userRole);
-}
-
-/**
- * Returns all feature keys the given role has access to.
- */
-export function getAllowed(
-  userRole: string | null | undefined,
-): PermissionKey[] {
-  if (!userRole) return [];
-  return (Object.keys(ROLE_FEATURES) as PermissionKey[]).filter((key) =>
-    ROLE_FEATURES[key].includes(userRole),
-  );
+  if (!user?.role) return false;
+  if (feature === "HOME" || user.role === FULL_ACCESS) return true;
+  const { needs, roles }: Rule = FEATURES[feature];
+  if (!user.permissions) return roles.includes(user.role);
+  return needs !== null && user.permissions.includes(needs);
 }

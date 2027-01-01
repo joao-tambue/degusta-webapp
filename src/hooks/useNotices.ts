@@ -24,8 +24,8 @@ import {
   stockNotices,
   type Notice,
 } from "@/utils/notices";
-import { can } from "@/utils/permissions/rbac";
 import { inStage } from "@/utils/orders";
+import { useCan } from "./useCan";
 import { useDishes } from "./useDishes";
 import { useOrders } from "./useOrders";
 import { usePromotions } from "./usePromotions";
@@ -100,8 +100,8 @@ export function useNotices(now: number) {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const userId = user?.id ?? 0;
-  const seesStock = can(user?.role, "PRODUCTS");
-  const seesPromotions = can(user?.role, "MARKETING");
+  const seesStock = useCan("PRODUCTS");
+  const seesPromotions = useCan("MARKETING");
 
   const orderList = useOrders();
   const dishList = useDishes();
@@ -140,7 +140,9 @@ export function useNotices(now: number) {
     ...deliveredNotices(orders, noticedAt, now),
     ...(seesStock ? stockNotices(dishes, noticedAt, isRead, now) : []),
     ...promotionNotices(promotionList.promotions, now),
-    ...serverNotices(Array.isArray(query.data) ? query.data : [], now),
+    ...serverNotices(Array.isArray(query.data) ? query.data : [], now).map(
+      (notice) => (seesStock ? notice : { ...notice, href: undefined }),
+    ),
   ];
 
   const saveServer = (change: (item: ServerNotice) => ServerNotice) =>

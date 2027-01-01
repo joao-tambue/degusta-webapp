@@ -3,7 +3,12 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ORDERS_HREF } from "@/data/side-bar-data";
+import { HOME_HREF, ORDERS_HREF } from "@/data/side-bar-data";
+import {
+  alertNewOrder,
+  useOrderArea,
+  usePushConnection,
+} from "@/hooks/useAlerts";
 import { useAdminRealtimeRefresh } from "@/hooks/useAdminRealtimeRefresh";
 import { DISHES_KEY } from "@/hooks/useDishes";
 import { useMeRefresh } from "@/hooks/useMeRefresh";
@@ -68,10 +73,17 @@ export function AdminRealtime() {
   useDeliveryLog();
   useReadSync();
   useMeRefresh();
+  usePushConnection();
+  const area = useOrderArea();
+
+  const orderPage = (order: Order | null) =>
+    order && area === ORDERS_HREF
+      ? `${ORDERS_HREF}?pedido=${order.id}`
+      : (area ?? HOME_HREF);
 
   function openOrder(order: Order | null) {
-    const href = order ? `${ORDERS_HREF}?pedido=${order.id}` : ORDERS_HREF;
-    if (order && pathname === ORDERS_HREF) {
+    const href = orderPage(order);
+    if (order && area === ORDERS_HREF && pathname === ORDERS_HREF) {
       window.history.pushState(null, "", href);
     } else {
       router.push(href);
@@ -84,6 +96,8 @@ export function AdminRealtime() {
       if (order?.items) saveOrder(queryClient, order);
       else reloadOrders();
       void queryClient.invalidateQueries({ queryKey: DISHES_KEY });
+      if (!area) return;
+      void alertNewOrder(order, orderPage(order));
       panelToast.order(
         "Pedido novo",
         order?.customer ? toastText(order) : undefined,

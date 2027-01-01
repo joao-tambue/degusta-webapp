@@ -10,14 +10,13 @@ import {
   Segments,
 } from "@/components/painel";
 import { MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useRoleList, useTeam } from "@/hooks/useTeam";
 import { useViews } from "@/hooks/useViewParam";
 import { useWindow } from "@/hooks/useWindow";
 import { saveCsv } from "@/lib/csv";
 import type { Role } from "@/services/roles.service";
-import { useAuthStore } from "@/store/useAuthStore";
-import { can } from "@/utils/permissions/rbac";
 import { roleLabel } from "@/utils/permissions/roles";
 import { formatPhone, parsePhone } from "@/utils/phone";
 import { AppView } from "./AppView";
@@ -28,9 +27,7 @@ import { TeamView } from "./TeamView";
 const names = { roles: "funcoes", app: "app" };
 
 export function SettingsScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "SETTINGS"),
-  );
+  const allowed = useCan("SETTINGS");
   return allowed ? (
     <Settings />
   ) : (
