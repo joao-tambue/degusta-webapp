@@ -16,22 +16,19 @@ import {
   toneById,
 } from "@/components/painel";
 import { MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useCouriers } from "@/hooks/useCouriers";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useOrders } from "@/hooks/useOrders";
 import { useWindow } from "@/hooks/useWindow";
-import { useAuthStore } from "@/store/useAuthStore";
 import { inStage } from "@/utils/orders";
-import { can } from "@/utils/permissions/rbac";
 import { formatPhone, parsePhone } from "@/utils/phone";
 import { compareNames } from "@/utils/text";
 import { CourierFormWindow } from "./CourierFormWindow";
 import { CouriersListSkeleton } from "./CouriersSkeleton";
 
 export function CouriersScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "MOTOBOYS"),
-  );
+  const allowed = useCan("MOTOBOYS");
   return allowed ? (
     <Couriers />
   ) : (

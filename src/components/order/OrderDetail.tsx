@@ -13,12 +13,12 @@ import {
   ValueRow,
 } from "@/components/painel";
 import { CUSTOMERS_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useCouriers } from "@/hooks/useCouriers";
 import { useLast } from "@/hooks/useLast";
 import { useNow } from "@/hooks/useNow";
 import type { OrderDesk } from "@/hooks/useOrderWindows";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/useAuthStore";
 import {
   clock,
   customerName,
@@ -28,7 +28,6 @@ import {
   orderLines,
   paymentDetail,
 } from "@/utils/orders";
-import { can } from "@/utils/permissions/rbac";
 import { formatPhone, parsePhone } from "@/utils/phone";
 import { OrderStatus, type Order } from "./types/recent-order";
 
@@ -181,9 +180,7 @@ function Items({ order, tight }: { order: Order; tight: boolean }) {
 
 function Actions({ order, desk }: { order: Order; desk: OrderDesk }) {
   const busy = desk.isBusy(order);
-  const seesCustomers = useAuthStore((state) =>
-    can(state.user?.role, "CUSTOMERS"),
-  );
+  const seesCustomers = useCan("CUSTOMERS");
 
   if (order.status === OrderStatus.Pending) {
     return (

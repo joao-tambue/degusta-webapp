@@ -12,6 +12,7 @@ import {
 import type { NoticeList } from "@/hooks/useNotices";
 import { useTask } from "@/hooks/useTask";
 import { groupNotices, type Notice } from "@/utils/notices";
+import { AlertSettings } from "./AlertSettings";
 
 type Props = {
   open: boolean;
@@ -139,6 +140,8 @@ export function NoticesDrawer({ open, onClose, list, now }: Props) {
           className="pt-6 lg:py-[98px]"
         />
       )}
+
+      {!loading && <AlertSettings />}
     </PanelDrawer>
   );
 }

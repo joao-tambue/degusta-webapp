@@ -17,6 +17,7 @@ import {
 } from "@/components/painel";
 import { SmsWindow } from "@/components/promotions/SmsWindow";
 import { CUSTOMERS_HREF, MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useNow } from "@/hooks/useNow";
 import { useOrders } from "@/hooks/useOrders";
@@ -25,7 +26,6 @@ import { useUsers } from "@/hooks/useUsers";
 import { useViewParam } from "@/hooks/useViewParam";
 import { useWindow } from "@/hooks/useWindow";
 import { saveCsv } from "@/lib/csv";
-import { useAuthStore } from "@/store/useAuthStore";
 import {
   buildCustomers,
   listCustomers,
@@ -34,7 +34,6 @@ import {
   type CustomerSort,
 } from "@/utils/customers";
 import { toDay } from "@/utils/days";
-import { can } from "@/utils/permissions/rbac";
 import { CustomerDrawer } from "./CustomerDrawer";
 import { CustomersView } from "./CustomersView";
 import { GroupsView } from "./GroupsView";
@@ -54,9 +53,7 @@ const sorts: { value: CustomerSort; label: string }[] = [
 ];
 
 export function CustomersScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "CUSTOMERS"),
-  );
+  const allowed = useCan("CUSTOMERS");
   return allowed ? (
     <Customers />
   ) : (
@@ -70,7 +67,8 @@ function Customers() {
   const list = useUsers();
   const orderList = useOrders();
   const [view, setView] = useViewParam("grupos", "groups", "customers");
-  const onGroups = view === "groups";
+  const sendsSms = useCan("SMS");
+  const onGroups = sendsSms && view === "groups";
   const groupList = useSmsGroups(onGroups);
   const sms = useWindow();
   const creating = useWindow();
@@ -186,7 +184,7 @@ function Customers() {
       ? `${formatCount(groupCount, "grupo")}, para enviares SMS de uma vez`
       : undefined;
 
-  const smsButton = (
+  const smsButton = sendsSms && (
     <PanelButton
       variant={desktop && !onGroups ? "dark" : "outline"}
       icon="conversa"
@@ -217,7 +215,7 @@ function Customers() {
 
   return (
     <Tabs.Root
-      value={view}
+      value={onGroups ? "groups" : "customers"}
       onValueChange={setView}
       className="flex min-w-0 flex-col gap-4 lg:gap-5"
     >
@@ -249,18 +247,20 @@ function Customers() {
           </PanelButton>
         )}
       </PanelHeader>
-      <div className="flex min-h-12 items-center justify-between gap-3 lg:flex-wrap">
-        <Segments aria-label="Clientes e grupos">
-          <Segment value="customers">Clientes</Segment>
-          <Segment value="groups">Grupos</Segment>
-        </Segments>
+      <div className="flex items-center justify-between gap-3 not-empty:min-h-12 lg:flex-wrap">
+        {sendsSms && (
+          <Segments aria-label="Clientes e grupos">
+            <Segment value="customers">Clientes</Segment>
+            <Segment value="groups">Grupos</Segment>
+          </Segments>
+        )}
         {desktop ? pills : smsButton}
       </div>
       {!desktop && searchField}
       {!desktop && pills}
 
       <Tabs.Content
-        value={view}
+        value={onGroups ? "groups" : "customers"}
         tabIndex={-1}
         className="flex min-w-0 flex-col gap-4 outline-none lg:gap-5"
       >

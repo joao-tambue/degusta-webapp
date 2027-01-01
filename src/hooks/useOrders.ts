@@ -3,10 +3,13 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import type { Order } from "@/components/order/types/recent-order";
 import { fetchOrders } from "@/services/orders.service";
-import { httpStatus } from "@/utils/http";
+import { httpStatus, isRefused } from "@/utils/http";
+import { useCan } from "./useCan";
 import { useConnection } from "./useConnection";
 
 export const ORDERS_KEY = ["orders"] as const;
+
+const NO_ORDERS: Order[] = [];
 
 const sameId = (a: Order["id"], b: Order["id"]) => String(a) === String(b);
 
@@ -39,24 +42,25 @@ export function patchOrder(
   );
 }
 
-const forbidden = (error: unknown) => httpStatus(error) === 403;
-
 export function useOrders() {
+  const allowed = useCan("ORDERS");
   const query = useQuery({
     queryKey: ORDERS_KEY,
     queryFn: async () => newestFirst(await fetchOrders()),
-    retry: (count, error) => count < 2 && !forbidden(error),
+    enabled: ({ state }) => allowed && !isRefused(state.error),
+    retry: (count, error) => count < 2 && !isRefused(error),
     refetchInterval: ({ state }) =>
-      state.status === "error" && !forbidden(state.error) ? 15_000 : false,
+      state.status === "error" && !isRefused(state.error) ? 15_000 : false,
   });
+  const forbidden = !allowed || isRefused(query.error);
   const unreachable =
-    query.isError && httpStatus(query.error) === undefined;
+    allowed && query.isError && httpStatus(query.error) === undefined;
 
   return {
-    orders: query.data ?? [],
-    loading: query.isPending,
-    forbidden: forbidden(query.error),
-    failed: query.isError && !query.data && !forbidden(query.error),
+    orders: (allowed && query.data) || NO_ORDERS,
+    loading: allowed && query.isPending,
+    forbidden,
+    failed: query.isError && !query.data && !forbidden,
     updatedAt: query.dataUpdatedAt,
     refreshing: query.isFetching,
     refresh: () => void query.refetch(),

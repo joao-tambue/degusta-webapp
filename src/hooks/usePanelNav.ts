@@ -10,6 +10,7 @@ import {
   moreItem,
   navConfig,
   ORDERS_HREF,
+  SALES_HREF,
 } from "@/data/side-bar-data";
 import { useAuthStore } from "@/store/useAuthStore";
 import { can } from "@/utils/permissions/rbac";
@@ -23,16 +24,21 @@ export function usePanelNav() {
   const user = useAuthStore((state) => state.user);
   const role = user?.role ?? null;
   const { orders, forbidden } = useOrders();
-  const { slips } = useKitchenSlips();
+  const kitchen = useKitchenSlips();
 
   const counts: Record<string, number> = {
     [ORDERS_HREF]: orders.filter((order) => inStage(order, "pending")).length,
-    [KITCHEN_HREF]: slips.filter(({ printed }) => !printed).length,
+    [KITCHEN_HREF]: kitchen.slips.filter(({ printed }) => !printed).length,
   };
 
+  const refused = [
+    ...(forbidden ? [ORDERS_HREF, SALES_HREF] : []),
+    ...(kitchen.forbidden ? [KITCHEN_HREF] : []),
+  ];
+
   const items: NavItem[] = navConfig
-    .filter(({ permission }) => can(role, permission))
-    .filter(({ href }) => !(forbidden && href === ORDERS_HREF))
+    .filter(({ permission }) => can(user, permission))
+    .filter(({ href }) => !refused.includes(href))
     .map(({ label, icon, href }) => ({
       label,
       icon,

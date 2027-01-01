@@ -9,6 +9,7 @@ import {
   Segments,
 } from "@/components/painel";
 import { MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useNow } from "@/hooks/useNow";
 import { useCouponList, usePromotions } from "@/hooks/usePromotions";
@@ -16,8 +17,6 @@ import { useViewParam } from "@/hooks/useViewParam";
 import { useWindow } from "@/hooks/useWindow";
 import type { Coupon } from "@/services/coupons.service";
 import type { Promotion } from "@/services/promotions.service";
-import { useAuthStore } from "@/store/useAuthStore";
-import { can } from "@/utils/permissions/rbac";
 import {
   couponEnded,
   couponsSummary,
@@ -29,9 +28,7 @@ import { PromotionsView } from "./PromotionsView";
 import { SmsWindow } from "./SmsWindow";
 
 export function PromotionsScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "MARKETING"),
-  );
+  const allowed = useCan("MARKETING");
   return allowed ? (
     <Promotions />
   ) : (
@@ -42,7 +39,7 @@ export function PromotionsScreen() {
 function Promotions() {
   const desktop = useIsDesktop();
   const now = useNow();
-  const sendsSms = useAuthStore((state) => state.user?.role === "SUPERADMIN");
+  const sendsSms = useCan("SMS");
   const [view, setView] = useViewParam("cupoes", "coupons", "promotions");
   const editingPromotion = useWindow<Promotion>();
   const editingCoupon = useWindow<Coupon>();

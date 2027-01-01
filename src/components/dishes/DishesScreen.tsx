@@ -31,6 +31,7 @@ import {
   ToneCircle,
 } from "@/components/painel";
 import { DISHES_HREF, MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useDishCategories, useDishes } from "@/hooks/useDishes";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useNow } from "@/hooks/useNow";
@@ -41,14 +42,12 @@ import { useWindow } from "@/hooks/useWindow";
 import type { Category } from "@/services/categories.service";
 import { exportService } from "@/services/export.service";
 import type { Review } from "@/services/reviews.service";
-import { useAuthStore } from "@/store/useAuthStore";
 import {
   categoryName,
   knowsCategories,
   matchesDish,
   stockWarning,
 } from "@/utils/dishes";
-import { can } from "@/utils/permissions/rbac";
 import { reviewFilters, reviewsText } from "@/utils/reviews";
 import { CategoryWindow } from "./CategoryWindow";
 import { HideReviewWindow } from "./HideReviewWindow";
@@ -67,9 +66,7 @@ const categoriesText = (count: number) =>
   `${count} ${count === 1 ? "categoria" : "categorias"}`;
 
 export function DishesScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "PRODUCTS"),
-  );
+  const allowed = useCan("PRODUCTS");
   return allowed ? (
     <Dishes />
   ) : (

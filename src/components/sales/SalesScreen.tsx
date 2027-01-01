@@ -11,15 +11,14 @@ import {
   type Tone,
 } from "@/components/painel";
 import { MORE_HREF } from "@/data/side-bar-data";
+import { useCan } from "@/hooks/useCan";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useNow } from "@/hooks/useNow";
 import { useOrders } from "@/hooks/useOrders";
 import { useUsers } from "@/hooks/useUsers";
 import { useViews } from "@/hooks/useViewParam";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/useAuthStore";
 import { isCustomer } from "@/utils/customers";
-import { can } from "@/utils/permissions/rbac";
 import {
   newCustomers,
   periodSlice,
@@ -41,9 +40,7 @@ const periods: { value: Period; label: string }[] = [
 ];
 
 export function SalesScreen() {
-  const allowed = useAuthStore((state) =>
-    can(state.user?.role ?? null, "DASHBOARD"),
-  );
+  const allowed = useCan("SALES");
   return allowed ? (
     <Sales />
   ) : (
